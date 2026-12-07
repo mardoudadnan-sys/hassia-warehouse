@@ -1,0 +1,834 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f4c81" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>مستودعات حسياء - نظام المخزون السحابي</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #093256;
+      --accent: #1e88e5;
+      --success: #2e7d32;
+      --warning: #ed6c02;
+      --danger: #d32f2f;
+      --bg: #f3f6fa;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 80px; }
+
+    #auth-screen {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 16px; background: linear-gradient(135deg, #093256, #0f4c81);
+    }
+    .auth-card {
+      background: #fff; width: 100%; max-width: 420px; border-radius: 16px;
+      padding: 24px 20px; box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+    }
+    .auth-logo { text-align: center; margin-bottom: 18px; }
+    .auth-logo h2 { margin: 0; color: var(--primary-dark); font-size: 1.3rem; }
+    .auth-logo p { margin: 4px 0 0; color: var(--muted); font-size: 0.85rem; }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff; padding: 12px 16px; position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    header h1 { margin: 0; font-size: 1.05rem; font-weight: 700; }
+    header p { margin: 2px 0 0; font-size: 0.75rem; opacity: 0.9; }
+    .user-pill {
+      background: rgba(255,255,255,0.15); padding: 5px 10px; border-radius: 8px;
+      font-size: 0.74rem; text-align: left; flex-shrink: 0;
+    }
+    .sync-dot {
+      display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+      background: #4ade80; margin-left: 4px;
+    }
+    .sync-dot.offline { background: #facc15; }
+
+    .container { max-width: 960px; margin: 0 auto; padding: 12px; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+    @media (min-width: 600px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+    .kpi {
+      background: var(--card); border-radius: 12px; padding: 10px 12px;
+      border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .kpi-title { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 1.2rem; font-weight: 800; color: var(--primary); margin-top: 2px; }
+    .kpi-sub { font-size: 0.75rem; color: var(--success); font-weight: 600; margin-top: 2px; }
+
+    .nav-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
+      display: flex; border-top: 1px solid var(--border); z-index: 100;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+    }
+    .nav-btn {
+      flex: 1; border: none; background: none; padding: 10px 4px; font-size: 0.78rem;
+      color: var(--muted); font-weight: 700; cursor: pointer; display: flex;
+      flex-direction: column; align-items: center; gap: 3px;
+    }
+    .nav-btn.active { color: var(--primary); border-top: 3px solid var(--primary); background: #f8fbff; }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .card {
+      background: var(--card); border-radius: 12px; padding: 14px;
+      border: 1px solid var(--border); margin-bottom: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    .card-title { font-size: 1rem; font-weight: 700; margin: 0 0 12px; color: var(--primary-dark); display: flex; justify-content: space-between; align-items: center; }
+
+    .edit-banner {
+      background: #fff7ed; border: 1px solid #fdba74; color: #9a3412;
+      padding: 8px 12px; border-radius: 8px; margin-bottom: 10px;
+      display: none; justify-content: space-between; align-items: center; font-size: 0.85rem; font-weight: 700;
+    }
+
+    .form-group { margin-bottom: 10px; }
+    label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; color: #334155; }
+    input, select {
+      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px;
+      font-size: 0.95rem; background: #fff; color: var(--text);
+    }
+    input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(30,136,229,0.12); }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .bags-hint {
+      background: #eff6ff; color: var(--primary); padding: 6px 10px;
+      border-radius: 6px; font-size: 0.82rem; font-weight: 700; margin-top: 4px;
+    }
+
+    .btn {
+      width: 100%; padding: 11px; border: none; border-radius: 8px; font-size: 0.95rem;
+      font-weight: 700; cursor: pointer; color: #fff; transition: 0.2s;
+    }
+    .btn-primary { background: var(--primary); }
+    .btn-success { background: var(--success); }
+    .btn-warning { background: var(--warning); }
+    .btn-edit { background: var(--accent); width: auto; padding: 5px 10px; font-size: 0.78rem; }
+    .btn-danger { background: var(--danger); width: auto; padding: 5px 10px; font-size: 0.78rem; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; min-width: 780px; }
+    th, td { border: 1px solid var(--border); padding: 7px 6px; text-align: center; }
+    th { background: #f1f5f9; color: var(--primary-dark); font-weight: 700; }
+    tr.total-row { background: #e0f2fe; font-weight: 800; color: var(--primary-dark); }
+    .sub-bags { display: block; font-size: 0.7rem; color: var(--muted); font-weight: 600; }
+
+    .log-item {
+      border-bottom: 1px solid var(--border); padding: 10px 0;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+    }
+    .log-item:last-child { border-bottom: none; }
+    .log-actions { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
+    .badge {
+      display: inline-block; padding: 2px 7px; border-radius: 5px; font-size: 0.72rem; font-weight: 700; color: #fff;
+    }
+    .b-in { background: var(--primary); }
+    .b-pack { background: var(--warning); }
+    .b-out { background: var(--success); }
+    .meta-user { font-size: 0.72rem; color: #475569; background: #f1f5f9; display: inline-block; padding: 2px 6px; border-radius: 4px; margin-top: 4px; }
+
+    .user-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.85rem;
+    }
+    .user-row:last-child { border-bottom: none; }
+
+    @media print {
+      .nav-bar, .no-print, header { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .section { display: none !important; }
+      #sec-report { display: block !important; }
+      .card { border: none; box-shadow: none; padding: 0; margin-bottom: 14px; }
+      table { font-size: 0.76rem; }
+      .print-header { display: block !important; text-align: center; margin-bottom: 15px; border-bottom: 2px solid #000; padding-bottom: 8px; }
+    }
+    .print-header { display: none; }
+  </style>
+</head>
+<body>
+
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <h2>مستودعات حسياء — غربال الشام</h2>
+      <p>نظام إدارة حركة المخزون السحابي المشترك</p>
+    </div>
+
+    <div class="form-group">
+      <label>اسم المستخدم أو البريد الإلكتروني</label>
+      <input type="text" id="login-email" placeholder="مثال: adnan أو adnan@hassia.com" />
+    </div>
+    <div class="form-group">
+      <label>كلمة المرور</label>
+      <input type="password" id="login-pass" placeholder="••••••••" />
+    </div>
+
+    <button class="btn btn-primary" onclick="handleLogin()">تسجيل الدخول</button>
+    <p id="auth-error" style="color:var(--danger); font-size:0.82rem; text-align:center; margin-top:10px;"></p>
+  </div>
+</div>
+
+<div id="app-shell" style="display:none;">
+  <header>
+    <div>
+      <h1>مستودعات حسياء — غربال الشام</h1>
+      <p><span class="sync-dot" id="sync-dot"></span><span id="sync-text">متصل ومزامن</span></p>
+    </div>
+    <div class="user-pill">
+      <div id="ui-username" style="font-weight:700;">-</div>
+      <div id="ui-role" style="opacity:0.85;">-</div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="kpi-grid no-print">
+      <div class="kpi">
+        <div class="kpi-title">إجمالي الوارد (دكمة)</div>
+        <div class="kpi-val" id="kpi-in">0 طن</div>
+        <div class="kpi-sub" id="kpi-in-bags">0 كيس</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-title">إجمالي التعبئة</div>
+        <div class="kpi-val" id="kpi-pack">0 طن</div>
+        <div class="kpi-sub" id="kpi-pack-bags">0 كيس</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-title">الدكمة المتبقية</div>
+        <div class="kpi-val" id="kpi-bulk-rem">0 طن</div>
+        <div class="kpi-sub" id="kpi-bulk-rem-bags">0 كيس</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-title">إجمالي الصادر</div>
+        <div class="kpi-val" id="kpi-out">0 طن</div>
+        <div class="kpi-sub" id="kpi-out-bags">0 كيس</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-title">الأكياس الجاهزة بالمستودع</div>
+        <div class="kpi-val" id="kpi-ready">0 طن</div>
+        <div class="kpi-sub" id="kpi-ready-bags">0 كيس</div>
+      </div>
+      <div class="kpi" style="background:#f0fdf4; border-color:#bbf7d0;">
+        <div class="kpi-title">الإجمالي المتبقي الكلي</div>
+        <div class="kpi-val" style="color:var(--success);" id="kpi-total-rem">0 طن</div>
+        <div class="kpi-sub" id="kpi-total-rem-bags">0 كيس</div>
+      </div>
+    </div>
+
+    <div id="sec-ops" class="section active">
+      <div class="card" id="ops-form-card">
+        <div class="card-title"><span id="form-heading">تسجيل حركة جديدة</span></div>
+        <div class="edit-banner" id="edit-banner">
+          <span>✏️ وضع تعديل حركة مسجلة</span>
+          <button type="button" class="btn btn-danger" style="padding:4px 8px;" onclick="cancelEdit()">إلغاء التعديل</button>
+        </div>
+        <input type="hidden" id="edit-id" value="" />
+        <div class="form-group">
+          <label>نوع العملية</label>
+          <select id="op-type" onchange="toggleOpFields()">
+            <option value="out">صادر شاحنات (تحميل من الأكياس الجاهزة)</option>
+            <option value="pack">تعبئة يومية (تحويل من دكمة إلى أكياس 50 كغ)</option>
+            <option value="in" id="opt-in">وارد باخرة / مستودع جديد (دكمة)</option>
+          </select>
+        </div>
+        <div class="row-2">
+          <div class="form-group" id="ship-select-wrap">
+            <label>الباخرة / المستودع</label>
+            <select id="op-ship"></select>
+          </div>
+          <div class="form-group" id="new-ship-wrap" style="display:none;">
+            <label>اسم الباخرة / المستودع</label>
+            <input type="text" id="op-new-ship" placeholder="مثال: الباخرة 5 / فرزات" />
+          </div>
+          <div class="form-group">
+            <label>التاريخ</label>
+            <input type="date" id="op-date" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>نوع البضاعة</label>
+          <input type="text" id="op-goods" value="سماد يوريا 46%" placeholder="أدخل نوع البضاعة" />
+        </div>
+        <div class="form-group">
+          <label>الكمية بالطن</label>
+          <input type="number" step="0.001" id="op-tons" placeholder="0.00" oninput="updateBagsPreview()" />
+          <div class="bags-hint" id="bags-preview">المعادل بالأكياس (50 كغ): 0 كيس</div>
+        </div>
+        <div id="truck-fields">
+          <div class="row-2">
+            <div class="form-group">
+              <label>رقم الفاتورة</label>
+              <input type="text" id="op-invoice" placeholder="مثال: 1045" />
+            </div>
+            <div class="form-group">
+              <label>وجهة الشحن</label>
+              <input type="text" id="op-dest" placeholder="مثال: حماة / الرستن" />
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="form-group">
+              <label>رقم السيارة</label>
+              <input type="text" id="op-plate" placeholder="مثال: 123456 حمص" />
+            </div>
+            <div class="form-group">
+              <label>اسم السائق</label>
+              <input type="text" id="op-driver" placeholder="الاسم الثلاثي" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>رقم هاتف السائق</label>
+            <input type="tel" id="op-phone" placeholder="09xxxxxxxx" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>ملاحظات</label>
+          <input type="text" id="op-note" placeholder="أي ملاحظات إضافية تخص الحركة..." />
+        </div>
+        <button class="btn btn-primary" id="save-btn" onclick="saveOperation()">حفظ العملية</button>
+      </div>
+    </div>
+
+    <div id="sec-report" class="section">
+      <div class="print-header">
+        <h2>مستودعات حسياء — غربال الشام</h2>
+        <p id="print-date"></p>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <span>ملخص الجرد حسب الباخرة / المستودع</span>
+          <button class="btn btn-success no-print" style="width:auto; padding:6px 12px; font-size:0.8rem;" onclick="printReport()">طباعة / PDF</button>
+        </div>
+        <div class="table-wrap">
+          <table id="inv-table">
+            <thead>
+              <tr>
+                <th>الباخرة / المستودع</th>
+                <th>الوارد (دكمة)</th>
+                <th>التعبئة</th>
+                <th>الدكمة المتبقية</th>
+                <th>الصادر</th>
+                <th>الأكياس الجاهزة</th>
+                <th>الإجمالي المتبقي</th>
+              </tr>
+            </thead>
+            <tbody id="inv-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">سجل حركات الصادر التفصيلي</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>التاريخ</th>
+                <th>رقم الفاتورة</th>
+                <th>المستودع</th>
+                <th>نوع البضاعة</th>
+                <th>الكمية (طن / كيس)</th>
+                <th>وجهة الشحن</th>
+                <th>رقم السيارة</th>
+                <th>اسم السائق</th>
+                <th>رقم الهاتف</th>
+                <th>ملاحظات</th>
+                <th>المسؤول</th>
+              </tr>
+            </thead>
+            <tbody id="out-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="sec-logs" class="section">
+      <div class="card">
+        <div class="card-title">
+          <span>سجل الحركات اليومية</span>
+          <select id="filter-type" style="width:auto; padding:4px 8px; font-size:0.8rem;" onchange="renderAll()">
+            <option value="all">الكل</option>
+            <option value="out">الصادر فقط</option>
+            <option value="pack">التعبئة فقط</option>
+            <option value="in">الوارد فقط</option>
+          </select>
+        </div>
+        <div id="logs-list"></div>
+      </div>
+      <div class="card" id="users-directory-card" style="display:none;">
+        <div class="card-title">المستخدمون المعتمدون وصلاحياتهم</div>
+        <div id="users-directory-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">إدارة الحساب والنسخ الاحتياطي</div>
+        <div class="row-2" style="margin-bottom:10px;">
+          <button class="btn btn-outline" onclick="exportBackup()">تصدير نسخة احتياطية</button>
+          <button class="btn btn-danger" style="width:100%; padding:11px; font-size:0.9rem;" onclick="handleLogout()">تسجيل الخروج</button>
+        </div>
+        <div id="admin-tools" style="display:none;">
+          <button class="btn btn-outline" style="margin-bottom:8px;" onclick="document.getElementById('import-file').click()">استيراد نسخة احتياطية (JSON)</button>
+          <input type="file" id="import-file" accept=".json" style="display:none;" onchange="importBackup(event)" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-bar no-print">
+    <button class="nav-btn active" id="nav-ops" onclick="switchTab('ops', this)">➕ تسجيل حركة</button>
+    <button class="nav-btn" id="nav-report" onclick="switchTab('report', this)">📊 الجرد والتقارير</button>
+    <button class="nav-btn" id="nav-logs" onclick="switchTab('logs', this)">📋 السجل والحساب</button>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyAcysED1Mpri-vmDvONbb8c1jbPOg6hyaw",
+    authDomain: "hassia-warehouse.firebaseapp.com",
+    projectId: "hassia-warehouse",
+    storageBucket: "hassia-warehouse.firebasestorage.app",
+    messagingSenderId: "787585085380",
+    appId: "1:787585085380:web:fdc663e236e9e1e3ecbe91",
+    measurementId: "G-PKCFWH6SJZ"
+  };
+
+  const STAFF_DIRECTORY = [
+    { username: 'adnan', email: 'adnan@hassia.com', name: 'عدنان', role: 'admin' },
+    { username: 'abdulrahman', email: 'abdulrahman@hassia.com', name: 'عبد الرحمن', role: 'operator' },
+    { username: 'abuadnan', email: 'abuadnan@hassia.com', name: 'ابو عدنان', role: 'viewer' },
+    { username: 'mahmoud', email: 'mahmoud@hassia.com', name: 'محمود', role: 'viewer' }
+  ];
+
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+  db.enablePersistence({ synchronizeTabs: true }).catch(err => {
+    console.warn('Offline persistence note:', err.code);
+  });
+
+  let unsubscribeOps = null;
+  let currentUser = { uid: '', name: '', email: '', role: 'viewer' };
+  const ROLE_LABELS = {
+    admin: 'أمين المستودع (صلاحية كاملة)',
+    operator: 'مسؤول تعبئة وصادر',
+    viewer: 'متابعة ومراقبة (قراءة فقط)'
+  };
+  const LOCAL_KEY = 'hassia_warehouse_live_cache';
+  let operations = JSON.parse(localStorage.getItem(LOCAL_KEY)) || [];
+
+  auth.onAuthStateChanged(async (user) => {
+    if (user) { await loadUserProfileAndStart(user); }
+    else { showAuthScreen(); }
+  });
+
+  function updateConnectionStatus() {
+    const dot = document.getElementById('sync-dot');
+    const txt = document.getElementById('sync-text');
+    if (navigator.onLine) {
+      dot.className = 'sync-dot';
+      txt.innerText = 'متصل — مزامنة سحابية فورية';
+    } else {
+      dot.className = 'sync-dot offline';
+      txt.innerText = 'غير متصل — يُحفظ محلياً ويُزامن عند الاتصال';
+    }
+  }
+  window.addEventListener('online', updateConnectionStatus);
+  window.addEventListener('offline', updateConnectionStatus);
+
+  function resolveEmailInput(raw) {
+    const val = raw.trim().toLowerCase();
+    const found = STAFF_DIRECTORY.find(u => u.username === val || u.name === raw.trim() || u.email === val);
+    if (found) return found.email;
+    if (!val.includes('@')) return val + '@hassia.com';
+    return val;
+  }
+
+  async function handleLogin() {
+    const rawUser = document.getElementById('login-email').value.trim();
+    const pass = document.getElementById('login-pass').value;
+    const errEl = document.getElementById('auth-error');
+    errEl.innerText = '';
+    if (!rawUser || !pass) { errEl.innerText = 'يرجى إدخال اسم المستخدم وكلمة المرور'; return; }
+    try { await auth.signInWithEmailAndPassword(resolveEmailInput(rawUser), pass); }
+    catch (e) { errEl.innerText = 'خطأ في اسم المستخدم أو كلمة المرور'; }
+  }
+
+  async function loadUserProfileAndStart(user) {
+    const emailLower = (user.email || '').toLowerCase();
+    const directoryMatch = STAFF_DIRECTORY.find(u => u.email.toLowerCase() === emailLower);
+    try {
+      const doc = await db.collection('users').doc(user.uid).get();
+      if (doc.exists) {
+        const data = doc.data();
+        currentUser = {
+          uid: user.uid,
+          name: data.name || (directoryMatch ? directoryMatch.name : user.email.split('@')[0]),
+          email: user.email,
+          role: data.role || (directoryMatch ? directoryMatch.role : 'viewer')
+        };
+      } else if (directoryMatch) {
+        currentUser = { uid: user.uid, name: directoryMatch.name, email: user.email, role: directoryMatch.role };
+        await db.collection('users').doc(user.uid).set({ name: directoryMatch.name, email: user.email, role: directoryMatch.role });
+      } else {
+        currentUser = { uid: user.uid, name: user.email.split('@')[0], email: user.email, role: 'viewer' };
+      }
+    } catch (e) {
+      currentUser = { uid: user.uid, name: directoryMatch ? directoryMatch.name : user.email.split('@')[0], email: user.email, role: directoryMatch ? directoryMatch.role : 'viewer' };
+    }
+    enterApp();
+    if (unsubscribeOps) unsubscribeOps();
+    unsubscribeOps = db.collection('operations').orderBy('createdAt', 'desc').onSnapshot((snapshot) => {
+      const list = [];
+      snapshot.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
+      operations = list;
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(operations));
+      renderAll();
+    });
+  }
+
+  function enterApp() {
+    document.getElementById('auth-screen').style.display = 'none';
+    document.getElementById('app-shell').style.display = 'block';
+    document.getElementById('ui-username').innerText = currentUser.name;
+    document.getElementById('ui-role').innerText = ROLE_LABELS[currentUser.role] || currentUser.role;
+    applyRolePermissions();
+    updateConnectionStatus();
+    renderAll();
+  }
+
+  function showAuthScreen() {
+    document.getElementById('auth-screen').style.display = 'flex';
+    document.getElementById('app-shell').style.display = 'none';
+  }
+
+  function handleLogout() {
+    if (unsubscribeOps) unsubscribeOps();
+    auth.signOut();
+  }
+
+  function applyRolePermissions() {
+    const role = currentUser.role;
+    const navOps = document.getElementById('nav-ops');
+    const optIn = document.getElementById('opt-in');
+    const adminTools = document.getElementById('admin-tools');
+    const usersCard = document.getElementById('users-directory-card');
+    if (role === 'viewer') {
+      navOps.style.display = 'none';
+      switchTab('report', document.getElementById('nav-report'));
+    } else {
+      navOps.style.display = 'flex';
+      switchTab('ops', navOps);
+    }
+    optIn.style.display = (role === 'admin') ? 'block' : 'none';
+    adminTools.style.display = (role === 'admin') ? 'block' : 'none';
+    usersCard.style.display = (role === 'admin') ? 'block' : 'none';
+    if (role === 'admin') {
+      document.getElementById('users-directory-list').innerHTML = STAFF_DIRECTORY.map(u => `
+        <div class="user-row">
+          <div><strong>${u.name}</strong><div style="font-size:0.74rem; color:var(--muted);" dir="ltr">${u.email}</div></div>
+          <span class="badge ${u.role === 'admin' ? 'b-in' : (u.role === 'operator' ? 'b-out' : 'b-pack')}">${ROLE_LABELS[u.role]}</span>
+        </div>
+      `).join('');
+    }
+    toggleOpFields();
+  }
+
+  function toBags(tons) { return Math.round((Number(tons) || 0) * 20); }
+  function fmt(num) { return Number(num || 0).toLocaleString('en-US', { maximumFractionDigits: 3 }); }
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('sec-' + tab).classList.add('active');
+    if (btn) btn.classList.add('active');
+    renderAll();
+  }
+
+  function toggleOpFields() {
+    const type = document.getElementById('op-type').value;
+    document.getElementById('truck-fields').style.display = (type === 'out') ? 'block' : 'none';
+    if (type === 'in') {
+      document.getElementById('new-ship-wrap').style.display = 'block';
+      document.getElementById('ship-select-wrap').style.display = 'none';
+    } else {
+      document.getElementById('new-ship-wrap').style.display = 'none';
+      document.getElementById('ship-select-wrap').style.display = 'block';
+    }
+  }
+
+  function updateBagsPreview() {
+    const tons = parseFloat(document.getElementById('op-tons').value) || 0;
+    document.getElementById('bags-preview').innerText = `المعادل بالأكياس (50 كغ): ${fmt(toBags(tons))} كيس`;
+  }
+
+  function getShipsList() { return Array.from(new Set(operations.map(o => o.ship))); }
+
+  function clearForm() {
+    document.getElementById('edit-id').value = '';
+    document.getElementById('edit-banner').style.display = 'none';
+    document.getElementById('form-heading').innerText = 'تسجيل حركة جديدة';
+    document.getElementById('save-btn').innerText = 'حفظ العملية';
+    document.getElementById('save-btn').className = 'btn btn-primary';
+    document.getElementById('op-tons').value = '';
+    document.getElementById('op-invoice').value = '';
+    document.getElementById('op-dest').value = '';
+    document.getElementById('op-plate').value = '';
+    document.getElementById('op-driver').value = '';
+    document.getElementById('op-phone').value = '';
+    document.getElementById('op-note').value = '';
+    document.getElementById('op-new-ship').value = '';
+    document.getElementById('op-date').value = new Date().toISOString().slice(0, 10);
+    updateBagsPreview();
+    toggleOpFields();
+  }
+
+  function cancelEdit() { clearForm(); }
+
+  function editOp(id) {
+    if (currentUser.role === 'viewer') return alert('ليس لديك صلاحية التعديل');
+    const op = operations.find(o => String(o.id) === String(id));
+    if (!op) return;
+    if (currentUser.role === 'operator' && op.type === 'in') return alert('تعديل أرصدة الوارد متاح لأمين المستودع (عدنان) فقط');
+    renderAll();
+    document.getElementById('edit-id').value = op.id;
+    document.getElementById('edit-banner').style.display = 'flex';
+    document.getElementById('form-heading').innerText = 'تعديل حركة مسجلة';
+    document.getElementById('save-btn').innerText = 'حفظ التعديلات';
+    document.getElementById('save-btn').className = 'btn btn-warning';
+    document.getElementById('op-type').value = op.type;
+    toggleOpFields();
+    if (op.type === 'in') document.getElementById('op-new-ship').value = op.ship;
+    else document.getElementById('op-ship').value = op.ship;
+    document.getElementById('op-date').value = op.date;
+    document.getElementById('op-goods').value = op.goods || 'سماد يوريا 46%';
+    document.getElementById('op-tons').value = op.tons;
+    document.getElementById('op-invoice').value = op.invoice || '';
+    document.getElementById('op-dest').value = op.dest || '';
+    document.getElementById('op-plate').value = op.plate || '';
+    document.getElementById('op-driver').value = op.driver || '';
+    document.getElementById('op-phone').value = op.phone || '';
+    document.getElementById('op-note').value = op.note || '';
+    updateBagsPreview();
+    switchTab('ops', document.getElementById('nav-ops'));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async function saveOperation() {
+    if (currentUser.role === 'viewer') return alert('حسابك للقراءة فقط');
+    const editId = document.getElementById('edit-id').value;
+    const type = document.getElementById('op-type').value;
+    if (currentUser.role === 'operator' && type === 'in') return alert('إدخال الوارد متاح لأمين المستودع (عدنان) فقط');
+    const ship = (type === 'in') ? document.getElementById('op-new-ship').value.trim() : document.getElementById('op-ship').value;
+    const date = document.getElementById('op-date').value;
+    const goods = document.getElementById('op-goods').value.trim() || 'سماد يوريا 46%';
+    const tons = parseFloat(document.getElementById('op-tons').value);
+    const invoice = type === 'out' ? document.getElementById('op-invoice').value.trim() : '';
+    const dest = type === 'out' ? document.getElementById('op-dest').value.trim() : '';
+    const plate = type === 'out' ? document.getElementById('op-plate').value.trim() : '';
+    const driver = type === 'out' ? document.getElementById('op-driver').value.trim() : '';
+    const phone = type === 'out' ? document.getElementById('op-phone').value.trim() : '';
+    const note = document.getElementById('op-note').value.trim();
+
+    if (!ship) return alert('يرجى إدخال أو اختيار اسم الباخرة / المستودع');
+    if (!tons || tons <= 0) return alert('يرجى إدخال كمية صحيحة بالطن');
+
+    if (editId) {
+      const existing = operations.find(o => String(o.id) === String(editId));
+      const updatedObj = {
+        type, ship, date, goods, tons, invoice, dest, plate, driver, phone, note,
+        createdBy: existing ? (existing.createdBy || currentUser.name) : currentUser.name,
+        updatedBy: currentUser.name,
+        updatedAt: Date.now()
+      };
+      db.collection('operations').doc(String(editId)).set(updatedObj, { merge: true });
+      clearForm();
+      alert('تم حفظ التعديلات ومزامنتها ✅');
+    } else {
+      const newId = String(Date.now());
+      const newObj = {
+        type, ship, date, goods, tons, invoice, dest, plate, driver, phone, note,
+        createdBy: currentUser.name,
+        updatedBy: '',
+        createdAt: Date.now()
+      };
+      db.collection('operations').doc(newId).set(newObj);
+      clearForm();
+      alert('تم حفظ الحركة ومزامنتها بنجاح ✅');
+    }
+  }
+
+  function deleteOp(id) {
+    if (currentUser.role !== 'admin') return alert('الحذف متاح لأمين المستودع (عدنان) فقط');
+    if (!confirm('هل أنت متأكد من حذف هذه الحركة؟')) return;
+    db.collection('operations').doc(String(id)).delete();
+  }
+
+  function renderAll() {
+    const ships = getShipsList();
+    const shipSelect = document.getElementById('op-ship');
+    const currentVal = shipSelect.value;
+    shipSelect.innerHTML = ships.map(s => `<option value="${s}">${s}</option>`).join('');
+    if (ships.includes(currentVal)) shipSelect.value = currentVal;
+
+    const stats = {};
+    ships.forEach(s => { stats[s] = { in: 0, pack: 0, out: 0 }; });
+    operations.forEach(o => {
+      if (!stats[o.ship]) stats[o.ship] = { in: 0, pack: 0, out: 0 };
+      if (o.type === 'in') stats[o.ship].in += Number(o.tons || 0);
+      if (o.type === 'pack') stats[o.ship].pack += Number(o.tons || 0);
+      if (o.type === 'out') stats[o.ship].out += Number(o.tons || 0);
+    });
+
+    let totIn = 0, totPack = 0, totBulkRem = 0, totOut = 0, totReady = 0, totRem = 0;
+    const invTbody = document.getElementById('inv-tbody');
+    invTbody.innerHTML = '';
+
+    Object.keys(stats).forEach(ship => {
+      const s = stats[ship];
+      const bulkRem = Math.max(0, s.in - s.pack);
+      const readyBags = Math.max(0, s.pack - s.out);
+      const totalRem = bulkRem + readyBags;
+      totIn += s.in; totPack += s.pack; totBulkRem += bulkRem; totOut += s.out; totReady += readyBags; totRem += totalRem;
+
+      invTbody.innerHTML += `
+        <tr>
+          <td><strong>${ship}</strong></td>
+          <td>${fmt(s.in)} طن<span class="sub-bags">${fmt(toBags(s.in))} كيس</span></td>
+          <td>${fmt(s.pack)} طن<span class="sub-bags">${fmt(toBags(s.pack))} كيس</span></td>
+          <td>${fmt(bulkRem)} طن<span class="sub-bags">${fmt(toBags(bulkRem))} كيس</span></td>
+          <td>${fmt(s.out)} طن<span class="sub-bags">${fmt(toBags(s.out))} كيس</span></td>
+          <td>${fmt(readyBags)} طن<span class="sub-bags">${fmt(toBags(readyBags))} كيس</span></td>
+          <td><strong>${fmt(totalRem)} طن</strong><span class="sub-bags">${fmt(toBags(totalRem))} كيس</span></td>
+        </tr>
+      `;
+    });
+
+    invTbody.innerHTML += `
+      <tr class="total-row">
+        <td>الإجمالي الكلي</td>
+        <td>${fmt(totIn)} طن<span class="sub-bags">${fmt(toBags(totIn))} كيس</span></td>
+        <td>${fmt(totPack)} طن<span class="sub-bags">${fmt(toBags(totPack))} كيس</span></td>
+        <td>${fmt(totBulkRem)} طن<span class="sub-bags">${fmt(toBags(totBulkRem))} كيس</span></td>
+        <td>${fmt(totOut)} طن<span class="sub-bags">${fmt(toBags(totOut))} كيس</span></td>
+        <td>${fmt(totReady)} طن<span class="sub-bags">${fmt(toBags(totReady))} كيس</span></td>
+        <td>${fmt(totRem)} طن<span class="sub-bags">${fmt(toBags(totRem))} كيس</span></td>
+      </tr>
+    `;
+
+    document.getElementById('kpi-in').innerText = `${fmt(totIn)} طن`;
+    document.getElementById('kpi-in-bags').innerText = `${fmt(toBags(totIn))} كيس`;
+    document.getElementById('kpi-pack').innerText = `${fmt(totPack)} طن`;
+    document.getElementById('kpi-pack-bags').innerText = `${fmt(toBags(totPack))} كيس`;
+    document.getElementById('kpi-bulk-rem').innerText = `${fmt(totBulkRem)} طن`;
+    document.getElementById('kpi-bulk-rem-bags').innerText = `${fmt(toBags(totBulkRem))} كيس`;
+    document.getElementById('kpi-out').innerText = `${fmt(totOut)} طن`;
+    document.getElementById('kpi-out-bags').innerText = `${fmt(toBags(totOut))} كيس`;
+    document.getElementById('kpi-ready').innerText = `${fmt(totReady)} طن`;
+    document.getElementById('kpi-ready-bags').innerText = `${fmt(toBags(totReady))} كيس`;
+    document.getElementById('kpi-total-rem').innerText = `${fmt(totRem)} طن`;
+    document.getElementById('kpi-total-rem-bags').innerText = `${fmt(toBags(totRem))} كيس`;
+
+    const outTbody = document.getElementById('out-tbody');
+    const outOps = operations.filter(o => o.type === 'out');
+    outTbody.innerHTML = outOps.map(o => `
+      <tr>
+        <td>${o.date}</td>
+        <td>${o.invoice || '-'}</td>
+        <td>${o.ship}</td>
+        <td>${o.goods || 'سماد يوريا 46%'}</td>
+        <td><strong>${fmt(o.tons)} طن</strong><span class="sub-bags">${fmt(toBags(o.tons))} كيس</span></td>
+        <td>${o.dest || '-'}</td>
+        <td>${o.plate || '-'}</td>
+        <td>${o.driver || '-'}</td>
+        <td dir="ltr">${o.phone || '-'}</td>
+        <td>${o.note || '-'}</td>
+        <td>${o.createdBy || '-'}</td>
+      </tr>
+    `).join('');
+
+    const filter = document.getElementById('filter-type').value;
+    const filtered = operations.filter(o => filter === 'all' || o.type === filter);
+    const logsList = document.getElementById('logs-list');
+    logsList.innerHTML = filtered.map(o => {
+      const label = o.type === 'in' ? 'وارد دكمة' : (o.type === 'pack' ? 'تعبئة' : 'صادر شاحنة');
+      const cls = o.type === 'in' ? 'b-in' : (o.type === 'pack' ? 'b-pack' : 'b-out');
+      const truckInfo = o.type === 'out'
+        ? `<div style="font-size:0.78rem; color:#334155; margin-top:3px;">
+             🧾 فاتورة: <b>${o.invoice || '-'}</b> | 📍 الوجهة: <b>${o.dest || '-'}</b><br/>
+             🚛 سيارة: <b>${o.plate || '-'}</b> | سائق: <b>${o.driver || '-'}</b> | هاتف: <b>${o.phone || '-'}</b>
+           </div>`
+        : '';
+      const canEdit = (currentUser.role === 'admin') || (currentUser.role === 'operator' && o.type !== 'in');
+      const canDelete = (currentUser.role === 'admin');
+      return `
+        <div class="log-item">
+          <div>
+            <span class="badge ${cls}">${label}</span>
+            <strong>${o.ship}</strong> — <span style="color:var(--muted); font-size:0.8rem;">${o.date}</span>
+            <div style="margin-top:4px; font-size:0.88rem;">البضاعة: <b>${o.goods}</b> | الكمية: <b>${fmt(o.tons)} طن</b> (${fmt(toBags(o.tons))} كيس)</div>
+            ${truckInfo}
+            ${o.note ? `<div style="font-size:0.76rem; color:var(--muted); margin-top:2px;">📝 ملاحظات: ${o.note}</div>` : ''}
+            <div class="meta-user">👤 إدخال: ${o.createdBy || 'غير محدد'}${o.updatedBy ? ' | ✏️ تعديل: ' + o.updatedBy : ''}</div>
+          </div>
+          <div class="log-actions">
+            ${canEdit ? `<button class="btn btn-edit" onclick="editOp('${o.id}')">تعديل</button>` : ''}
+            ${canDelete ? `<button class="btn btn-danger" onclick="deleteOp('${o.id}')">حذف</button>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('') || '<p style="text-align:center; color:var(--muted);">لا توجد حركات مسجلة</p>';
+  }
+
+  function printReport() {
+    document.getElementById('print-date').innerText = 'تاريخ التقرير: ' + new Date().toLocaleDateString('ar-SY');
+    window.print();
+  }
+
+  function exportBackup() {
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(operations, null, 2));
+    const a = document.createElement('a');
+    a.setAttribute("href", dataStr);
+    a.setAttribute("download", `جرد_مستودع_حسياء_${new Date().toISOString().slice(0,10)}.json`);
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  function importBackup(event) {
+    if (currentUser.role !== 'admin') return;
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const imported = JSON.parse(e.target.result);
+        if (Array.isArray(imported)) {
+          imported.forEach(item => {
+            const docId = String(item.id || (Date.now() + '_' + Math.random().toString(36).slice(2,7)));
+            db.collection('operations').doc(docId).set({ ...item, createdAt: item.createdAt || Date.now() });
+          });
+          alert('تم استيراد النسخة ومزامنتها سحابياً بنجاح ✅');
+        }
+      } catch (err) { alert('ملف غير صالح'); }
+    };
+    reader.readAsText(file);
+  }
+
+  document.getElementById('op-date').value = new Date().toISOString().slice(0, 10);
+</script>
+</body>
+</html>
+
