@@ -233,6 +233,11 @@
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25); max-width: 92vw; text-align: center;
     }
 
+    .err-box {
+      margin-top: 10px; font-size: 12px; color: #b91c1c; background: #fef2f2;
+      border: 1px solid #fecaca; border-radius: 10px; padding: 8px 10px; text-align: center;
+    }
+
     @media print {
       body * { visibility: hidden; }
       #invoiceCaptureArea, #invoiceCaptureArea * { visibility: visible; }
@@ -266,14 +271,14 @@
       <h2>تسجيل الدخول للنظام</h2>
       <p class="desc">أدخل بيانات حسابك للمتابعة والمزامنة السحابية</p>
 
-      <form id="loginForm">
+      <form id="loginForm" onsubmit="return false;">
         <div class="form-group">
           <label>البريد الإلكتروني</label>
-          <input type="email" id="loginEmail" required placeholder="example@domain.com" dir="ltr" />
+          <input type="email" id="loginEmail" required placeholder="example@domain.com" dir="ltr" autocomplete="username" />
         </div>
         <div class="form-group">
           <label>كلمة المرور</label>
-          <input type="password" id="loginPassword" required placeholder="••••••••" dir="ltr" />
+          <input type="password" id="loginPassword" required placeholder="••••••••" dir="ltr" autocomplete="current-password" />
         </div>
         <div class="form-group">
           <label>تحديد المستخدم / الصلاحية</label>
@@ -283,7 +288,8 @@
             <option value="viewer">أبو عدنان / محمود — عرض ومتابعة (Viewer)</option>
           </select>
         </div>
-        <button type="submit" class="btn btn-primary" id="loginBtn">تسجيل الدخول</button>
+        <button type="button" class="btn btn-primary" id="loginBtn" onclick="handleLoginClick()">تسجيل الدخول</button>
+        <div id="loginErrorBox" class="err-box hidden"></div>
       </form>
     </div>
   </section>
@@ -394,7 +400,6 @@
               </div>
             </div>
 
-            <!-- حقول الصادر فقط (لا تظهر في الوارد) -->
             <div id="outgoingFields" class="hidden">
               <div class="form-row">
                 <div class="form-group">
@@ -540,7 +545,7 @@
           <p style="margin:0 0 6px; font-size:14px;"><strong>المستخدم:</strong> <span id="profileName">—</span></p>
           <p style="margin:0 0 6px; font-size:13.5px;"><strong>البريد:</strong> <span id="profileEmail">—</span></p>
           <p style="margin:0 0 14px; font-size:13.5px;"><strong>الصلاحية:</strong> <span id="profileRole">—</span></p>
-          <button type="button" class="btn btn-danger" style="width:100%;" id="logoutBtn">تسجيل الخروج</button>
+          <button type="button" class="btn btn-danger" style="width:100%;" id="logoutBtn" onclick="handleLogoutClick()">تسجيل الخروج</button>
         </div>
 
         <div id="adminOnlyPanels" class="hidden">
@@ -622,19 +627,19 @@
     </main>
 
     <nav class="bottom-nav">
-      <button class="nav-btn active" data-target="tab-entry">
+      <button class="nav-btn active" data-target="tab-entry" onclick="switchTab('tab-entry')">
         <span class="nav-icon">➕</span>
         <span>تسجيل حركة</span>
       </button>
-      <button class="nav-btn" data-target="tab-balances">
+      <button class="nav-btn" data-target="tab-balances" onclick="switchTab('tab-balances')">
         <span class="nav-icon">📊</span>
         <span>الأرصدة والفلاتر</span>
       </button>
-      <button class="nav-btn" data-target="tab-logs">
+      <button class="nav-btn" data-target="tab-logs" onclick="switchTab('tab-logs')">
         <span class="nav-icon">📋</span>
         <span>سجل الحركة</span>
       </button>
-      <button class="nav-btn" data-target="tab-admin">
+      <button class="nav-btn" data-target="tab-admin" onclick="switchTab('tab-admin')">
         <span class="nav-icon">⚙️</span>
         <span>الإدارة والحساب</span>
       </button>
@@ -748,6 +753,90 @@
     </div>
   </div>
 
+  <script>
+    // دوال مساعدة أساسية متاحة فوراً حتى لو تأخر تحميل وحدة Firebase
+    window.showToast = function(msg) {
+      const toastEl = document.getElementById("toast");
+      if (!toastEl) return;
+      toastEl.textContent = msg;
+      toastEl.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toastEl.classList.add("hidden"), 3800);
+    };
+
+    window.switchTab = function(targetId) {
+      document.querySelectorAll(".tab-section").forEach(s => s.classList.add("hidden"));
+      const target = document.getElementById(targetId);
+      if (target) target.classList.remove("hidden");
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.target === targetId);
+      });
+    };
+
+    window.handleLoginClick = async function() {
+      const emailEl = document.getElementById("loginEmail");
+      const passEl = document.getElementById("loginPassword");
+      const roleEl = document.getElementById("loginRoleHint");
+      const btn = document.getElementById("loginBtn");
+      const errBox = document.getElementById("loginErrorBox");
+
+      const email = (emailEl.value || "").trim();
+      const pass = passEl.value || "";
+      const roleHint = roleEl.value || "admin";
+
+      errBox.classList.add("hidden");
+      errBox.textContent = "";
+
+      if (!email || !pass) {
+        errBox.textContent = "يرجى إدخال البريد الإلكتروني وكلمة المرور أولاً.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      if (typeof window._firebaseSignIn !== "function") {
+        errBox.textContent = "تعذر تحميل مكتبة الاتصال بـ Firebase من الشبكة. تحقق من الاتصال بالإنترنت أو أعد تحميل الصفحة.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "جاري التحقق...";
+      try {
+        localStorage.setItem("hassia_role_hint", roleHint);
+        await window._firebaseSignIn(email, pass);
+      } catch (err) {
+        let arabicMsg = "خطأ في البريد الإلكتروني أو كلمة المرور (" + (err.code || "") + ")";
+        if (err.code === "auth/network-request-failed") {
+          arabicMsg = "مشكلة في الاتصال بشبكة الإنترنت أو الوصول لخوادم Firebase.";
+        } else if (err.code === "auth/invalid-email") {
+          arabicMsg = "صيغة البريد الإلكتروني غير صحيحة.";
+        } else if (err.code === "auth/too-many-requests") {
+          arabicMsg = "تمت محاولات كثيرة، يرجى الانتظار قليلاً ثم المحاولة.";
+        }
+        errBox.textContent = arabicMsg;
+        errBox.classList.remove("hidden");
+        showToast(arabicMsg);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "تسجيل الدخول";
+      }
+    };
+
+    window.handleLogoutClick = async function() {
+      if (typeof window._firebaseSignOut === "function") {
+        await window._firebaseSignOut();
+      }
+    };
+
+    window.addEventListener("error", function(e) {
+      const errBox = document.getElementById("loginErrorBox");
+      if (errBox && !document.getElementById("loginView").classList.contains("hidden")) {
+        errBox.textContent = "تنبيه برمجي: " + (e.message || "حدث خطأ أثناء تحميل الصفحة");
+        errBox.classList.remove("hidden");
+      }
+    });
+  </script>
+
   <script type="module">
     import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -773,6 +862,9 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
+    window._firebaseSignIn = (email, pass) => signInWithEmailAndPassword(auth, email, pass);
+    window._firebaseSignOut = () => signOut(auth);
+
     let currentUser = null;
     let currentRole = "viewer";
     let currentDisplayName = "مستخدم";
@@ -785,13 +877,6 @@
 
     let allMovements = [];
     let managedUsers = [];
-
-    const toastEl = document.getElementById("toast");
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.remove("hidden");
-      setTimeout(() => toastEl.classList.add("hidden"), 3600);
-    }
 
     function setSyncStatus(online, text) {
       const dot = document.getElementById("syncDot");
@@ -810,32 +895,9 @@
       return Number.isInteger(val) ? val.toLocaleString("en-US") : val.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    // تعبئة القوائم وضبط التاريخ فوراً عند التحميل
     document.getElementById("moveDate").valueAsDate = new Date();
     populateDropdowns();
     updateFormFieldsVisibility();
-
-    document.getElementById("loginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const email = document.getElementById("loginEmail").value.trim();
-      const pass = document.getElementById("loginPassword").value;
-      const roleHint = document.getElementById("loginRoleHint").value;
-      const btn = document.getElementById("loginBtn");
-
-      btn.disabled = true;
-      btn.textContent = "جاري التحقق...";
-      try {
-        localStorage.setItem("hassia_role_hint", roleHint);
-        await signInWithEmailAndPassword(auth, email, pass);
-      } catch (err) {
-        showToast("خطأ في البريد الإلكتروني أو كلمة المرور");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "تسجيل الدخول";
-      }
-    });
-
-    document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
 
     onAuthStateChanged(auth, async (user) => {
       if (!user) {
@@ -906,11 +968,7 @@
 
       try {
         await setDoc(doc(db, "users", user.uid), {
-          uid: user.uid,
-          name: currentDisplayName,
-          email: emailLower,
-          role: currentRole,
-          disabled: false
+          uid: user.uid, name: currentDisplayName, email: emailLower, role: currentRole, disabled: false
         }, { merge: true });
       } catch (_) {}
 
@@ -950,9 +1008,7 @@
         managedUsers = [];
         snap.forEach(d => {
           const data = d.data();
-          if (!data.disabled) {
-            managedUsers.push({ docId: d.id, ...data });
-          }
+          if (!data.disabled) managedUsers.push({ docId: d.id, ...data });
         });
         renderManagedUsers();
       });
@@ -986,9 +1042,7 @@
         `;
         const btns = div.querySelectorAll("button");
         btns[0].onclick = () => openEditUserForm(u);
-        if (!isSelf && btns[1]) {
-          btns[1].onclick = () => deleteManagedUser(u);
-        }
+        if (!isSelf && btns[1]) btns[1].onclick = () => deleteManagedUser(u);
         box.appendChild(div);
       });
     }
@@ -1153,7 +1207,7 @@
         renderBalances();
       }, (err) => {
         console.error("Settings sync error:", err);
-        setSyncStatus(false, `تعذر الاتصال السحابي (${err.code || "تحقق من قواعد Firestore"})`);
+        setSyncStatus(false, `تعذر الاتصال السحابي (${err.code || "Firestore"})`);
         populateDropdowns();
       });
     }
@@ -1661,19 +1715,6 @@
       link.href = canvas.toDataURL("image/png");
       link.click();
     };
-
-    function switchTab(targetId) {
-      document.querySelectorAll(".tab-section").forEach(s => s.classList.add("hidden"));
-      document.getElementById(targetId).classList.remove("hidden");
-
-      document.querySelectorAll(".nav-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.target === targetId);
-      });
-    }
-
-    document.querySelectorAll(".nav-btn").forEach(btn => {
-      btn.addEventListener("click", () => switchTab(btn.dataset.target));
-    });
   </script>
 </body>
 </html>
