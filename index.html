@@ -7,11 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <!-- مكتبة تصدير الصور -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <!-- مكتبة تصدير PDF -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <!-- مكتبة تصدير Excel لسجل الحركة والفلاتر -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
   <style>
@@ -113,62 +110,33 @@
     .btn-excel { background: #15803d; color: #fff; }
     .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
 
-    /* أزرار التبديل بين التقارير الأربعة */
     .report-pills {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 12px;
-      scrollbar-width: none;
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; scrollbar-width: none;
     }
     .report-pills::-webkit-scrollbar { display: none; }
     .rep-pill {
-      white-space: nowrap;
-      padding: 8px 14px;
-      border-radius: 20px;
-      border: 1.5px solid #cbd5e1;
-      background: #ffffff;
-      color: var(--navy);
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s;
+      white-space: nowrap; padding: 8px 14px; border-radius: 20px; border: 1.5px solid #cbd5e1;
+      background: #ffffff; color: var(--navy); font-size: 12.5px; font-weight: 700; cursor: pointer;
     }
     .rep-pill.active {
-      background: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
+      background: var(--primary); color: #ffffff; border-color: var(--primary);
       box-shadow: 0 3px 8px rgba(15, 118, 110, 0.25);
     }
 
     .workshop-cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-      gap: 10px;
-      margin-top: 12px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px; margin-top: 12px;
     }
     .ws-mini-card {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-right: 4px solid var(--purple);
-      border-radius: 12px;
-      padding: 10px 12px;
+      background: #f8fafc; border: 1px solid var(--border); border-right: 4px solid var(--purple);
+      border-radius: 12px; padding: 10px 12px;
     }
     .ws-mini-title { font-size: 13.5px; font-weight: 800; color: var(--navy); margin-bottom: 3px; }
     .ws-mini-val { font-size: 14px; font-weight: 800; color: var(--primary-dark); }
     .ws-mini-sub { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-top: 2px; }
 
     .report-summary-banner {
-      background: #ecfdf5;
-      border: 1px solid #a7f3d0;
-      color: var(--primary-dark);
-      border-radius: 10px;
-      padding: 9px 12px;
-      margin-top: 12px;
-      font-size: 13px;
-      font-weight: 800;
-      text-align: center;
+      background: #ecfdf5; border: 1px solid #a7f3d0; color: var(--primary-dark);
+      border-radius: 10px; padding: 9px 12px; margin-top: 12px; font-size: 13px; font-weight: 800; text-align: center;
     }
 
     .log-item {
@@ -203,7 +171,6 @@
     .add-inline { display: flex; gap: 8px; }
     .user-form-box { background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 12px; margin-top: 10px; }
 
-    /* شريط التنقل السفلي (5 تبويبات) */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; background: #ffffff; border-top: 1px solid var(--border);
       display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 2px; z-index: 50; box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.05);
@@ -215,7 +182,6 @@
     .nav-btn.active { color: var(--primary); }
     .nav-icon { font-size: 17px; line-height: 1; }
 
-    /* ================= نافذة الفاتورة الرسمية المعتمدة ================= */
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.78); z-index: 100;
       display: flex; flex-direction: column; align-items: center; justify-content: flex-start; overflow-y: auto; padding: 14px;
@@ -267,24 +233,13 @@
     .inv-bottom-address { color: #558b2f; }
     .inv-bottom-phones { color: #1f2937; direction: ltr; }
 
-    /* قالب التصدير المخفي لتوليد PDF نظيف */
     #pdfExportHost {
-      position: fixed;
-      left: -9999px;
-      top: 0;
-      width: 820px;
-      background: #ffffff;
-      padding: 26px 28px;
-      color: #0f172a;
-      direction: rtl;
+      position: fixed; left: -9999px; top: 0; width: 820px; background: #ffffff;
+      padding: 26px 28px; color: #0f172a; direction: rtl;
     }
     .pdf-doc-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 3px solid #0f766e;
-      padding-bottom: 12px;
-      margin-bottom: 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 3px solid #0f766e; padding-bottom: 12px; margin-bottom: 16px;
     }
     .pdf-doc-header h2 { margin: 0; font-size: 20px; color: #064e3b; font-weight: 800; }
     .pdf-doc-header p { margin: 3px 0 0; font-size: 12.5px; color: #475569; font-weight: 700; }
@@ -401,7 +356,7 @@
               </div>
             </div>
 
-            <!-- حقول حركة الوارد (دكمة) -->
+            <!-- حقول حركة الوارد (دكمة): رقم السيارة رقم فقط بدون اسم محافظة -->
             <div id="incomingFields">
               <div class="form-row-3">
                 <div class="form-group">
@@ -414,7 +369,7 @@
                 </div>
                 <div class="form-group">
                   <label>رقم السيارة</label>
-                  <input type="text" id="inPlate" placeholder="رقم السيارة" />
+                  <input type="text" id="inPlate" inputmode="numeric" pattern="[0-9]*" placeholder="رقم فقط" dir="ltr" />
                 </div>
               </div>
             </div>
@@ -433,7 +388,7 @@
               </div>
             </div>
 
-            <!-- حقول حركة الصادر -->
+            <!-- حقول حركة الصادر: رقم السيارة رقم فقط بدون اسم محافظة -->
             <div id="outgoingFields" class="hidden">
               <div class="form-row-3">
                 <div class="form-group">
@@ -446,7 +401,7 @@
                 </div>
                 <div class="form-group">
                   <label>رقم السيارة</label>
-                  <input type="text" id="outPlate" placeholder="رقم السيارة" />
+                  <input type="text" id="outPlate" inputmode="numeric" pattern="[0-9]*" placeholder="رقم فقط" dir="ltr" />
                 </div>
               </div>
               <div class="form-row">
@@ -456,7 +411,7 @@
                 </div>
                 <div class="form-group">
                   <label>الوجهة</label>
-                  <input type="text" id="outDestination" placeholder="المحافظة / المنطقة" />
+                  <input type="text" id="outDestination" placeholder="المنطقة / الوجهة" />
                 </div>
               </div>
             </div>
@@ -471,7 +426,7 @@
         </div>
       </section>
 
-      <!-- ================= تبويب 2: الفلاتر (صفحة فلترة مخصصة فقط) ================= -->
+      <!-- ================= تبويب 2: الفلاتر فقط ================= -->
       <section id="tab-filters" class="tab-section hidden">
         <div class="section-card">
           <div class="section-title">صفحة الفلترة والبحث المتقدم</div>
@@ -515,7 +470,7 @@
 
           <div class="form-row">
             <div class="form-group">
-              <label>السائق أو رقمه أو السيارة</label>
+              <label>السائق أو رقمه أو رقم السيارة</label>
               <input type="text" id="fltDriverPlate" placeholder="بحث بالسائق / الرقم / السيارة..." />
             </div>
             <div class="form-group">
@@ -535,7 +490,7 @@
         <div id="filterResultsContainer"></div>
       </section>
 
-      <!-- ================= تبويب 3: تقارير (4 تقارير منفصلة مع تصدير PDF) ================= -->
+      <!-- ================= تبويب 3: تقارير (تصدير PDF) ================= -->
       <section id="tab-reports" class="tab-section hidden">
         <div class="report-pills">
           <button type="button" class="rep-pill active" data-rep="rep-all-vessels-wh" onclick="selectReportView('rep-all-vessels-wh')">جرد المستودعات والبواخر كامل</button>
@@ -544,7 +499,6 @@
           <button type="button" class="rep-pill" data-rep="rep-warehouses-only" onclick="selectReportView('rep-warehouses-only')">جرد المستودعات</button>
         </div>
 
-        <!-- التقرير 1: جرد المستودعات والبواخر كامل -->
         <div id="rep-all-vessels-wh" class="report-pane">
           <div class="section-card" id="card-rep-all">
             <div class="section-title">
@@ -571,12 +525,10 @@
           </div>
         </div>
 
-        <!-- التقرير 2: جرد كل باخرة ومستودعاتها -->
         <div id="rep-per-vessel" class="report-pane hidden">
           <div id="perVesselReportsContainer"></div>
         </div>
 
-        <!-- التقرير 3: جرد التعبئة كامل ولكل ورشة -->
         <div id="rep-packing" class="report-pane hidden">
           <div class="section-card" id="card-rep-packing">
             <div class="section-title">
@@ -602,7 +554,6 @@
           </div>
         </div>
 
-        <!-- التقرير 4: جرد المستودعات -->
         <div id="rep-warehouses-only" class="report-pane hidden">
           <div class="section-card" id="card-rep-warehouses">
             <div class="section-title">
@@ -656,7 +607,7 @@
             </div>
             <div class="form-group">
               <label>رقم السيارة</label>
-              <input type="text" id="logPlateSearch" placeholder="بحث بالسيارة..." />
+              <input type="text" id="logPlateSearch" placeholder="بحث برقم السيارة..." />
             </div>
           </div>
 
@@ -695,7 +646,6 @@
         </div>
 
         <div id="adminOnlyPanels">
-          <!-- إدارة حسابات المستخدمين وكلمات المرور -->
           <div class="section-card">
             <div class="section-title">
               <span>إدارة حسابات المستخدمين والصلاحيات</span>
@@ -771,25 +721,24 @@
       </section>
     </main>
 
-    <!-- شريط التنقل السفلي (5 تبويبات) -->
     <nav class="bottom-nav">
-      <button class="nav-btn active" data-target="tab-entry" onclick="switchTab('tab-entry')">
+      <button type="button" class="nav-btn active" data-target="tab-entry" onclick="switchTab('tab-entry')">
         <span class="nav-icon">➕</span>
         <span>تسجيل حركة</span>
       </button>
-      <button class="nav-btn" data-target="tab-filters" onclick="switchTab('tab-filters')">
+      <button type="button" class="nav-btn" data-target="tab-filters" onclick="switchTab('tab-filters')">
         <span class="nav-icon">🔍</span>
         <span>الفلاتر</span>
       </button>
-      <button class="nav-btn" data-target="tab-reports" onclick="switchTab('tab-reports')">
+      <button type="button" class="nav-btn" data-target="tab-reports" onclick="switchTab('tab-reports')">
         <span class="nav-icon">📊</span>
         <span>تقارير</span>
       </button>
-      <button class="nav-btn" data-target="tab-logs" onclick="switchTab('tab-logs')">
+      <button type="button" class="nav-btn" data-target="tab-logs" onclick="switchTab('tab-logs')">
         <span class="nav-icon">📋</span>
         <span>سجل الحركة</span>
       </button>
-      <button class="nav-btn" data-target="tab-admin" onclick="switchTab('tab-admin')">
+      <button type="button" class="nav-btn" data-target="tab-admin" onclick="switchTab('tab-admin')">
         <span class="nav-icon">⚙️</span>
         <span>الإدارة والحساب</span>
       </button>
@@ -905,766 +854,859 @@
   </div>
 
   <script>
-    const STORAGE_KEYS = {
-      movements: "hassia_movements_v1",
-      settings: "hassia_settings_v1",
-      users: "hassia_users_v1"
-    };
-
-    const DEFAULT_SETTINGS = {
-      vessels: ["باخرة 3", "باخرة 4"],
-      warehouses: ["القرميد", "الجامع", "العمر", "فرزات"],
-      workshops: ["ورشة ابو صلاح", "ورشة ابو رية", "ورشة ابو جاسم"]
-    };
-
-    const DEFAULT_USERS = [
-      { id: "u_adnan", name: "عدنان", email: "adnan@ghrbal-alsham.com", role: "admin", pass: "123456" },
-      { id: "u_abdelrahman", name: "عبد الرحمن", email: "abdelrahman@ghrbal-alsham.com", role: "operator", pass: "123456" },
-      { id: "u_abuadnan", name: "أبو عدنان", email: "abuadnan@ghrbal-alsham.com", role: "viewer", pass: "123456" },
-      { id: "u_mahmoud", name: "محمود", email: "mahmoud@ghrbal-alsham.com", role: "viewer", pass: "123456" }
-    ];
-
-    let currentDisplayName = "عدنان";
-    let settingsData = loadJson(STORAGE_KEYS.settings, DEFAULT_SETTINGS);
-    let allMovements = loadJson(STORAGE_KEYS.movements, []);
-    let managedUsers = loadJson(STORAGE_KEYS.users, DEFAULT_USERS);
-
-    function loadJson(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(fallback));
-      } catch (_) {
-        return JSON.parse(JSON.stringify(fallback));
-      }
-    }
-
-    function saveJson(key, val) {
-      try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
-    }
-
-    window.showToast = function(msg) {
-      const toastEl = document.getElementById("toast");
-      if (!toastEl) return;
-      toastEl.textContent = msg;
-      toastEl.classList.remove("hidden");
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => toastEl.classList.add("hidden"), 3200);
-    };
-
-    window.setSyncStatus = function(mode, text) {
-      const dot = document.getElementById("syncDot");
-      const txt = document.getElementById("syncText");
-      if (!dot || !txt) return;
-      dot.classList.toggle("local", mode !== "cloud");
-      txt.textContent = text;
-    };
-
-    function tonsToBags(tons) {
-      return Math.round((Number(tons) || 0) * 20);
-    }
-
-    function fmtNum(n) {
-      const val = Number(n) || 0;
-      return Number.isInteger(val) ? val.toLocaleString("en-US") : val.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-
-    window.switchTab = function(targetId) {
-      document.querySelectorAll(".tab-section").forEach(s => s.classList.add("hidden"));
-      const target = document.getElementById(targetId);
-      if (target) target.classList.remove("hidden");
-      document.querySelectorAll(".nav-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.target === targetId);
-      });
-      if (targetId === "tab-reports") renderAllReports();
-      if (targetId === "tab-filters") applyFiltersPage();
-    };
-
-    function fillSelect(id, items, includeAll = false) {
-      const sel = document.getElementById(id);
-      if (!sel) return;
-      const prev = sel.value;
-      sel.innerHTML = includeAll ? `<option value="ALL">الكل</option>` : "";
-      items.forEach(item => {
-        const opt = document.createElement("option");
-        opt.value = item;
-        opt.textContent = item;
-        sel.appendChild(opt);
-      });
-      if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
-    }
-
-    function populateDropdowns() {
-      fillSelect("moveVessel", settingsData.vessels);
-      fillSelect("moveWarehouse", settingsData.warehouses);
-      fillSelect("moveWorkshop", settingsData.workshops);
-
-      fillSelect("fltVessel", settingsData.vessels, true);
-      fillSelect("fltWarehouse", settingsData.warehouses, true);
-      fillSelect("fltWorkshop", settingsData.workshops, true);
-    }
-
-    const moveTypeEl = document.getElementById("moveType");
-    const moveTonsEl = document.getElementById("moveTons");
-
-    function updateFormFieldsVisibility() {
-      const type = moveTypeEl.value;
-      document.getElementById("incomingFields").classList.toggle("hidden", type !== "in");
-      document.getElementById("packingFields").classList.toggle("hidden", type !== "pack");
-      document.getElementById("outgoingFields").classList.toggle("hidden", type !== "out");
-
-      if (type === "out") {
-        moveTonsEl.min = "0.05";
-        moveTonsEl.max = "50";
-      } else {
-        moveTonsEl.min = "0.05";
-        moveTonsEl.removeAttribute("max");
-      }
-    }
-
-    moveTypeEl.addEventListener("change", updateFormFieldsVisibility);
-    moveTonsEl.addEventListener("input", () => {
-      const bags = tonsToBags(moveTonsEl.value);
-      document.getElementById("liveBagsPreview").textContent = `${bags.toLocaleString("en-US")} كيس (50 كغ)`;
-    });
-
-    function computeStockForPair(vessel, warehouse, excludeId = "") {
-      let inT = 0, packT = 0, outT = 0;
-      allMovements.forEach(m => {
-        if (excludeId && m.id === excludeId) return;
-        if (m.vessel === vessel && m.warehouse === warehouse) {
-          if (m.type === "in") inT += Number(m.tons) || 0;
-          if (m.type === "pack") packT += Number(m.tons) || 0;
-          if (m.type === "out") outT += Number(m.tons) || 0;
-        }
-      });
-      const remBulk = inT - packT;
-      const readyBagsTons = packT - outT;
-      return { inT, packT, outT, remBulk, readyBagsTons, totalRem: remBulk + readyBagsTons };
-    }
-
-    document.getElementById("movementForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const editId = document.getElementById("editMoveId").value;
-      const type = moveTypeEl.value;
-      const vessel = document.getElementById("moveVessel").value;
-      const warehouse = document.getElementById("moveWarehouse").value;
-      const tons = parseFloat(moveTonsEl.value);
-      const date = document.getElementById("moveDate").value;
-      const notes = document.getElementById("moveNotes").value.trim();
-
-      if (isNaN(tons) || tons < 0.05) return showToast("الحد الأدنى للكمية هو 0.05 طن (كيس واحد)");
-      if (type === "out" && tons > 50) return showToast("الحد الأقصى لحمولة الصادر هو 50 طن");
-
-      const stock = computeStockForPair(vessel, warehouse, editId);
-      if (type === "pack" && tons > stock.remBulk + 0.001) {
-        if (!confirm(`تنبيه: كمية التعبئة (${tons} طن) تتجاوز رصيد الدكمة المتبقي في ${warehouse} - ${vessel} (${fmtNum(stock.remBulk)} طن). هل تريد المتابعة؟`)) return;
-      }
-      if (type === "out" && tons > stock.readyBagsTons + 0.001) {
-        if (!confirm(`تنبيه: كمية الصادر (${tons} طن) تتجاوز الأكياس الجاهزة في ${warehouse} - ${vessel} (${fmtNum(stock.readyBagsTons)} طن). هل تريد المتابعة؟`)) return;
-      }
-
-      const payload = {
-        id: editId || ("mv_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
-        type, vessel, warehouse, tons, bags: tonsToBags(tons), date, notes,
-        updatedBy: currentDisplayName,
-        updatedAt: new Date().toISOString()
+    (function() {
+      const STORAGE_KEYS = {
+        movements: "hassia_movements_v2",
+        settings: "hassia_settings_v2",
+        users: "hassia_users_v2"
       };
 
-      if (type === "in") {
-        payload.driver = document.getElementById("inDriver").value.trim();
-        payload.driverPhone = document.getElementById("inDriverPhone").value.trim();
-        payload.plate = document.getElementById("inPlate").value.trim();
-      } else if (type === "pack") {
-        payload.workshop = document.getElementById("moveWorkshop").value;
-        payload.supervisor = document.getElementById("moveSupervisor").value.trim();
-        if (!payload.supervisor) return showToast("يرجى إدخال اسم المشرف لحركة التعبئة");
-      } else if (type === "out") {
-        payload.driver = document.getElementById("outDriver").value.trim();
-        payload.driverPhone = document.getElementById("outDriverPhone").value.trim();
-        payload.plate = document.getElementById("outPlate").value.trim();
-        payload.client = document.getElementById("outClient").value.trim();
-        payload.destination = document.getElementById("outDestination").value.trim();
-        if (!payload.driver || !payload.plate || !payload.client || !payload.destination) {
-          return showToast("يرجى إكمال بيانات السائق والسيارة واسم العميل والوجهة");
+      const DEFAULT_SETTINGS = {
+        vessels: ["باخرة 3", "باخرة 4"],
+        warehouses: ["القرميد", "الجامع", "العمر", "فرزات"],
+        workshops: ["ورشة ابو صلاح", "ورشة ابو رية", "ورشة ابو جاسم"]
+      };
+
+      const DEFAULT_USERS = [
+        { id: "u_adnan", name: "عدنان", email: "adnan@ghrbal-alsham.com", role: "admin", pass: "123456" },
+        { id: "u_abdelrahman", name: "عبد الرحمن", email: "abdelrahman@ghrbal-alsham.com", role: "operator", pass: "123456" },
+        { id: "u_abuadnan", name: "أبو عدنان", email: "abuadnan@ghrbal-alsham.com", role: "viewer", pass: "123456" },
+        { id: "u_mahmoud", name: "محمود", email: "mahmoud@ghrbal-alsham.com", role: "viewer", pass: "123456" }
+      ];
+
+      function loadJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          const parsed = raw ? JSON.parse(raw) : null;
+          return parsed || JSON.parse(JSON.stringify(fallback));
+        } catch (_) {
+          return JSON.parse(JSON.stringify(fallback));
         }
       }
 
-      if (editId) {
-        allMovements = allMovements.map(m => m.id === editId ? { ...m, ...payload } : m);
-        showToast("تم تحديث الحركة بنجاح");
-      } else {
-        payload.createdAt = new Date().toISOString();
-        payload.invoiceSeq = 1500 + allMovements.filter(m => m.type === "out").length + 1;
-        allMovements.unshift(payload);
-        showToast("تم حفظ الحركة بنجاح");
+      function saveJson(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
       }
 
-      saveJson(STORAGE_KEYS.movements, allMovements);
-      refreshAllViews();
-      resetMovementForm();
-      if (typeof window._syncMovementToCloud === "function") {
-        window._syncMovementToCloud(payload);
-      }
-    });
+      let currentDisplayName = "عدنان";
+      let settingsData = loadJson(STORAGE_KEYS.settings, DEFAULT_SETTINGS);
+      if (!Array.isArray(settingsData.vessels) || !settingsData.vessels.length) settingsData.vessels = [...DEFAULT_SETTINGS.vessels];
+      if (!Array.isArray(settingsData.warehouses) || !settingsData.warehouses.length) settingsData.warehouses = [...DEFAULT_SETTINGS.warehouses];
+      if (!Array.isArray(settingsData.workshops) || !settingsData.workshops.length) settingsData.workshops = [...DEFAULT_SETTINGS.workshops];
 
-    function resetMovementForm() {
-      document.getElementById("editMoveId").value = "";
-      document.getElementById("formHeaderTitle").textContent = "تسجيل حركة جديدة";
-      document.getElementById("saveMoveBtn").textContent = "حفظ الحركة ومزامنتها";
-      document.getElementById("cancelEditBtn").classList.add("hidden");
-      moveTonsEl.value = "";
-      document.getElementById("liveBagsPreview").textContent = "0 كيس (50 كغ)";
-      document.getElementById("inDriver").value = "";
-      document.getElementById("inDriverPhone").value = "";
-      document.getElementById("inPlate").value = "";
-      document.getElementById("moveSupervisor").value = "";
-      document.getElementById("outDriver").value = "";
-      document.getElementById("outDriverPhone").value = "";
-      document.getElementById("outPlate").value = "";
-      document.getElementById("outClient").value = "";
-      document.getElementById("outDestination").value = "";
-      document.getElementById("moveNotes").value = "";
-      document.getElementById("moveDate").valueAsDate = new Date();
-    }
+      let allMovements = loadJson(STORAGE_KEYS.movements, []);
+      if (!Array.isArray(allMovements)) allMovements = [];
 
-    document.getElementById("cancelEditBtn").addEventListener("click", resetMovementForm);
+      let managedUsers = loadJson(STORAGE_KEYS.users, DEFAULT_USERS);
+      if (!Array.isArray(managedUsers) || !managedUsers.length) managedUsers = [...DEFAULT_USERS];
 
-    function updateKPIs() {
-      let inT = 0, packT = 0, outT = 0;
-      allMovements.forEach(m => {
-        const t = Number(m.tons) || 0;
-        if (m.type === "in") inT += t;
-        else if (m.type === "pack") packT += t;
-        else if (m.type === "out") outT += t;
-      });
+      window.showToast = function(msg) {
+        const toastEl = document.getElementById("toast");
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.remove("hidden");
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => toastEl.classList.add("hidden"), 3200);
+      };
 
-      const remBulk = inT - packT;
-      const readyBagsTons = packT - outT;
-      const totalRem = remBulk + readyBagsTons;
-
-      document.getElementById("kpiInTons").textContent = `${fmtNum(inT)} طن`;
-      document.getElementById("kpiInBags").textContent = `${tonsToBags(inT).toLocaleString("en-US")} كيس (50 كغ)`;
-      document.getElementById("kpiPackTons").textContent = `${fmtNum(packT)} طن`;
-      document.getElementById("kpiPackBags").textContent = `${tonsToBags(packT).toLocaleString("en-US")} كيس (50 كغ)`;
-      document.getElementById("kpiRemBulkTons").textContent = `${fmtNum(remBulk)} طن`;
-      document.getElementById("kpiRemBulkBags").textContent = `${tonsToBags(remBulk).toLocaleString("en-US")} كيس`;
-      document.getElementById("kpiOutTons").textContent = `${fmtNum(outT)} طن`;
-      document.getElementById("kpiOutBags").textContent = `${tonsToBags(outT).toLocaleString("en-US")} كيس`;
-      document.getElementById("kpiReadyBagsTons").textContent = `${fmtNum(readyBagsTons)} طن`;
-      document.getElementById("kpiReadyBagsCount").textContent = `${tonsToBags(readyBagsTons).toLocaleString("en-US")} كيس`;
-      document.getElementById("kpiTotalRemTons").textContent = `${fmtNum(totalRem)} طن`;
-      document.getElementById("kpiTotalRemBags").textContent = `${tonsToBags(totalRem).toLocaleString("en-US")} كيس`;
-    }
-
-    // ================= تبويب 2: الفلاتر فقط =================
-    function getPageFilteredMovements() {
-      const tF = document.getElementById("fltType").value;
-      const vF = document.getElementById("fltVessel").value;
-      const wF = document.getElementById("fltWarehouse").value;
-      const wsF = document.getElementById("fltWorkshop").value;
-      const dFrom = document.getElementById("fltFrom").value;
-      const dTo = document.getElementById("fltTo").value;
-      const dpQ = document.getElementById("fltDriverPlate").value.trim().toLowerCase();
-      const cdQ = document.getElementById("fltClientDest").value.trim().toLowerCase();
-
-      return allMovements.filter(m => {
-        if (tF !== "ALL" && m.type !== tF) return false;
-        if (vF !== "ALL" && m.vessel !== vF) return false;
-        if (wF !== "ALL" && m.warehouse !== wF) return false;
-        if (wsF !== "ALL" && m.workshop !== wsF) return false;
-        if (dFrom && m.date < dFrom) return false;
-        if (dTo && m.date > dTo) return false;
-        const dpStr = `${m.driver || ""} ${m.driverPhone || ""} ${m.plate || ""}`.toLowerCase();
-        if (dpQ && !dpStr.includes(dpQ)) return false;
-        const cdStr = `${m.client || ""} ${m.destination || ""} ${m.supervisor || ""}`.toLowerCase();
-        if (cdQ && !cdStr.includes(cdQ)) return false;
-        return true;
-      });
-    }
-
-    window.applyFiltersPage = function() {
-      const list = getPageFilteredMovements();
-      const totalTons = list.reduce((s, m) => s + (Number(m.tons) || 0), 0);
-      document.getElementById("filterSummaryBanner").textContent =
-        `عدد الحركات المطابقة: ${list.length} حركة • إجمالي الأوزان: ${fmtNum(totalTons)} طن (${tonsToBags(totalTons).toLocaleString("en-US")} كيس)`;
-
-      const box = document.getElementById("filterResultsContainer");
-      box.innerHTML = "";
-      if (!list.length) {
-        box.innerHTML = `<div class="section-card" style="text-align:center; color:#64748b;">لا توجد نتائج مطابقة لشروط الفلتر</div>`;
-        return;
+      function tonsToBags(tons) {
+        return Math.round((Number(tons) || 0) * 20);
       }
 
-      list.forEach(m => {
-        const badgeClass = m.type === "in" ? "badge-in" : m.type === "pack" ? "badge-pack" : "badge-out";
-        const badgeText = m.type === "in" ? "وارد دكمة" : m.type === "pack" ? "تعبئة أكياس" : "صادر شاحنات";
-        let details = `الباخرة: <strong>${m.vessel}</strong> • المستودع: <strong>${m.warehouse}</strong>`;
-        if (m.type === "in" && (m.driver || m.plate)) {
-          details += `<br/>السائق: <strong>${m.driver || "—"}</strong> ${m.driverPhone ? `(${m.driverPhone})` : ""} • السيارة: <strong>${m.plate || "—"}</strong>`;
-        } else if (m.type === "pack") {
-          details += `<br/>الورشة: <strong>${m.workshop || "—"}</strong> • المشرف: <strong>${m.supervisor || "—"}</strong>`;
-        } else if (m.type === "out") {
-          details += `<br/>العميل: <strong>${m.client || "—"}</strong> • الوجهة: <strong>${m.destination || "—"}</strong> • السيارة: <strong>${m.plate || "—"}</strong>`;
+      function fmtNum(n) {
+        const val = Number(n) || 0;
+        return Number.isInteger(val) ? val.toLocaleString("en-US") : val.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      // تقييد رقم السيارة ليكون أرقاماً فقط بدون اسم المحافظة
+      function digitsOnly(val) {
+        return (val || "").replace(/[^0-9٠-٩]/g, "").replace(/[٠-٩]/g, d => "0123456789"["٠١٢٣٤٥٦٧٨٩".indexOf(d)]);
+      }
+
+      ["inPlate", "outPlate"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener("input", () => {
+            const clean = digitsOnly(el.value);
+            if (el.value !== clean) el.value = clean;
+          });
         }
-
-        const card = document.createElement("div");
-        card.className = "log-item";
-        card.innerHTML = `
-          <div class="log-top">
-            <span class="badge ${badgeClass}">${badgeText}</span>
-            <span style="font-size:12px; font-weight:700; color:#64748b;">${m.date}</span>
-          </div>
-          <div class="log-main">${fmtNum(m.tons)} طن (${tonsToBags(m.tons).toLocaleString("en-US")} كيس)</div>
-          <div class="log-meta">${details}</div>
-        `;
-        box.appendChild(card);
-      });
-    };
-
-    window.resetFiltersPage = function() {
-      document.getElementById("fltType").value = "ALL";
-      document.getElementById("fltVessel").value = "ALL";
-      document.getElementById("fltWarehouse").value = "ALL";
-      document.getElementById("fltWorkshop").value = "ALL";
-      document.getElementById("fltFrom").value = "";
-      document.getElementById("fltTo").value = "";
-      document.getElementById("fltDriverPlate").value = "";
-      document.getElementById("fltClientDest").value = "";
-      applyFiltersPage();
-    };
-
-    window.exportFilteredExcel = function() {
-      const list = getPageFilteredMovements().map(m => ({
-        "التاريخ": m.date,
-        "العملية": m.type === "in" ? "وارد دكمة" : m.type === "pack" ? "تعبئة" : "صادر",
-        "الباخرة": m.vessel,
-        "المستودع": m.warehouse,
-        "الوزن (طن)": Number(m.tons) || 0,
-        "الكمية (كيس)": tonsToBags(m.tons),
-        "الورشة": m.workshop || "",
-        "المشرف": m.supervisor || "",
-        "السائق": m.driver || "",
-        "رقم السائق": m.driverPhone || "",
-        "السيارة": m.plate || "",
-        "العميل": m.client || "",
-        "الوجهة": m.destination || ""
-      }));
-      const ws = XLSX.utils.json_to_sheet(list);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "نتائج الفلتر");
-      XLSX.writeFile(wb, `فلترة_مستودعات_حسياء_${new Date().toISOString().slice(0,10)}.xlsx`);
-    };
-
-    // ================= تبويب 3: تقارير (4 تقارير منفصلة + تصدير PDF) =================
-    window.selectReportView = function(paneId) {
-      document.querySelectorAll(".report-pane").forEach(p => p.classList.add("hidden"));
-      document.getElementById(paneId).classList.remove("hidden");
-      document.querySelectorAll(".rep-pill").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.rep === paneId);
-      });
-    };
-
-    function buildRowsHtml(rowsMap, tbodyEl, bannerEl, emptyText) {
-      tbodyEl.innerHTML = "";
-      let sumIn = 0, sumPack = 0, sumOut = 0;
-
-      rowsMap.forEach(r => {
-        const remBulk = r.inT - r.packT;
-        const readyBags = r.packT - r.outT;
-        const totalRem = remBulk + readyBags;
-        sumIn += r.inT; sumPack += r.packT; sumOut += r.outT;
-
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td style="font-weight:800;">${r.label}</td>
-          <td>${fmtNum(r.inT)} طن</td>
-          <td>${fmtNum(r.packT)} طن</td>
-          <td>${fmtNum(remBulk)} طن</td>
-          <td>${fmtNum(r.outT)} طن</td>
-          <td>${fmtNum(readyBags)} طن<br/><small>(${tonsToBags(readyBags)} كيس)</small></td>
-          <td style="font-weight:800; color:#065f46;">${fmtNum(totalRem)} طن<br/><small>(${tonsToBags(totalRem)} كيس)</small></td>
-        `;
-        tbodyEl.appendChild(tr);
       });
 
-      if (rowsMap.size > 0) {
-        const totRemBulk = sumIn - sumPack;
-        const totReady = sumPack - sumOut;
-        const totAll = totRemBulk + totReady;
-        const trTot = document.createElement("tr");
-        trTot.style.background = "#ecfdf5";
-        trTot.style.fontWeight = "800";
-        trTot.innerHTML = `
-          <td>الإجمالي</td>
-          <td>${fmtNum(sumIn)} طن</td>
-          <td>${fmtNum(sumPack)} طن</td>
-          <td>${fmtNum(totRemBulk)} طن</td>
-          <td>${fmtNum(sumOut)} طن</td>
-          <td>${fmtNum(totReady)} طن (${tonsToBags(totReady)} كيس)</td>
-          <td>${fmtNum(totAll)} طن (${tonsToBags(totAll)} كيس)</td>
-        `;
-        tbodyEl.appendChild(trTot);
-        if (bannerEl) {
-          bannerEl.textContent = `إجمالي الرصيد المتبقي: ${fmtNum(totAll)} طن (${tonsToBags(totAll).toLocaleString("en-US")} كيس 50 كغ)`;
-        }
-      } else {
-        tbodyEl.innerHTML = `<tr><td colspan="7" style="padding:18px; color:#64748b;">${emptyText}</td></tr>`;
-        if (bannerEl) bannerEl.textContent = "إجمالي الرصيد المتبقي: 0 طن (0 كيس)";
-      }
-    }
-
-    function renderAllReports() {
-      // 1. جرد المستودعات والبواخر كامل
-      const allMap = new Map();
-      allMovements.forEach(m => {
-        const key = `${m.warehouse} — ${m.vessel}`;
-        if (!allMap.has(key)) allMap.set(key, { label: key, inT: 0, packT: 0, outT: 0 });
-        const r = allMap.get(key);
-        const t = Number(m.tons) || 0;
-        if (m.type === "in") r.inT += t;
-        else if (m.type === "pack") r.packT += t;
-        else if (m.type === "out") r.outT += t;
-      });
-      buildRowsHtml(allMap, document.getElementById("tbodyRepAll"), document.getElementById("bannerRepAll"), "لا توجد حركات مسجلة بعد");
-
-      // 2. جرد كل باخرة ومستودعاتها
-      const perVesselBox = document.getElementById("perVesselReportsContainer");
-      perVesselBox.innerHTML = "";
-      settingsData.vessels.forEach((vesselName, idx) => {
-        const vMap = new Map();
-        settingsData.warehouses.forEach(wh => {
-          vMap.set(wh, { label: `${wh} — ${vesselName}`, inT: 0, packT: 0, outT: 0 });
+      window.switchTab = function(targetId) {
+        document.querySelectorAll(".tab-section").forEach(s => s.classList.add("hidden"));
+        const target = document.getElementById(targetId);
+        if (target) target.classList.remove("hidden");
+        document.querySelectorAll(".nav-btn").forEach(b => {
+          b.classList.toggle("active", b.dataset.target === targetId);
         });
-        allMovements.filter(m => m.vessel === vesselName).forEach(m => {
-          if (!vMap.has(m.warehouse)) vMap.set(m.warehouse, { label: `${m.warehouse} — ${vesselName}`, inT: 0, packT: 0, outT: 0 });
-          const r = vMap.get(m.warehouse);
+        if (targetId === "tab-reports") renderAllReports();
+        if (targetId === "tab-filters") applyFiltersPage();
+        if (targetId === "tab-logs") renderLogs();
+        if (targetId === "tab-admin") { renderManagedUsers(); renderAdminLists(); }
+      };
+
+      function fillSelect(id, items, includeAll = false) {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        const prev = sel.value;
+        sel.innerHTML = includeAll ? `<option value="ALL">الكل</option>` : "";
+        items.forEach(item => {
+          const opt = document.createElement("option");
+          opt.value = item;
+          opt.textContent = item;
+          sel.appendChild(opt);
+        });
+        if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+      }
+
+      function populateDropdowns() {
+        fillSelect("moveVessel", settingsData.vessels);
+        fillSelect("moveWarehouse", settingsData.warehouses);
+        fillSelect("moveWorkshop", settingsData.workshops);
+        fillSelect("fltVessel", settingsData.vessels, true);
+        fillSelect("fltWarehouse", settingsData.warehouses, true);
+        fillSelect("fltWorkshop", settingsData.workshops, true);
+      }
+
+      const moveTypeEl = document.getElementById("moveType");
+      const moveTonsEl = document.getElementById("moveTons");
+
+      function updateFormFieldsVisibility() {
+        const type = moveTypeEl.value;
+        document.getElementById("incomingFields").classList.toggle("hidden", type !== "in");
+        document.getElementById("packingFields").classList.toggle("hidden", type !== "pack");
+        document.getElementById("outgoingFields").classList.toggle("hidden", type !== "out");
+
+        if (type === "out") {
+          moveTonsEl.min = "0.05";
+          moveTonsEl.max = "50";
+        } else {
+          moveTonsEl.min = "0.05";
+          moveTonsEl.removeAttribute("max");
+        }
+      }
+
+      moveTypeEl.addEventListener("change", updateFormFieldsVisibility);
+      moveTonsEl.addEventListener("input", () => {
+        const bags = tonsToBags(moveTonsEl.value);
+        document.getElementById("liveBagsPreview").textContent = `${bags.toLocaleString("en-US")} كيس (50 كغ)`;
+      });
+
+      function computeStockForPair(vessel, warehouse, excludeId = "") {
+        let inT = 0, packT = 0, outT = 0;
+        allMovements.forEach(m => {
+          if (excludeId && m.id === excludeId) return;
+          if (m.vessel === vessel && m.warehouse === warehouse) {
+            if (m.type === "in") inT += Number(m.tons) || 0;
+            if (m.type === "pack") packT += Number(m.tons) || 0;
+            if (m.type === "out") outT += Number(m.tons) || 0;
+          }
+        });
+        const remBulk = inT - packT;
+        const readyBagsTons = packT - outT;
+        return { inT, packT, outT, remBulk, readyBagsTons, totalRem: remBulk + readyBagsTons };
+      }
+
+      document.getElementById("movementForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+        const editId = document.getElementById("editMoveId").value;
+        const type = moveTypeEl.value;
+        const vessel = document.getElementById("moveVessel").value;
+        const warehouse = document.getElementById("moveWarehouse").value;
+        const tons = parseFloat(moveTonsEl.value);
+        const date = document.getElementById("moveDate").value;
+        const notes = document.getElementById("moveNotes").value.trim();
+
+        if (isNaN(tons) || tons < 0.05) return showToast("الحد الأدنى للكمية هو 0.05 طن (كيس واحد)");
+        if (type === "out" && tons > 50) return showToast("الحد الأقصى لحمولة الصادر هو 50 طن");
+
+        const stock = computeStockForPair(vessel, warehouse, editId);
+        if (type === "pack" && tons > stock.remBulk + 0.001) {
+          if (!confirm(`تنبيه: كمية التعبئة (${tons} طن) تتجاوز رصيد الدكمة المتبقي في ${warehouse} - ${vessel} (${fmtNum(stock.remBulk)} طن). هل تريد المتابعة؟`)) return;
+        }
+        if (type === "out" && tons > stock.readyBagsTons + 0.001) {
+          if (!confirm(`تنبيه: كمية الصادر (${tons} طن) تتجاوز الأكياس الجاهزة في ${warehouse} - ${vessel} (${fmtNum(stock.readyBagsTons)} طن). هل تريد المتابعة؟`)) return;
+        }
+
+        const payload = {
+          id: editId || ("mv_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
+          type, vessel, warehouse, tons, bags: tonsToBags(tons), date, notes,
+          updatedBy: currentDisplayName,
+          updatedAt: new Date().toISOString()
+        };
+
+        if (type === "in") {
+          payload.driver = document.getElementById("inDriver").value.trim();
+          payload.driverPhone = document.getElementById("inDriverPhone").value.trim();
+          payload.plate = digitsOnly(document.getElementById("inPlate").value.trim());
+        } else if (type === "pack") {
+          payload.workshop = document.getElementById("moveWorkshop").value;
+          payload.supervisor = document.getElementById("moveSupervisor").value.trim();
+          if (!payload.supervisor) return showToast("يرجى إدخال اسم المشرف لحركة التعبئة");
+        } else if (type === "out") {
+          payload.driver = document.getElementById("outDriver").value.trim();
+          payload.driverPhone = document.getElementById("outDriverPhone").value.trim();
+          payload.plate = digitsOnly(document.getElementById("outPlate").value.trim());
+          payload.client = document.getElementById("outClient").value.trim();
+          payload.destination = document.getElementById("outDestination").value.trim();
+          if (!payload.driver || !payload.plate || !payload.client || !payload.destination) {
+            return showToast("يرجى إكمال بيانات السائق ورقم السيارة (أرقام فقط) واسم العميل والوجهة");
+          }
+        }
+
+        if (editId) {
+          allMovements = allMovements.map(m => m.id === editId ? { ...m, ...payload } : m);
+          showToast("تم تحديث الحركة بنجاح");
+        } else {
+          payload.createdAt = new Date().toISOString();
+          payload.invoiceSeq = 1500 + allMovements.filter(m => m.type === "out").length + 1;
+          allMovements.unshift(payload);
+          showToast("تم حفظ الحركة بنجاح");
+        }
+
+        saveJson(STORAGE_KEYS.movements, allMovements);
+        refreshAllViews();
+        resetMovementForm();
+      });
+
+      function resetMovementForm() {
+        document.getElementById("editMoveId").value = "";
+        document.getElementById("formHeaderTitle").textContent = "تسجيل حركة جديدة";
+        document.getElementById("saveMoveBtn").textContent = "حفظ الحركة ومزامنتها";
+        document.getElementById("cancelEditBtn").classList.add("hidden");
+        moveTonsEl.value = "";
+        document.getElementById("liveBagsPreview").textContent = "0 كيس (50 كغ)";
+        document.getElementById("inDriver").value = "";
+        document.getElementById("inDriverPhone").value = "";
+        document.getElementById("inPlate").value = "";
+        document.getElementById("moveSupervisor").value = "";
+        document.getElementById("outDriver").value = "";
+        document.getElementById("outDriverPhone").value = "";
+        document.getElementById("outPlate").value = "";
+        document.getElementById("outClient").value = "";
+        document.getElementById("outDestination").value = "";
+        document.getElementById("moveNotes").value = "";
+        document.getElementById("moveDate").valueAsDate = new Date();
+      }
+
+      document.getElementById("cancelEditBtn").addEventListener("click", resetMovementForm);
+
+      function updateKPIs() {
+        let inT = 0, packT = 0, outT = 0;
+        allMovements.forEach(m => {
+          const t = Number(m.tons) || 0;
+          if (m.type === "in") inT += t;
+          else if (m.type === "pack") packT += t;
+          else if (m.type === "out") outT += t;
+        });
+
+        const remBulk = inT - packT;
+        const readyBagsTons = packT - outT;
+        const totalRem = remBulk + readyBagsTons;
+
+        document.getElementById("kpiInTons").textContent = `${fmtNum(inT)} طن`;
+        document.getElementById("kpiInBags").textContent = `${tonsToBags(inT).toLocaleString("en-US")} كيس (50 كغ)`;
+        document.getElementById("kpiPackTons").textContent = `${fmtNum(packT)} طن`;
+        document.getElementById("kpiPackBags").textContent = `${tonsToBags(packT).toLocaleString("en-US")} كيس (50 كغ)`;
+        document.getElementById("kpiRemBulkTons").textContent = `${fmtNum(remBulk)} طن`;
+        document.getElementById("kpiRemBulkBags").textContent = `${tonsToBags(remBulk).toLocaleString("en-US")} كيس`;
+        document.getElementById("kpiOutTons").textContent = `${fmtNum(outT)} طن`;
+        document.getElementById("kpiOutBags").textContent = `${tonsToBags(outT).toLocaleString("en-US")} كيس`;
+        document.getElementById("kpiReadyBagsTons").textContent = `${fmtNum(readyBagsTons)} طن`;
+        document.getElementById("kpiReadyBagsCount").textContent = `${tonsToBags(readyBagsTons).toLocaleString("en-US")} كيس`;
+        document.getElementById("kpiTotalRemTons").textContent = `${fmtNum(totalRem)} طن`;
+        document.getElementById("kpiTotalRemBags").textContent = `${tonsToBags(totalRem).toLocaleString("en-US")} كيس`;
+      }
+
+      // ================= صفحة الفلاتر فقط =================
+      function getPageFilteredMovements() {
+        const tF = document.getElementById("fltType").value;
+        const vF = document.getElementById("fltVessel").value;
+        const wF = document.getElementById("fltWarehouse").value;
+        const wsF = document.getElementById("fltWorkshop").value;
+        const dFrom = document.getElementById("fltFrom").value;
+        const dTo = document.getElementById("fltTo").value;
+        const dpQ = document.getElementById("fltDriverPlate").value.trim().toLowerCase();
+        const cdQ = document.getElementById("fltClientDest").value.trim().toLowerCase();
+
+        return allMovements.filter(m => {
+          if (tF !== "ALL" && m.type !== tF) return false;
+          if (vF !== "ALL" && m.vessel !== vF) return false;
+          if (wF !== "ALL" && m.warehouse !== wF) return false;
+          if (wsF !== "ALL" && m.workshop !== wsF) return false;
+          if (dFrom && m.date < dFrom) return false;
+          if (dTo && m.date > dTo) return false;
+          const dpStr = `${m.driver || ""} ${m.driverPhone || ""} ${digitsOnly(m.plate || "")}`.toLowerCase();
+          if (dpQ && !dpStr.includes(dpQ)) return false;
+          const cdStr = `${m.client || ""} ${m.destination || ""} ${m.supervisor || ""}`.toLowerCase();
+          if (cdQ && !cdStr.includes(cdQ)) return false;
+          return true;
+        });
+      }
+
+      window.applyFiltersPage = function() {
+        const list = getPageFilteredMovements();
+        const totalTons = list.reduce((s, m) => s + (Number(m.tons) || 0), 0);
+        document.getElementById("filterSummaryBanner").textContent =
+          `عدد الحركات المطابقة: ${list.length} حركة • إجمالي الأوزان: ${fmtNum(totalTons)} طن (${tonsToBags(totalTons).toLocaleString("en-US")} كيس)`;
+
+        const box = document.getElementById("filterResultsContainer");
+        box.innerHTML = "";
+        if (!list.length) {
+          box.innerHTML = `<div class="section-card" style="text-align:center; color:#64748b;">لا توجد نتائج مطابقة لشروط الفلتر</div>`;
+          return;
+        }
+
+        list.forEach(m => {
+          const badgeClass = m.type === "in" ? "badge-in" : m.type === "pack" ? "badge-pack" : "badge-out";
+          const badgeText = m.type === "in" ? "وارد دكمة" : m.type === "pack" ? "تعبئة أكياس" : "صادر شاحنات";
+          const plateNum = digitsOnly(m.plate || "");
+          let details = `الباخرة: <strong>${m.vessel}</strong> • المستودع: <strong>${m.warehouse}</strong>`;
+          if (m.type === "in" && (m.driver || plateNum)) {
+            details += `<br/>السائق: <strong>${m.driver || "—"}</strong> ${m.driverPhone ? `(${m.driverPhone})` : ""} • رقم السيارة: <strong>${plateNum || "—"}</strong>`;
+          } else if (m.type === "pack") {
+            details += `<br/>الورشة: <strong>${m.workshop || "—"}</strong> • المشرف: <strong>${m.supervisor || "—"}</strong>`;
+          } else if (m.type === "out") {
+            details += `<br/>العميل: <strong>${m.client || "—"}</strong> • الوجهة: <strong>${m.destination || "—"}</strong> • رقم السيارة: <strong>${plateNum || "—"}</strong>`;
+          }
+
+          const card = document.createElement("div");
+          card.className = "log-item";
+          card.innerHTML = `
+            <div class="log-top">
+              <span class="badge ${badgeClass}">${badgeText}</span>
+              <span style="font-size:12px; font-weight:700; color:#64748b;">${m.date}</span>
+            </div>
+            <div class="log-main">${fmtNum(m.tons)} طن (${tonsToBags(m.tons).toLocaleString("en-US")} كيس)</div>
+            <div class="log-meta">${details}</div>
+          `;
+          box.appendChild(card);
+        });
+      };
+
+      window.resetFiltersPage = function() {
+        document.getElementById("fltType").value = "ALL";
+        document.getElementById("fltVessel").value = "ALL";
+        document.getElementById("fltWarehouse").value = "ALL";
+        document.getElementById("fltWorkshop").value = "ALL";
+        document.getElementById("fltFrom").value = "";
+        document.getElementById("fltTo").value = "";
+        document.getElementById("fltDriverPlate").value = "";
+        document.getElementById("fltClientDest").value = "";
+        applyFiltersPage();
+      };
+
+      window.exportFilteredExcel = function() {
+        const list = getPageFilteredMovements().map(m => ({
+          "التاريخ": m.date,
+          "العملية": m.type === "in" ? "وارد دكمة" : m.type === "pack" ? "تعبئة" : "صادر",
+          "الباخرة": m.vessel,
+          "المستودع": m.warehouse,
+          "الوزن (طن)": Number(m.tons) || 0,
+          "الكمية (كيس)": tonsToBags(m.tons),
+          "الورشة": m.workshop || "",
+          "المشرف": m.supervisor || "",
+          "السائق": m.driver || "",
+          "رقم السائق": m.driverPhone || "",
+          "رقم السيارة": digitsOnly(m.plate || ""),
+          "العميل": m.client || "",
+          "الوجهة": m.destination || ""
+        }));
+        const ws = XLSX.utils.json_to_sheet(list);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "نتائج الفلتر");
+        XLSX.writeFile(wb, `فلترة_مستودعات_حسياء_${new Date().toISOString().slice(0,10)}.xlsx`);
+      };
+
+      // ================= صفحة التقارير (تصدير PDF) =================
+      window.selectReportView = function(paneId) {
+        document.querySelectorAll(".report-pane").forEach(p => p.classList.add("hidden"));
+        document.getElementById(paneId).classList.remove("hidden");
+        document.querySelectorAll(".rep-pill").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.rep === paneId);
+        });
+      };
+
+      function buildRowsHtml(rowsMap, tbodyEl, bannerEl, emptyText) {
+        tbodyEl.innerHTML = "";
+        let sumIn = 0, sumPack = 0, sumOut = 0;
+
+        rowsMap.forEach(r => {
+          const remBulk = r.inT - r.packT;
+          const readyBags = r.packT - r.outT;
+          const totalRem = remBulk + readyBags;
+          sumIn += r.inT; sumPack += r.packT; sumOut += r.outT;
+
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td style="font-weight:800;">${r.label}</td>
+            <td>${fmtNum(r.inT)} طن</td>
+            <td>${fmtNum(r.packT)} طن</td>
+            <td>${fmtNum(remBulk)} طن</td>
+            <td>${fmtNum(r.outT)} طن</td>
+            <td>${fmtNum(readyBags)} طن<br/><small>(${tonsToBags(readyBags)} كيس)</small></td>
+            <td style="font-weight:800; color:#065f46;">${fmtNum(totalRem)} طن<br/><small>(${tonsToBags(totalRem)} كيس)</small></td>
+          `;
+          tbodyEl.appendChild(tr);
+        });
+
+        if (rowsMap.size > 0) {
+          const totRemBulk = sumIn - sumPack;
+          const totReady = sumPack - sumOut;
+          const totAll = totRemBulk + totReady;
+          const trTot = document.createElement("tr");
+          trTot.style.background = "#ecfdf5";
+          trTot.style.fontWeight = "800";
+          trTot.innerHTML = `
+            <td>الإجمالي</td>
+            <td>${fmtNum(sumIn)} طن</td>
+            <td>${fmtNum(sumPack)} طن</td>
+            <td>${fmtNum(totRemBulk)} طن</td>
+            <td>${fmtNum(sumOut)} طن</td>
+            <td>${fmtNum(totReady)} طن (${tonsToBags(totReady)} كيس)</td>
+            <td>${fmtNum(totAll)} طن (${tonsToBags(totAll)} كيس)</td>
+          `;
+          tbodyEl.appendChild(trTot);
+          if (bannerEl) {
+            bannerEl.textContent = `إجمالي الرصيد المتبقي: ${fmtNum(totAll)} طن (${tonsToBags(totAll).toLocaleString("en-US")} كيس 50 كغ)`;
+          }
+        } else {
+          tbodyEl.innerHTML = `<tr><td colspan="7" style="padding:18px; color:#64748b;">${emptyText}</td></tr>`;
+          if (bannerEl) bannerEl.textContent = "إجمالي الرصيد المتبقي: 0 طن (0 كيس)";
+        }
+      }
+
+      function renderAllReports() {
+        const allMap = new Map();
+        allMovements.forEach(m => {
+          const key = `${m.warehouse} — ${m.vessel}`;
+          if (!allMap.has(key)) allMap.set(key, { label: key, inT: 0, packT: 0, outT: 0 });
+          const r = allMap.get(key);
           const t = Number(m.tons) || 0;
           if (m.type === "in") r.inT += t;
           else if (m.type === "pack") r.packT += t;
           else if (m.type === "out") r.outT += t;
         });
+        buildRowsHtml(allMap, document.getElementById("tbodyRepAll"), document.getElementById("bannerRepAll"), "لا توجد حركات مسجلة بعد");
 
-        const cardId = `card-vessel-${idx}`;
-        const card = document.createElement("div");
-        card.className = "section-card";
-        card.id = cardId;
-        card.innerHTML = `
-          <div class="section-title">
-            <span>${vesselName} — تفصيل حركة المستودعات</span>
-            <button type="button" class="btn btn-pdf btn-sm" onclick="exportReportPdf('${cardId}', 'تقرير_${vesselName.replace(/\s+/g, "_")}')">📄 تصدير PDF</button>
-          </div>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>المستودع / الباخرة</th>
-                  <th>وارد دكمة</th>
-                  <th>تعبئة</th>
-                  <th>متبقي دكمة</th>
-                  <th>صادر</th>
-                  <th>أكياس جاهزة</th>
-                  <th>المتبقي الكلي</th>
-                </tr>
-              </thead>
-              <tbody></tbody>
-            </table>
-          </div>
-          <div class="report-summary-banner"></div>
-        `;
-        buildRowsHtml(vMap, card.querySelector("tbody"), card.querySelector(".report-summary-banner"), "لا توجد حركات لهذه الباخرة");
-        perVesselBox.appendChild(card);
-      });
+        const perVesselBox = document.getElementById("perVesselReportsContainer");
+        perVesselBox.innerHTML = "";
+        settingsData.vessels.forEach((vesselName, idx) => {
+          const vMap = new Map();
+          settingsData.warehouses.forEach(wh => {
+            vMap.set(wh, { label: `${wh} — ${vesselName}`, inT: 0, packT: 0, outT: 0 });
+          });
+          allMovements.filter(m => m.vessel === vesselName).forEach(m => {
+            if (!vMap.has(m.warehouse)) vMap.set(m.warehouse, { label: `${m.warehouse} — ${vesselName}`, inT: 0, packT: 0, outT: 0 });
+            const r = vMap.get(m.warehouse);
+            const t = Number(m.tons) || 0;
+            if (m.type === "in") r.inT += t;
+            else if (m.type === "pack") r.packT += t;
+            else if (m.type === "out") r.outT += t;
+          });
 
-      // 3. جرد التعبئة كامل ولكل ورشة
-      const packMoves = allMovements.filter(m => m.type === "pack");
-      const tbodyPack = document.getElementById("tbodyRepPacking");
-      tbodyPack.innerHTML = "";
-      let totalPackTons = 0;
+          const cardId = `card-vessel-${idx}`;
+          const card = document.createElement("div");
+          card.className = "section-card";
+          card.id = cardId;
+          card.innerHTML = `
+            <div class="section-title">
+              <span>${vesselName} — تفصيل حركة المستودعات</span>
+              <button type="button" class="btn btn-pdf btn-sm" onclick="exportReportPdf('${cardId}', 'تقرير_${vesselName.replace(/\s+/g, "_")}')">📄 تصدير PDF</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>المستودع / الباخرة</th>
+                    <th>وارد دكمة</th>
+                    <th>تعبئة</th>
+                    <th>متبقي دكمة</th>
+                    <th>صادر</th>
+                    <th>أكياس جاهزة</th>
+                    <th>المتبقي الكلي</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="report-summary-banner"></div>
+          `;
+          buildRowsHtml(vMap, card.querySelector("tbody"), card.querySelector(".report-summary-banner"), "لا توجد حركات لهذه الباخرة");
+          perVesselBox.appendChild(card);
+        });
 
-      const wsTotals = new Map();
-      settingsData.workshops.forEach(ws => wsTotals.set(ws, { tons: 0, supervisors: new Set() }));
+        const packMoves = allMovements.filter(m => m.type === "pack");
+        const tbodyPack = document.getElementById("tbodyRepPacking");
+        tbodyPack.innerHTML = "";
+        let totalPackTons = 0;
 
-      packMoves.forEach(m => {
-        const t = Number(m.tons) || 0;
-        totalPackTons += t;
-        const wsName = m.workshop || "غير محدد";
-        if (!wsTotals.has(wsName)) wsTotals.set(wsName, { tons: 0, supervisors: new Set() });
-        const wsObj = wsTotals.get(wsName);
-        wsObj.tons += t;
-        if (m.supervisor) wsObj.supervisors.add(m.supervisor);
+        const wsTotals = new Map();
+        settingsData.workshops.forEach(ws => wsTotals.set(ws, { tons: 0, supervisors: new Set() }));
 
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td style="font-weight:800;">${wsName}<br/><small style="color:#64748b;">المشرف: ${m.supervisor || "—"}</small></td>
-          <td>${m.vessel}</td>
-          <td>${m.warehouse}</td>
-          <td>${fmtNum(t)} طن</td>
-          <td>${tonsToBags(t).toLocaleString("en-US")} كيس</td>
-        `;
-        tbodyPack.appendChild(tr);
-      });
+        packMoves.forEach(m => {
+          const t = Number(m.tons) || 0;
+          totalPackTons += t;
+          const wsName = m.workshop || "غير محدد";
+          if (!wsTotals.has(wsName)) wsTotals.set(wsName, { tons: 0, supervisors: new Set() });
+          const wsObj = wsTotals.get(wsName);
+          wsObj.tons += t;
+          if (m.supervisor) wsObj.supervisors.add(m.supervisor);
 
-      if (packMoves.length > 0) {
-        const trTot = document.createElement("tr");
-        trTot.style.background = "#ecfdf5";
-        trTot.style.fontWeight = "800";
-        trTot.innerHTML = `
-          <td colspan="3">الإجمالي الكلي للتعبئة</td>
-          <td>${fmtNum(totalPackTons)} طن</td>
-          <td>${tonsToBags(totalPackTons).toLocaleString("en-US")} كيس</td>
-        `;
-        tbodyPack.appendChild(trTot);
-      } else {
-        tbodyPack.innerHTML = `<tr><td colspan="5" style="padding:18px; color:#64748b;">لا توجد عمليات تعبئة مسجلة بعد</td></tr>`;
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td style="font-weight:800;">${wsName}<br/><small style="color:#64748b;">المشرف: ${m.supervisor || "—"}</small></td>
+            <td>${m.vessel}</td>
+            <td>${m.warehouse}</td>
+            <td>${fmtNum(t)} طن</td>
+            <td>${tonsToBags(t).toLocaleString("en-US")} كيس</td>
+          `;
+          tbodyPack.appendChild(tr);
+        });
+
+        if (packMoves.length > 0) {
+          const trTot = document.createElement("tr");
+          trTot.style.background = "#ecfdf5";
+          trTot.style.fontWeight = "800";
+          trTot.innerHTML = `
+            <td colspan="3">الإجمالي الكلي للتعبئة</td>
+            <td>${fmtNum(totalPackTons)} طن</td>
+            <td>${tonsToBags(totalPackTons).toLocaleString("en-US")} كيس</td>
+          `;
+          tbodyPack.appendChild(trTot);
+        } else {
+          tbodyPack.innerHTML = `<tr><td colspan="5" style="padding:18px; color:#64748b;">لا توجد عمليات تعبئة مسجلة بعد</td></tr>`;
+        }
+
+        const wsCardsBox = document.getElementById("workshopSummaryCards");
+        wsCardsBox.innerHTML = "";
+        wsTotals.forEach((info, wsName) => {
+          const supText = info.supervisors.size ? [...info.supervisors].join("، ") : "—";
+          const div = document.createElement("div");
+          div.className = "ws-mini-card";
+          div.innerHTML = `
+            <div class="ws-mini-title">${wsName}</div>
+            <div class="ws-mini-val">${fmtNum(info.tons)} طن (${tonsToBags(info.tons).toLocaleString("en-US")} كيس)</div>
+            <div class="ws-mini-sub">المشرف: ${supText}</div>
+          `;
+          wsCardsBox.appendChild(div);
+        });
+
+        document.getElementById("bannerRepPacking").textContent =
+          `إجمالي الأكياس المعبأة بالكامل: ${tonsToBags(totalPackTons).toLocaleString("en-US")} كيس (${fmtNum(totalPackTons)} طن)`;
+
+        const whMap = new Map();
+        settingsData.warehouses.forEach(wh => {
+          whMap.set(wh, { label: wh, inT: 0, packT: 0, outT: 0 });
+        });
+        allMovements.forEach(m => {
+          if (!whMap.has(m.warehouse)) whMap.set(m.warehouse, { label: m.warehouse, inT: 0, packT: 0, outT: 0 });
+          const r = whMap.get(m.warehouse);
+          const t = Number(m.tons) || 0;
+          if (m.type === "in") r.inT += t;
+          else if (m.type === "pack") r.packT += t;
+          else if (m.type === "out") r.outT += t;
+        });
+        buildRowsHtml(whMap, document.getElementById("tbodyRepWarehouses"), document.getElementById("bannerRepWarehouses"), "لا توجد بيانات للمستودعات");
       }
 
-      const wsCardsBox = document.getElementById("workshopSummaryCards");
-      wsCardsBox.innerHTML = "";
-      wsTotals.forEach((info, wsName) => {
-        const supText = info.supervisors.size ? [...info.supervisors].join("، ") : "—";
-        const div = document.createElement("div");
-        div.className = "ws-mini-card";
-        div.innerHTML = `
-          <div class="ws-mini-title">${wsName}</div>
-          <div class="ws-mini-val">${fmtNum(info.tons)} طن (${tonsToBags(info.tons).toLocaleString("en-US")} كيس)</div>
-          <div class="ws-mini-sub">المشرف: ${supText}</div>
-        `;
-        wsCardsBox.appendChild(div);
-      });
+      window.exportReportPdf = async function(cardElementId, fileBaseName) {
+        const sourceCard = document.getElementById(cardElementId);
+        if (!sourceCard) return;
 
-      document.getElementById("bannerRepPacking").textContent =
-        `إجمالي الأكياس المعبأة بالكامل: ${tonsToBags(totalPackTons).toLocaleString("en-US")} كيس (${fmtNum(totalPackTons)} طن)`;
+        showToast("جاري تجهيز ملف PDF...");
+        const host = document.getElementById("pdfExportHost");
+        const todayStr = new Date().toLocaleDateString("en-GB");
 
-      // 4. جرد المستودعات (مجمّع لكل مستودع)
-      const whMap = new Map();
-      settingsData.warehouses.forEach(wh => {
-        whMap.set(wh, { label: wh, inT: 0, packT: 0, outT: 0 });
-      });
-      allMovements.forEach(m => {
-        if (!whMap.has(m.warehouse)) whMap.set(m.warehouse, { label: m.warehouse, inT: 0, packT: 0, outT: 0 });
-        const r = whMap.get(m.warehouse);
-        const t = Number(m.tons) || 0;
-        if (m.type === "in") r.inT += t;
-        else if (m.type === "pack") r.packT += t;
-        else if (m.type === "out") r.outT += t;
-      });
-      buildRowsHtml(whMap, document.getElementById("tbodyRepWarehouses"), document.getElementById("bannerRepWarehouses"), "لا توجد بيانات للمستودعات");
-    }
+        const clone = sourceCard.cloneNode(true);
+        clone.querySelectorAll("button").forEach(b => b.remove());
+        clone.style.boxShadow = "none";
+        clone.style.border = "none";
+        clone.style.padding = "0";
+        clone.style.margin = "0";
 
-    // تصدير أي تقرير إلى PDF احترافي نظيف
-    window.exportReportPdf = async function(cardElementId, fileBaseName) {
-      const sourceCard = document.getElementById(cardElementId);
-      if (!sourceCard) return;
-
-      showToast("جاري تجهيز ملف PDF...");
-      const host = document.getElementById("pdfExportHost");
-      const todayStr = new Date().toLocaleDateString("en-GB");
-
-      // استنساخ البطاقة وإزالة زر PDF منها في النسخة المطبوعة
-      const clone = sourceCard.cloneNode(true);
-      clone.querySelectorAll("button").forEach(b => b.remove());
-      clone.style.boxShadow = "none";
-      clone.style.border = "none";
-      clone.style.padding = "0";
-      clone.style.margin = "0";
-
-      host.innerHTML = `
-        <div class="pdf-doc-header">
-          <div>
-            <h2>مستودعات حسياء — شركة غربال الشام</h2>
-            <p>نظام إدارة وجرد سماد يوريا 46 | تاريخ التقرير: ${todayStr}</p>
+        host.innerHTML = `
+          <div class="pdf-doc-header">
+            <div>
+              <h2>مستودعات حسياء — شركة غربال الشام</h2>
+              <p>نظام إدارة وجرد سماد يوريا 46 | تاريخ التقرير: ${todayStr}</p>
+            </div>
+            <div style="text-align:left; font-weight:800; color:#0f766e; font-size:14px;">Ghrbal Alsham Co.</div>
           </div>
-          <div style="text-align:left; font-weight:800; color:#0f766e; font-size:14px;">Ghrbal Alsham Co.</div>
-        </div>
-      `;
-      host.appendChild(clone);
+        `;
+        host.appendChild(clone);
 
-      try {
-        const canvas = await html2canvas(host, { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
-        const imgData = canvas.toDataURL("image/png");
-        const { jsPDF } = window.jspdf;
-        const pdf = new jsPDF("p", "mm", "a4");
-        const pdfWidth = pdf.internal.pageSize.getWidth() - 16;
-        const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-        pdf.addImage(imgData, "PNG", 8, 8, pdfWidth, pdfHeight);
-        pdf.save(`${fileBaseName}_${new Date().toISOString().slice(0, 10)}.pdf`);
-        showToast("تم تنزيل ملف PDF بنجاح");
-      } catch (err) {
-        console.error(err);
-        showToast("تعذر إنشاء ملف PDF");
-      } finally {
-        host.innerHTML = "";
-      }
-    };
+        try {
+          const canvas = await html2canvas(host, { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
+          const imgData = canvas.toDataURL("image/png");
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF("p", "mm", "a4");
+          const pdfWidth = pdf.internal.pageSize.getWidth() - 16;
+          const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+          pdf.addImage(imgData, "PNG", 8, 8, pdfWidth, pdfHeight);
+          pdf.save(`${fileBaseName}_${new Date().toISOString().slice(0, 10)}.pdf`);
+          showToast("تم تنزيل ملف PDF بنجاح");
+        } catch (err) {
+          console.error(err);
+          showToast("تعذر إنشاء ملف PDF");
+        } finally {
+          host.innerHTML = "";
+        }
+      };
 
-    // ================= تبويب 4: سجل الحركة =================
-    function getFilteredLogs() {
-      const fromD = document.getElementById("logFromDate").value;
-      const toD = document.getElementById("logToDate").value;
-      const driverQ = document.getElementById("logDriverSearch").value.trim().toLowerCase();
-      const plateQ = document.getElementById("logPlateSearch").value.trim().toLowerCase();
-      const destQ = document.getElementById("logDestSearch").value.trim().toLowerCase();
-      const typeF = document.getElementById("logTypeFilter").value;
+      // ================= سجل الحركة =================
+      function getFilteredLogs() {
+        const fromD = document.getElementById("logFromDate").value;
+        const toD = document.getElementById("logToDate").value;
+        const driverQ = document.getElementById("logDriverSearch").value.trim().toLowerCase();
+        const plateQ = document.getElementById("logPlateSearch").value.trim().toLowerCase();
+        const destQ = document.getElementById("logDestSearch").value.trim().toLowerCase();
+        const typeF = document.getElementById("logTypeFilter").value;
 
-      return allMovements.filter(m => {
-        if (fromD && m.date < fromD) return false;
-        if (toD && m.date > toD) return false;
-        if (typeF !== "ALL" && m.type !== typeF) return false;
-        const driverCombined = `${m.driver || ""} ${m.driverPhone || ""}`.toLowerCase();
-        if (driverQ && !driverCombined.includes(driverQ)) return false;
-        if (plateQ && !(m.plate || "").toLowerCase().includes(plateQ)) return false;
-        const clientDestCombined = `${m.client || ""} ${m.destination || ""}`.toLowerCase();
-        if (destQ && !clientDestCombined.includes(destQ)) return false;
-        return true;
-      });
-    }
-
-    window.renderLogs = function() {
-      const list = getFilteredLogs();
-      document.getElementById("logsCountLabel").textContent = `نتائج السجل: ${list.length} حركة`;
-      const container = document.getElementById("logsContainer");
-      container.innerHTML = "";
-
-      if (!list.length) {
-        container.innerHTML = `<div class="section-card" style="text-align:center; color:#64748b;">لا توجد حركات مطابقة</div>`;
-        return;
+        return allMovements.filter(m => {
+          if (fromD && m.date < fromD) return false;
+          if (toD && m.date > toD) return false;
+          if (typeF !== "ALL" && m.type !== typeF) return false;
+          const driverCombined = `${m.driver || ""} ${m.driverPhone || ""}`.toLowerCase();
+          if (driverQ && !driverCombined.includes(driverQ)) return false;
+          if (plateQ && !digitsOnly(m.plate || "").toLowerCase().includes(plateQ)) return false;
+          const clientDestCombined = `${m.client || ""} ${m.destination || ""}`.toLowerCase();
+          if (destQ && !clientDestCombined.includes(destQ)) return false;
+          return true;
+        });
       }
 
-      list.forEach(m => {
-        const badgeClass = m.type === "in" ? "badge-in" : m.type === "pack" ? "badge-pack" : "badge-out";
-        const badgeText = m.type === "in" ? "وارد دكمة" : m.type === "pack" ? "تعبئة أكياس" : "صادر شاحنات";
-        const bags = tonsToBags(m.tons);
+      window.renderLogs = function() {
+        const list = getFilteredLogs();
+        document.getElementById("logsCountLabel").textContent = `نتائج السجل: ${list.length} حركة`;
+        const container = document.getElementById("logsContainer");
+        container.innerHTML = "";
 
-        let extraHtml = "";
+        if (!list.length) {
+          container.innerHTML = `<div class="section-card" style="text-align:center; color:#64748b;">لا توجد حركات مطابقة</div>`;
+          return;
+        }
+
+        list.forEach(m => {
+          const badgeClass = m.type === "in" ? "badge-in" : m.type === "pack" ? "badge-pack" : "badge-out";
+          const badgeText = m.type === "in" ? "وارد دكمة" : m.type === "pack" ? "تعبئة أكياس" : "صادر شاحنات";
+          const bags = tonsToBags(m.tons);
+          const plateNum = digitsOnly(m.plate || "");
+
+          let extraHtml = "";
+          if (m.type === "in") {
+            const dParts = [];
+            if (m.driver) dParts.push(`السائق: <strong>${m.driver}</strong>`);
+            if (m.driverPhone) dParts.push(`رقم السائق: <strong>${m.driverPhone}</strong>`);
+            if (plateNum) dParts.push(`رقم السيارة: <strong>${plateNum}</strong>`);
+            if (dParts.length) extraHtml += `<div>${dParts.join(" | ")}</div>`;
+          } else if (m.type === "pack") {
+            extraHtml = `<div>الورشة: <strong>${m.workshop || "—"}</strong> | المشرف: <strong>${m.supervisor || "—"}</strong></div>`;
+          } else if (m.type === "out") {
+            const dParts = [];
+            if (m.driver) dParts.push(`السائق: <strong>${m.driver}</strong>`);
+            if (m.driverPhone) dParts.push(`رقم السائق: <strong>${m.driverPhone}</strong>`);
+            if (plateNum) dParts.push(`رقم السيارة: <strong>${plateNum}</strong>`);
+            if (dParts.length) extraHtml += `<div>${dParts.join(" | ")}</div>`;
+            extraHtml += `<div>العميل: <strong>${m.client || "—"}</strong> | الوجهة: <strong>${m.destination || "—"}</strong></div>`;
+          }
+          if (m.notes) {
+            extraHtml += `<div>ملاحظات: ${m.notes}</div>`;
+          }
+
+          const item = document.createElement("div");
+          item.className = "log-item";
+          item.innerHTML = `
+            <div class="log-top">
+              <span class="badge ${badgeClass}">${badgeText}</span>
+              <span style="font-size:12.5px; font-weight:700; color:#64748b;">${m.date}</span>
+            </div>
+            <div class="log-main">${fmtNum(m.tons)} طن (${bags.toLocaleString("en-US")} كيس 50 كغ)</div>
+            <div class="log-meta">
+              <div>الباخرة: <strong>${m.vessel}</strong> • المستودع: <strong>${m.warehouse}</strong></div>
+              ${extraHtml}
+            </div>
+            <div class="log-actions"></div>
+          `;
+
+          const actionsBox = item.querySelector(".log-actions");
+
+          if (m.type === "out") {
+            const invBtn = document.createElement("button");
+            invBtn.type = "button";
+            invBtn.className = "btn btn-primary btn-sm";
+            invBtn.textContent = "🧾 استخراج فاتورة";
+            invBtn.onclick = () => openInvoiceModal(m);
+            actionsBox.appendChild(invBtn);
+          }
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "btn btn-outline btn-sm";
+          editBtn.textContent = "تعديل";
+          editBtn.onclick = () => startEditMovement(m);
+          actionsBox.appendChild(editBtn);
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn btn-danger btn-sm";
+          delBtn.textContent = "حذف";
+          delBtn.onclick = () => deleteMovement(m.id);
+          actionsBox.appendChild(delBtn);
+
+          container.appendChild(item);
+        });
+      };
+
+      window.resetLogFilters = function() {
+        document.getElementById("logFromDate").value = "";
+        document.getElementById("logToDate").value = "";
+        document.getElementById("logDriverSearch").value = "";
+        document.getElementById("logPlateSearch").value = "";
+        document.getElementById("logDestSearch").value = "";
+        document.getElementById("logTypeFilter").value = "ALL";
+        renderLogs();
+      };
+
+      window.exportLogsExcel = function() {
+        const list = getFilteredLogs().map(m => ({
+          "التاريخ": m.date,
+          "العملية": m.type === "in" ? "وارد دكمة" : m.type === "pack" ? "تعبئة" : "صادر",
+          "الباخرة": m.vessel,
+          "المستودع": m.warehouse,
+          "الوزن (طن)": Number(m.tons) || 0,
+          "الكمية (كيس 50 كغ)": tonsToBags(m.tons),
+          "الورشة": m.workshop || "",
+          "المشرف": m.supervisor || "",
+          "اسم السائق": m.driver || "",
+          "رقم السائق": m.driverPhone || "",
+          "رقم السيارة": digitsOnly(m.plate || ""),
+          "اسم العميل": m.client || "",
+          "الوجهة": m.destination || "",
+          "ملاحظات": m.notes || ""
+        }));
+        const ws = XLSX.utils.json_to_sheet(list);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "سجل الحركة");
+        XLSX.writeFile(wb, `سجل_حركة_حسياء_${new Date().toISOString().slice(0,10)}.xlsx`);
+      };
+
+      function startEditMovement(m) {
+        document.getElementById("editMoveId").value = m.id;
+        document.getElementById("formHeaderTitle").textContent = "تعديل حركة مسجلة";
+        document.getElementById("saveMoveBtn").textContent = "تحديث الحركة";
+        document.getElementById("cancelEditBtn").classList.remove("hidden");
+
+        moveTypeEl.value = m.type;
+        updateFormFieldsVisibility();
+        document.getElementById("moveVessel").value = m.vessel;
+        document.getElementById("moveWarehouse").value = m.warehouse;
+        moveTonsEl.value = m.tons;
+        document.getElementById("liveBagsPreview").textContent = `${tonsToBags(m.tons).toLocaleString("en-US")} كيس (50 كغ)`;
+        document.getElementById("moveDate").value = m.date;
+        document.getElementById("moveNotes").value = m.notes || "";
+
         if (m.type === "in") {
-          const dParts = [];
-          if (m.driver) dParts.push(`السائق: <strong>${m.driver}</strong>`);
-          if (m.driverPhone) dParts.push(`رقم السائق: <strong>${m.driverPhone}</strong>`);
-          if (m.plate) dParts.push(`السيارة: <strong>${m.plate}</strong>`);
-          if (dParts.length) extraHtml += `<div>${dParts.join(" | ")}</div>`;
+          document.getElementById("inDriver").value = m.driver || "";
+          document.getElementById("inDriverPhone").value = m.driverPhone || "";
+          document.getElementById("inPlate").value = digitsOnly(m.plate || "");
         } else if (m.type === "pack") {
-          extraHtml = `<div>الورشة: <strong>${m.workshop || "—"}</strong> | المشرف: <strong>${m.supervisor || "—"}</strong></div>`;
+          document.getElementById("moveWorkshop").value = m.workshop || settingsData.workshops[0];
+          document.getElementById("moveSupervisor").value = m.supervisor || "";
         } else if (m.type === "out") {
-          const dParts = [];
-          if (m.driver) dParts.push(`السائق: <strong>${m.driver}</strong>`);
-          if (m.driverPhone) dParts.push(`رقم السائق: <strong>${m.driverPhone}</strong>`);
-          if (m.plate) dParts.push(`السيارة: <strong>${m.plate}</strong>`);
-          if (dParts.length) extraHtml += `<div>${dParts.join(" | ")}</div>`;
-          extraHtml += `<div>العميل: <strong>${m.client || "—"}</strong> | الوجهة: <strong>${m.destination || "—"}</strong></div>`;
-        }
-        if (m.notes) {
-          extraHtml += `<div>ملاحظات: ${m.notes}</div>`;
+          document.getElementById("outDriver").value = m.driver || "";
+          document.getElementById("outDriverPhone").value = m.driverPhone || "";
+          document.getElementById("outPlate").value = digitsOnly(m.plate || "");
+          document.getElementById("outClient").value = m.client || "";
+          document.getElementById("outDestination").value = m.destination || "";
         }
 
-        const item = document.createElement("div");
-        item.className = "log-item";
-        item.innerHTML = `
-          <div class="log-top">
-            <span class="badge ${badgeClass}">${badgeText}</span>
-            <span style="font-size:12.5px; font-weight:700; color:#64748b;">${m.date}</span>
-          </div>
-          <div class="log-main">${fmtNum(m.tons)} طن (${bags.toLocaleString("en-US")} كيس 50 كغ)</div>
-          <div class="log-meta">
-            <div>الباخرة: <strong>${m.vessel}</strong> • المستودع: <strong>${m.warehouse}</strong></div>
-            ${extraHtml}
-          </div>
-          <div class="log-actions"></div>
-        `;
-
-        const actionsBox = item.querySelector(".log-actions");
-
-        if (m.type === "out") {
-          const invBtn = document.createElement("button");
-          invBtn.className = "btn btn-primary btn-sm";
-          invBtn.textContent = "🧾 استخراج فاتورة";
-          invBtn.onclick = () => openInvoiceModal(m);
-          actionsBox.appendChild(invBtn);
-        }
-
-        const editBtn = document.createElement("button");
-        editBtn.className = "btn btn-outline btn-sm";
-        editBtn.textContent = "تعديل";
-        editBtn.onclick = () => startEditMovement(m);
-        actionsBox.appendChild(editBtn);
-
-        const delBtn = document.createElement("button");
-        delBtn.className = "btn btn-danger btn-sm";
-        delBtn.textContent = "حذف";
-        delBtn.onclick = () => deleteMovement(m.id);
-        actionsBox.appendChild(delBtn);
-
-        container.appendChild(item);
-      });
-    };
-
-    window.resetLogFilters = function() {
-      document.getElementById("logFromDate").value = "";
-      document.getElementById("logToDate").value = "";
-      document.getElementById("logDriverSearch").value = "";
-      document.getElementById("logPlateSearch").value = "";
-      document.getElementById("logDestSearch").value = "";
-      document.getElementById("logTypeFilter").value = "ALL";
-      renderLogs();
-    };
-
-    window.exportLogsExcel = function() {
-      const list = getFilteredLogs().map(m => ({
-        "التاريخ": m.date,
-        "العملية": m.type === "in" ? "وارد دكمة" : m.type === "pack" ? "تعبئة" : "صادر",
-        "الباخرة": m.vessel,
-        "المستودع": m.warehouse,
-        "الوزن (طن)": Number(m.tons) || 0,
-        "الكمية (كيس 50 كغ)": tonsToBags(m.tons),
-        "الورشة": m.workshop || "",
-        "المشرف": m.supervisor || "",
-        "اسم السائق": m.driver || "",
-        "رقم السائق": m.driverPhone || "",
-        "رقم السيارة": m.plate || "",
-        "اسم العميل": m.client || "",
-        "الوجهة": m.destination || "",
-        "ملاحظات": m.notes || ""
-      }));
-      const ws = XLSX.utils.json_to_sheet(list);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "سجل الحركة");
-      XLSX.writeFile(wb, `سجل_حركة_حسياء_${new Date().toISOString().slice(0,10)}.xlsx`);
-    };
-
-    function startEditMovement(m) {
-      document.getElementById("editMoveId").value = m.id;
-      document.getElementById("formHeaderTitle").textContent = "تعديل حركة مسجلة";
-      document.getElementById("saveMoveBtn").textContent = "تحديث الحركة";
-      document.getElementById("cancelEditBtn").classList.remove("hidden");
-
-      moveTypeEl.value = m.type;
-      updateFormFieldsVisibility();
-      document.getElementById("moveVessel").value = m.vessel;
-      document.getElementById("moveWarehouse").value = m.warehouse;
-      moveTonsEl.value = m.tons;
-      document.getElementById("liveBagsPreview").textContent = `${tonsToBags(m.tons).toLocaleString("en-US")} كيس (50 كغ)`;
-      document.getElementById("moveDate").value = m.date;
-      document.getElementById("moveNotes").value = m.notes || "";
-
-      if (m.type === "in") {
-        document.getElementById("inDriver").value = m.driver || "";
-        document.getElementById("inDriverPhone").value = m.driverPhone || "";
-        document.getElementById("inPlate").value = m.plate || "";
-      } else if (m.type === "pack") {
-        document.getElementById("moveWorkshop").value = m.workshop || settingsData.workshops[0];
-        document.getElementById("moveSupervisor").value = m.supervisor || "";
-      } else if (m.type === "out") {
-        document.getElementById("outDriver").value = m.driver || "";
-        document.getElementById("outDriverPhone").value = m.driverPhone || "";
-        document.getElementById("outPlate").value = m.plate || "";
-        document.getElementById("outClient").value = m.client || "";
-        document.getElementById("outDestination").value = m.destination || "";
+        switchTab("tab-entry");
+        window.scrollTo({ top: 0, behavior: "smooth" });
       }
 
-      switchTab("tab-entry");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+      function deleteMovement(id) {
+        if (!confirm("هل أنت متأكد من حذف هذه الحركة نهائياً؟")) return;
+        allMovements = allMovements.filter(m => m.id !== id);
+        saveJson(STORAGE_KEYS.movements, allMovements);
+        refreshAllViews();
+        showToast("تم حذف الحركة");
+      }
 
-    function deleteMovement(id) {
-      if (!confirm("هل أنت متأكد من حذف هذه الحركة نهائياً؟")) return;
-      allMovements = allMovements.filter(m => m.id !== id);
-      saveJson
+      // ================= الإدارة والمستخدمين =================
+      function renderManagedUsers() {
+        const box = document.getElementById("usersManageList");
+        if (!box) return;
+        box.innerHTML = "";
+        const roleText = { admin: "Admin", operator: "Operator", viewer: "Viewer" };
+
+        managedUsers.forEach(u => {
+          const div = document.createElement("div");
+          div.className = "manage-item";
+          div.innerHTML = `
+            <div class="user-card-info">
+              <div>
+                <span>${u.name || "مستخدم"}</span>
+                <span class="role-tag ${u.role || 'viewer'}">${roleText[u.role] || "Viewer"}</span>
+              </div>
+              <div class="user-card-sub" dir="ltr" style="text-align:right;">${u.email || ""}</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-outline btn-sm">تعديل</button>
+              ${u.id === "u_adnan" ? "" : `<button type="button" class="btn btn-danger btn-sm">حذف</button>`}
+            </div>
+          `;
+          const btns = div.querySelectorAll("button");
+          btns[0].onclick = () => openEditUserForm(u);
+          if (u.id !== "u_adnan" && btns[1]) {
+            btns[1].onclick = () => deleteManagedUser(u);
+          }
+          box.appendChild(div);
+        });
+      }
+
+      window.openNewUserForm = function() {
+        document.getElementById("userEditorBox").classList.remove("hidden");
+        document.getElementById("userEditorTitle").textContent = "إضافة مستخدم جديد";
+        document.getElementById("editUserId").value = "";
+        document.getElementById("uNameInput").value = "";
+        document.getElementById("uRoleInput").value = "operator";
+        document.getElementById("uEmailInput").value = "";
+        document.getElementById("uPassInput").value = "";
+      };
+
+      function openEditUserForm(u) {
+        document.getElementById("userEditorBox").classList.remove("hidden");
+        document.getElementById("userEditorTitle").textContent = `تعديل حساب: ${u.name || ""}`;
+        document.getElementById("editUserId").value = u.id;
+        document.getElementById("uNameInput").value = u.name || "";
+        document.getElementById("uRoleInput").value = u.role || "viewer";
+        document.getElementById("uEmailInput").value = u.email || "";
+        document.getElementById("uPassInput").value = u.pass || "";
+      }
+
+      window.closeUserEditor = function() {
+        document.getElementById("userEditorBox").classList.add("hidden");
+      };
+
+      window.saveManagedUser = function() {
+        const id = document.getElementById("editUserId").value;
+        const name = document.getElementById("uNameInput").value.trim();
+        const role = document.getElementById("uRoleInput").value;
+        const email = document.getElementById("uEmailInput").value.trim();
+        const pass = document.getElementById("uPassInput").value.trim();
+
+        if (!name) return showToast("يرجى إدخال اسم المستخدم");
+
+        if (!id) {
+          managedUsers.push({
+            id: "u_" + Date.now(),
+            name,
+            email: email || `${name.replace(/\s+/g, ".")}@ghrbal-alsham.com`,
+            role,
+            pass: pass || "123456"
+          });
+          showToast(`تمت إضافة "${name}" بنجاح`);
+        } else {
+          managedUsers = managedUsers.map(u => u
