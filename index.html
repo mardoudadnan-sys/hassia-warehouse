@@ -754,7 +754,6 @@
   </div>
 
   <script>
-    // دوال مساعدة أساسية متاحة فوراً حتى لو تأخر تحميل وحدة Firebase
     window.showToast = function(msg) {
       const toastEl = document.getElementById("toast");
       if (!toastEl) return;
@@ -878,6 +877,9 @@
     let allMovements = [];
     let managedUsers = [];
 
+    const moveTypeEl = document.getElementById("moveType");
+    const moveTonsEl = document.getElementById("moveTons");
+
     function setSyncStatus(online, text) {
       const dot = document.getElementById("syncDot");
       const txt = document.getElementById("syncText");
@@ -895,6 +897,43 @@
       return Number.isInteger(val) ? val.toLocaleString("en-US") : val.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
+    function updateFormFieldsVisibility() {
+      const type = moveTypeEl.value;
+      document.getElementById("packingFields").classList.toggle("hidden", type !== "pack");
+      document.getElementById("outgoingFields").classList.toggle("hidden", type !== "out");
+
+      if (type === "out") {
+        moveTonsEl.min = "0.05";
+        moveTonsEl.max = "50";
+      } else {
+        moveTonsEl.min = "0.05";
+        moveTonsEl.removeAttribute("max");
+      }
+    }
+
+    function fillSelect(id, items, includeAll = false) {
+      const sel = document.getElementById(id);
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = includeAll ? `<option value="ALL">الكل</option>` : "";
+      items.forEach(item => {
+        const opt = document.createElement("option");
+        opt.value = item;
+        opt.textContent = item;
+        sel.appendChild(opt);
+      });
+      if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+    }
+
+    function populateDropdowns() {
+      fillSelect("moveVessel", settingsData.vessels);
+      fillSelect("moveWarehouse", settingsData.warehouses);
+      fillSelect("moveWorkshop", settingsData.workshops);
+      fillSelect("balFilterVessel", settingsData.vessels, true);
+      fillSelect("balFilterWarehouse", settingsData.warehouses, true);
+    }
+
+    // تهيئة أولية آمنة بعد تعريف جميع المتغيرات والدوال
     document.getElementById("moveDate").valueAsDate = new Date();
     populateDropdowns();
     updateFormFieldsVisibility();
@@ -1212,28 +1251,6 @@
       });
     }
 
-    function populateDropdowns() {
-      fillSelect("moveVessel", settingsData.vessels);
-      fillSelect("moveWarehouse", settingsData.warehouses);
-      fillSelect("moveWorkshop", settingsData.workshops);
-      fillSelect("balFilterVessel", settingsData.vessels, true);
-      fillSelect("balFilterWarehouse", settingsData.warehouses, true);
-    }
-
-    function fillSelect(id, items, includeAll = false) {
-      const sel = document.getElementById(id);
-      if (!sel) return;
-      const prev = sel.value;
-      sel.innerHTML = includeAll ? `<option value="ALL">الكل</option>` : "";
-      items.forEach(item => {
-        const opt = document.createElement("option");
-        opt.value = item;
-        opt.textContent = item;
-        sel.appendChild(opt);
-      });
-      if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
-    }
-
     function renderAdminLists() {
       if (currentRole !== "admin") return;
       renderEntityList("vesselsList", "vessels", settingsData.vessels);
@@ -1292,23 +1309,6 @@
         console.error("Movements sync error:", err);
         setSyncStatus(false, `تعذر الاتصال السحابي (${err.code || "Firestore"})`);
       });
-    }
-
-    const moveTypeEl = document.getElementById("moveType");
-    const moveTonsEl = document.getElementById("moveTons");
-
-    function updateFormFieldsVisibility() {
-      const type = moveTypeEl.value;
-      document.getElementById("packingFields").classList.toggle("hidden", type !== "pack");
-      document.getElementById("outgoingFields").classList.toggle("hidden", type !== "out");
-
-      if (type === "out") {
-        moveTonsEl.min = "0.05";
-        moveTonsEl.max = "50";
-      } else {
-        moveTonsEl.min = "0.05";
-        moveTonsEl.removeAttribute("max");
-      }
     }
 
     moveTypeEl.addEventListener("change", updateFormFieldsVisibility);
