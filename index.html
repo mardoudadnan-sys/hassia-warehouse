@@ -41,32 +41,6 @@
 
     .hidden { display: none !important; }
 
-    .login-wrapper {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
-    }
-
-    .login-brand { text-align: center; margin-bottom: 20px; }
-    .company-logo-svg { width: 78px; height: 78px; margin: 0 auto 8px; display: block; }
-    .login-brand h1 { margin: 0; font-size: 24px; font-weight: 800; color: var(--navy); }
-    .login-brand .sub-en { font-size: 13px; color: #475569; font-weight: 700; margin-top: 2px; }
-    .login-brand .warehouse-badge {
-      display: inline-block; margin-top: 10px; background: #ecfdf5; color: var(--primary-dark);
-      border: 1px solid #a7f3d0; padding: 4px 14px; border-radius: 20px; font-size: 13px; font-weight: 700;
-    }
-
-    .login-card {
-      width: 100%; max-width: 410px; background: #ffffff; border-radius: 18px;
-      padding: 24px 20px; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08); border: 1px solid var(--border);
-    }
-    .login-card h2 { margin: 0 0 4px; text-align: center; font-size: 19px; color: var(--navy); }
-    .login-card p.desc { margin: 0 0 18px; text-align: center; font-size: 12.5px; color: var(--muted); }
-
     .app-header {
       background: linear-gradient(135deg, var(--navy) 0%, var(--primary-dark) 100%);
       color: #ffffff; padding: 14px 16px; position: sticky; top: 0; z-index: 40;
@@ -76,7 +50,7 @@
     .header-title h1 { margin: 0; font-size: 16.5px; font-weight: 800; }
     .header-title .subtitle { font-size: 11.5px; color: #cbd5e1; display: flex; align-items: center; gap: 6px; margin-top: 2px; }
     .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; display: inline-block; flex-shrink: 0; }
-    .status-dot.offline { background: #ef4444; }
+    .status-dot.local { background: #f59e0b; }
     .user-pill {
       background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.22);
       padding: 5px 10px; border-radius: 10px; font-size: 11.5px; text-align: left; line-height: 1.35; flex-shrink: 0;
@@ -109,6 +83,7 @@
     }
     .form-group { margin-bottom: 12px; }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     label { display: block; font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 5px; }
     input, select, textarea {
       width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px;
@@ -143,7 +118,7 @@
     .badge-pack { background: #f3e8ff; color: #6d28d9; }
     .badge-out { background: #fee2e2; color: #b91c1c; }
     .log-main { font-size: 15px; font-weight: 800; color: var(--navy); margin-bottom: 4px; }
-    .log-meta { font-size: 12.5px; color: #475569; line-height: 1.6; }
+    .log-meta { font-size: 12.5px; color: #475569; line-height: 1.65; }
     .log-actions { display: flex; gap: 8px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border); flex-wrap: wrap; }
 
     .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
@@ -233,11 +208,6 @@
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25); max-width: 92vw; text-align: center;
     }
 
-    .err-box {
-      margin-top: 10px; font-size: 12px; color: #b91c1c; background: #fef2f2;
-      border: 1px solid #fecaca; border-radius: 10px; padding: 8px 10px; text-align: center;
-    }
-
     @media print {
       body * { visibility: hidden; }
       #invoiceCaptureArea, #invoiceCaptureArea * { visibility: visible; }
@@ -249,69 +219,26 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <section id="loginView" class="login-wrapper">
-    <div class="login-brand">
-      <svg class="company-logo-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M48 48C48 30 34 18 20 18C20 34 32 48 48 48Z" fill="#7c8b3c"/>
-        <path d="M52 38C52 22 64 12 78 12C78 26 66 38 52 38Z" fill="#9ca854"/>
-        <path d="M52 56C52 42 64 33 78 33C78 46 66 56 52 56Z" fill="#7c8b3c"/>
-        <path d="M24 62C36 58 64 58 76 62" stroke="#7c8b3c" stroke-width="3" stroke-linecap="round"/>
-        <circle cx="34" cy="70" r="2.8" fill="#7c8b3c"/>
-        <circle cx="50" cy="68" r="2.8" fill="#9ca854"/>
-        <circle cx="66" cy="70" r="2.8" fill="#7c8b3c"/>
-        <circle cx="42" cy="78" r="2.5" fill="#9ca854"/>
-        <circle cx="58" cy="78" r="2.5" fill="#7c8b3c"/>
-      </svg>
-      <h1>شركة غربال الشام</h1>
-      <div class="sub-en">Ghrbal Alsham Company — GH.SH</div>
-      <div class="warehouse-badge">مستودعات حسياء • نظام جرد سماد يوريا 46</div>
-    </div>
-
-    <div class="login-card">
-      <h2>تسجيل الدخول للنظام</h2>
-      <p class="desc">أدخل بيانات حسابك للمتابعة والمزامنة السحابية</p>
-
-      <form id="loginForm" onsubmit="return false;">
-        <div class="form-group">
-          <label>البريد الإلكتروني</label>
-          <input type="email" id="loginEmail" required placeholder="example@domain.com" dir="ltr" autocomplete="username" />
-        </div>
-        <div class="form-group">
-          <label>كلمة المرور</label>
-          <input type="password" id="loginPassword" required placeholder="••••••••" dir="ltr" autocomplete="current-password" />
-        </div>
-        <div class="form-group">
-          <label>تحديد المستخدم / الصلاحية</label>
-          <select id="loginRoleHint">
-            <option value="admin">عدنان — أمين المستودع (Admin)</option>
-            <option value="operator">عبد الرحمن — مشغّل إدخال (Operator)</option>
-            <option value="viewer">أبو عدنان / محمود — عرض ومتابعة (Viewer)</option>
-          </select>
-        </div>
-        <button type="button" class="btn btn-primary" id="loginBtn" onclick="handleLoginClick()">تسجيل الدخول</button>
-        <div id="loginErrorBox" class="err-box hidden"></div>
-      </form>
-    </div>
-  </section>
-
-  <div id="appView" class="hidden">
+  <!-- دخول مباشر للتطبيق دون شاشة تسجيل دخول -->
+  <div id="appView">
     <header class="app-header">
       <div class="header-top">
         <div class="header-title">
           <h1>مستودعات حسياء — غربال الشام</h1>
           <div class="subtitle">
-            <span class="status-dot" id="syncDot"></span>
-            <span id="syncText">سماد يوريا 46 • متصل سحابياً</span>
+            <span class="status-dot local" id="syncDot"></span>
+            <span id="syncText">سماد يوريا 46 • حفظ فوري نشط</span>
           </div>
         </div>
         <div class="user-pill">
           <strong id="headerUserName">عدنان</strong><br/>
-          <span id="headerUserRole">صلاحية كاملة</span>
+          <span id="headerUserRole">صلاحية كاملة (Admin)</span>
         </div>
       </div>
     </header>
 
     <main class="container">
+      <!-- ================= تبويب 1: تسجيل حركة والبطاقات ================= -->
       <section id="tab-entry" class="tab-section">
         <div class="kpi-grid">
           <div class="kpi-card c-in">
@@ -387,6 +314,25 @@
               </div>
             </div>
 
+            <!-- حقول حركة الوارد (دكمة): بيانات السائق والسيارة فقط، بدون اسم عميل -->
+            <div id="incomingFields">
+              <div class="form-row-3">
+                <div class="form-group">
+                  <label>اسم السائق</label>
+                  <input type="text" id="inDriver" placeholder="اسم السائق" />
+                </div>
+                <div class="form-group">
+                  <label>رقم السائق</label>
+                  <input type="tel" id="inDriverPhone" placeholder="09xxxxxxxx" dir="ltr" />
+                </div>
+                <div class="form-group">
+                  <label>رقم السيارة</label>
+                  <input type="text" id="inPlate" placeholder="رقم السيارة" />
+                </div>
+              </div>
+            </div>
+
+            <!-- حقول حركة التعبئة -->
             <div id="packingFields" class="hidden">
               <div class="form-row">
                 <div class="form-group">
@@ -400,20 +346,31 @@
               </div>
             </div>
 
+            <!-- حقول حركة الصادر: اسم السائق، رقم السائق، رقم السيارة، فصل اسم العميل عن الوجهة -->
             <div id="outgoingFields" class="hidden">
-              <div class="form-row">
+              <div class="form-row-3">
                 <div class="form-group">
                   <label>اسم السائق</label>
-                  <input type="text" id="moveDriver" placeholder="اسم السائق الثلاثي" />
+                  <input type="text" id="outDriver" placeholder="اسم السائق" />
+                </div>
+                <div class="form-group">
+                  <label>رقم السائق</label>
+                  <input type="tel" id="outDriverPhone" placeholder="09xxxxxxxx" dir="ltr" />
                 </div>
                 <div class="form-group">
                   <label>رقم السيارة</label>
-                  <input type="text" id="movePlate" placeholder="مثال: حمص 482910" />
+                  <input type="text" id="outPlate" placeholder="رقم السيارة" />
                 </div>
               </div>
-              <div class="form-group">
-                <label>الوجهة / اسم العميل</label>
-                <input type="text" id="moveDestination" placeholder="اسم العميل أو المحافظة" />
+              <div class="form-row">
+                <div class="form-group">
+                  <label>اسم العميل</label>
+                  <input type="text" id="outClient" placeholder="اسم العميل" />
+                </div>
+                <div class="form-group">
+                  <label>الوجهة</label>
+                  <input type="text" id="outDestination" placeholder="المحافظة / المنطقة" />
+                </div>
               </div>
             </div>
 
@@ -425,14 +382,9 @@
             <button type="submit" class="btn btn-primary" id="saveMoveBtn">حفظ الحركة ومزامنتها</button>
           </form>
         </div>
-
-        <div class="section-card hidden" id="viewerNoticeCard">
-          <p style="margin:0; font-size:13.5px; color:#475569; text-align:center;">
-            حسابك مفعّل بصلاحية <strong>عرض ومتابعة (Viewer)</strong>. يمكنك تصفح الأرصدة وسجل الحركات والفلاتر.
-          </p>
-        </div>
       </section>
 
+      <!-- ================= تبويب 2: الأرصدة والفلاتر ================= -->
       <section id="tab-balances" class="tab-section hidden">
         <div class="section-card">
           <div class="section-title">فلاتر تصفية الأرصدة والجرد</div>
@@ -484,6 +436,7 @@
         </div>
       </section>
 
+      <!-- ================= تبويب 3: سجل الحركة ================= -->
       <section id="tab-logs" class="tab-section hidden">
         <div class="section-card">
           <div class="section-title">
@@ -504,8 +457,8 @@
 
           <div class="form-row">
             <div class="form-group">
-              <label>اسم السائق</label>
-              <input type="text" id="logDriverSearch" placeholder="بحث بالسائق..." />
+              <label>اسم السائق / رقمه</label>
+              <input type="text" id="logDriverSearch" placeholder="بحث بالسائق أو رقمه..." />
             </div>
             <div class="form-group">
               <label>رقم السيارة</label>
@@ -515,8 +468,8 @@
 
           <div class="form-row">
             <div class="form-group">
-              <label>الوجهة / العميل</label>
-              <input type="text" id="logDestSearch" placeholder="بحث بالوجهة..." />
+              <label>العميل / الوجهة</label>
+              <input type="text" id="logDestSearch" placeholder="بحث بالعميل أو الوجهة..." />
             </div>
             <div class="form-group">
               <label>نوع العملية</label>
@@ -539,16 +492,16 @@
         <div id="logsContainer"></div>
       </section>
 
+      <!-- ================= تبويب 4: الإدارة والحساب ================= -->
       <section id="tab-admin" class="tab-section hidden">
         <div class="section-card">
-          <div class="section-title">بيانات الحساب والصلاحية</div>
-          <p style="margin:0 0 6px; font-size:14px;"><strong>المستخدم:</strong> <span id="profileName">—</span></p>
-          <p style="margin:0 0 6px; font-size:13.5px;"><strong>البريد:</strong> <span id="profileEmail">—</span></p>
-          <p style="margin:0 0 14px; font-size:13.5px;"><strong>الصلاحية:</strong> <span id="profileRole">—</span></p>
-          <button type="button" class="btn btn-danger" style="width:100%;" id="logoutBtn" onclick="handleLogoutClick()">تسجيل الخروج</button>
+          <div class="section-title">الحساب النشط</div>
+          <p style="margin:0 0 6px; font-size:14px;"><strong>المستخدم:</strong> <span id="profileName">عدنان</span></p>
+          <p style="margin:0; font-size:13.5px;"><strong>الصلاحية:</strong> <span id="profileRole">صلاحية كاملة (Admin)</span></p>
         </div>
 
-        <div id="adminOnlyPanels" class="hidden">
+        <div id="adminOnlyPanels">
+          <!-- إدارة حسابات المستخدمين وكلمات المرور -->
           <div class="section-card">
             <div class="section-title">
               <span>إدارة حسابات المستخدمين والصلاحيات</span>
@@ -559,8 +512,7 @@
 
             <div id="userEditorBox" class="user-form-box hidden">
               <div style="font-weight:800; font-size:14px; margin-bottom:10px; color:var(--navy);" id="userEditorTitle">إضافة مستخدم جديد</div>
-              <input type="hidden" id="editUserDocId" value="" />
-              <input type="hidden" id="editUserOldPass" value="" />
+              <input type="hidden" id="editUserId" value="" />
 
               <div class="form-row">
                 <div class="form-group">
@@ -579,18 +531,17 @@
 
               <div class="form-row">
                 <div class="form-group">
-                  <label>البريد الإلكتروني</label>
-                  <input type="email" id="uEmailInput" placeholder="user@domain.com" dir="ltr" />
+                  <label>البريد أو اسم الحساب</label>
+                  <input type="text" id="uEmailInput" placeholder="user@domain.com" dir="ltr" />
                 </div>
                 <div class="form-group">
-                  <label id="uPassLabel">كلمة المرور (6 أحرف على الأقل)</label>
+                  <label id="uPassLabel">كلمة المرور</label>
                   <input type="text" id="uPassInput" placeholder="كلمة المرور" dir="ltr" />
                 </div>
               </div>
 
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 <button type="button" class="btn btn-primary btn-sm" style="flex:1;" id="saveUserBtn" onclick="saveManagedUser()">حفظ المستخدم</button>
-                <button type="button" class="btn btn-navy btn-sm hidden" id="sendResetEmailBtn" onclick="sendUserResetLink()">إرسال رابط تغيير كلمة المرور</button>
                 <button type="button" class="btn btn-outline btn-sm" onclick="closeUserEditor()">إلغاء</button>
               </div>
             </div>
@@ -646,6 +597,7 @@
     </nav>
   </div>
 
+  <!-- ================= الفاتورة الرسمية المعتمدة ================= -->
   <div id="invoiceModal" class="modal-overlay hidden">
     <div class="modal-toolbar">
       <div style="display:flex; gap:8px;">
@@ -685,7 +637,7 @@
 
         <div class="inv-meta-row">
           <div class="inv-date-loc">
-            <span id="invDateVal">2026/12/10</span>
+            <span id="invDateVal">2026/12/11</span>
             <span id="invTimeVal">10:30</span>
             <span>حسياء</span>
           </div>
@@ -754,139 +706,60 @@
   </div>
 
   <script>
+    const STORAGE_KEYS = {
+      movements: "hassia_movements_v1",
+      settings: "hassia_settings_v1",
+      users: "hassia_users_v1"
+    };
+
+    const DEFAULT_SETTINGS = {
+      vessels: ["باخرة 3", "باخرة 4"],
+      warehouses: ["القرميد", "الجامع", "العمر", "فرزات"],
+      workshops: ["ورشة ابو صلاح", "ورشة ابو رية", "ورشة ابو جاسم"]
+    };
+
+    const DEFAULT_USERS = [
+      { id: "u_adnan", name: "عدنان", email: "adnan@ghrbal-alsham.com", role: "admin", pass: "123456" },
+      { id: "u_abdelrahman", name: "عبد الرحمن", email: "abdelrahman@ghrbal-alsham.com", role: "operator", pass: "123456" },
+      { id: "u_abuadnan", name: "أبو عدنان", email: "abuadnan@ghrbal-alsham.com", role: "viewer", pass: "123456" },
+      { id: "u_mahmoud", name: "محمود", email: "mahmoud@ghrbal-alsham.com", role: "viewer", pass: "123456" }
+    ];
+
+    let currentRole = "admin";
+    let currentDisplayName = "عدنان";
+    let settingsData = loadJson(STORAGE_KEYS.settings, DEFAULT_SETTINGS);
+    let allMovements = loadJson(STORAGE_KEYS.movements, []);
+    let managedUsers = loadJson(STORAGE_KEYS.users, DEFAULT_USERS);
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(fallback));
+      } catch (_) {
+        return JSON.parse(JSON.stringify(fallback));
+      }
+    }
+
+    function saveJson(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
+    }
+
     window.showToast = function(msg) {
       const toastEl = document.getElementById("toast");
       if (!toastEl) return;
       toastEl.textContent = msg;
       toastEl.classList.remove("hidden");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => toastEl.classList.add("hidden"), 3800);
+      window._toastTimer = setTimeout(() => toastEl.classList.add("hidden"), 3200);
     };
 
-    window.switchTab = function(targetId) {
-      document.querySelectorAll(".tab-section").forEach(s => s.classList.add("hidden"));
-      const target = document.getElementById(targetId);
-      if (target) target.classList.remove("hidden");
-      document.querySelectorAll(".nav-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.target === targetId);
-      });
-    };
-
-    window.handleLoginClick = async function() {
-      const emailEl = document.getElementById("loginEmail");
-      const passEl = document.getElementById("loginPassword");
-      const roleEl = document.getElementById("loginRoleHint");
-      const btn = document.getElementById("loginBtn");
-      const errBox = document.getElementById("loginErrorBox");
-
-      const email = (emailEl.value || "").trim();
-      const pass = passEl.value || "";
-      const roleHint = roleEl.value || "admin";
-
-      errBox.classList.add("hidden");
-      errBox.textContent = "";
-
-      if (!email || !pass) {
-        errBox.textContent = "يرجى إدخال البريد الإلكتروني وكلمة المرور أولاً.";
-        errBox.classList.remove("hidden");
-        return;
-      }
-
-      if (typeof window._firebaseSignIn !== "function") {
-        errBox.textContent = "تعذر تحميل مكتبة الاتصال بـ Firebase من الشبكة. تحقق من الاتصال بالإنترنت أو أعد تحميل الصفحة.";
-        errBox.classList.remove("hidden");
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = "جاري التحقق...";
-      try {
-        localStorage.setItem("hassia_role_hint", roleHint);
-        await window._firebaseSignIn(email, pass);
-      } catch (err) {
-        let arabicMsg = "خطأ في البريد الإلكتروني أو كلمة المرور (" + (err.code || "") + ")";
-        if (err.code === "auth/network-request-failed") {
-          arabicMsg = "مشكلة في الاتصال بشبكة الإنترنت أو الوصول لخوادم Firebase.";
-        } else if (err.code === "auth/invalid-email") {
-          arabicMsg = "صيغة البريد الإلكتروني غير صحيحة.";
-        } else if (err.code === "auth/too-many-requests") {
-          arabicMsg = "تمت محاولات كثيرة، يرجى الانتظار قليلاً ثم المحاولة.";
-        }
-        errBox.textContent = arabicMsg;
-        errBox.classList.remove("hidden");
-        showToast(arabicMsg);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "تسجيل الدخول";
-      }
-    };
-
-    window.handleLogoutClick = async function() {
-      if (typeof window._firebaseSignOut === "function") {
-        await window._firebaseSignOut();
-      }
-    };
-
-    window.addEventListener("error", function(e) {
-      const errBox = document.getElementById("loginErrorBox");
-      if (errBox && !document.getElementById("loginView").classList.contains("hidden")) {
-        errBox.textContent = "تنبيه برمجي: " + (e.message || "حدث خطأ أثناء تحميل الصفحة");
-        errBox.classList.remove("hidden");
-      }
-    });
-  </script>
-
-  <script type="module">
-    import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut,
-      createUserWithEmailAndPassword, updatePassword, sendPasswordResetEmail
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import {
-      getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc,
-      onSnapshot, query, orderBy, getDoc, getDocs, where
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyAcysED1Mpri-vmDvONbb8c1jbPOg6hyaw",
-      authDomain: "hassia-warehouse.firebaseapp.com",
-      projectId: "hassia-warehouse",
-      storageBucket: "hassia-warehouse.firebasestorage.app",
-      messagingSenderId: "787585085380",
-      appId: "1:787585085380:web:fdc663e236e9e1e3ecbe91",
-      measurementId: "G-PKCFWH6SJZ"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-
-    window._firebaseSignIn = (email, pass) => signInWithEmailAndPassword(auth, email, pass);
-    window._firebaseSignOut = () => signOut(auth);
-
-    let currentUser = null;
-    let currentRole = "viewer";
-    let currentDisplayName = "مستخدم";
-
-    let settingsData = {
-      vessels: ["باخرة 3", "باخرة 4"],
-      warehouses: ["القرميد", "الجامع", "العمر", "فرزات"],
-      workshops: ["ورشة ابو صلاح", "ورشة ابو رية", "ورشة ابو جاسم"]
-    };
-
-    let allMovements = [];
-    let managedUsers = [];
-
-    const moveTypeEl = document.getElementById("moveType");
-    const moveTonsEl = document.getElementById("moveTons");
-
-    function setSyncStatus(online, text) {
+    window.setSyncStatus = function(mode, text) {
       const dot = document.getElementById("syncDot");
       const txt = document.getElementById("syncText");
       if (!dot || !txt) return;
-      dot.classList.toggle("offline", !online);
+      dot.classList.toggle("local", mode !== "cloud");
       txt.textContent = text;
-    }
+    };
 
     function tonsToBags(tons) {
       return Math.round((Number(tons) || 0) * 20);
@@ -897,19 +770,14 @@
       return Number.isInteger(val) ? val.toLocaleString("en-US") : val.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    function updateFormFieldsVisibility() {
-      const type = moveTypeEl.value;
-      document.getElementById("packingFields").classList.toggle("hidden", type !== "pack");
-      document.getElementById("outgoingFields").classList.toggle("hidden", type !== "out");
-
-      if (type === "out") {
-        moveTonsEl.min = "0.05";
-        moveTonsEl.max = "50";
-      } else {
-        moveTonsEl.min = "0.05";
-        moveTonsEl.removeAttribute("max");
-      }
-    }
+    window.switchTab = function(targetId) {
+      document.querySelectorAll(".tab-section").forEach(s => s.classList.add("hidden"));
+      const target = document.getElementById(targetId);
+      if (target) target.classList.remove("hidden");
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.target === targetId);
+      });
+    };
 
     function fillSelect(id, items, includeAll = false) {
       const sel = document.getElementById(id);
@@ -933,382 +801,22 @@
       fillSelect("balFilterWarehouse", settingsData.warehouses, true);
     }
 
-    // تهيئة أولية آمنة بعد تعريف جميع المتغيرات والدوال
-    document.getElementById("moveDate").valueAsDate = new Date();
-    populateDropdowns();
-    updateFormFieldsVisibility();
+    const moveTypeEl = document.getElementById("moveType");
+    const moveTonsEl = document.getElementById("moveTons");
 
-    onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        currentUser = null;
-        document.getElementById("loginView").classList.remove("hidden");
-        document.getElementById("appView").classList.add("hidden");
-        return;
-      }
+    function updateFormFieldsVisibility() {
+      const type = moveTypeEl.value;
+      document.getElementById("incomingFields").classList.toggle("hidden", type !== "in");
+      document.getElementById("packingFields").classList.toggle("hidden", type !== "pack");
+      document.getElementById("outgoingFields").classList.toggle("hidden", type !== "out");
 
-      currentUser = user;
-      const isAllowed = await resolveUserRole(user);
-      if (!isAllowed) {
-        showToast("تم تعطيل أو حذف هذا الحساب من قبل مدير النظام");
-        await signOut(auth);
-        return;
-      }
-
-      document.getElementById("loginView").classList.add("hidden");
-      document.getElementById("appView").classList.remove("hidden");
-
-      applyRolePermissions();
-      populateDropdowns();
-      subscribeSettings();
-      subscribeMovements();
-      if (currentRole === "admin") {
-        subscribeManagedUsers();
-      }
-    });
-
-    async function resolveUserRole(user) {
-      const emailLower = (user.email || "").toLowerCase();
-      try {
-        const userDoc = await getDoc(doc(db, "users", user.uid));
-        if (userDoc.exists()) {
-          const data = userDoc.data();
-          if (data.disabled === true) return false;
-          currentRole = data.role || "viewer";
-          currentDisplayName = data.name || user.email.split("@")[0];
-          return true;
-        }
-
-        const qEmail = query(collection(db, "users"), where("email", "==", emailLower));
-        const snapEmail = await getDocs(qEmail);
-        if (!snapEmail.empty) {
-          const d = snapEmail.docs[0].data();
-          if (d.disabled === true) return false;
-          currentRole = d.role || "viewer";
-          currentDisplayName = d.name || user.email.split("@")[0];
-          await setDoc(doc(db, "users", user.uid), { ...d, uid: user.uid }, { merge: true });
-          return true;
-        }
-      } catch (_) {}
-
-      if (emailLower.includes("adnan") || emailLower.includes("mardoud") || emailLower.includes("admin")) {
-        currentRole = "admin";
-        currentDisplayName = "عدنان";
-      } else if (emailLower.includes("abdel") || emailLower.includes("rahman") || emailLower.includes("operator")) {
-        currentRole = "operator";
-        currentDisplayName = "عبد الرحمن";
-      } else if (emailLower.includes("abu") || emailLower.includes("mahmoud") || emailLower.includes("viewer")) {
-        currentRole = "viewer";
-        currentDisplayName = emailLower.includes("mahmoud") ? "محمود" : "أبو عدنان";
+      if (type === "out") {
+        moveTonsEl.min = "0.05";
+        moveTonsEl.max = "50";
       } else {
-        const hint = localStorage.getItem("hassia_role_hint") || "viewer";
-        currentRole = hint;
-        currentDisplayName = hint === "admin" ? "عدنان" : hint === "operator" ? "عبد الرحمن" : "مراقب";
+        moveTonsEl.min = "0.05";
+        moveTonsEl.removeAttribute("max");
       }
-
-      try {
-        await setDoc(doc(db, "users", user.uid), {
-          uid: user.uid, name: currentDisplayName, email: emailLower, role: currentRole, disabled: false
-        }, { merge: true });
-      } catch (_) {}
-
-      return true;
-    }
-
-    function applyRolePermissions() {
-      const roleLabels = {
-        admin: "صلاحية كاملة (Admin)",
-        operator: "مشغّل إدخال (Operator)",
-        viewer: "عرض ومتابعة (Viewer)"
-      };
-
-      document.getElementById("headerUserName").textContent = currentDisplayName;
-      document.getElementById("headerUserRole").textContent = roleLabels[currentRole];
-      document.getElementById("profileName").textContent = currentDisplayName;
-      document.getElementById("profileEmail").textContent = currentUser.email || "";
-      document.getElementById("profileRole").textContent = roleLabels[currentRole];
-
-      if (currentRole === "viewer") {
-        document.getElementById("movementFormCard").classList.add("hidden");
-        document.getElementById("viewerNoticeCard").classList.remove("hidden");
-      } else {
-        document.getElementById("movementFormCard").classList.remove("hidden");
-        document.getElementById("viewerNoticeCard").classList.add("hidden");
-      }
-
-      if (currentRole === "admin") {
-        document.getElementById("adminOnlyPanels").classList.remove("hidden");
-      } else {
-        document.getElementById("adminOnlyPanels").classList.add("hidden");
-      }
-    }
-
-    function subscribeManagedUsers() {
-      onSnapshot(collection(db, "users"), (snap) => {
-        managedUsers = [];
-        snap.forEach(d => {
-          const data = d.data();
-          if (!data.disabled) managedUsers.push({ docId: d.id, ...data });
-        });
-        renderManagedUsers();
-      });
-    }
-
-    function renderManagedUsers() {
-      const box = document.getElementById("usersManageList");
-      box.innerHTML = "";
-      if (!managedUsers.length) {
-        box.innerHTML = `<div style="font-size:12.5px; color:#64748b;">لا يوجد مستخدمون مسجلون بعد.</div>`;
-        return;
-      }
-
-      const roleText = { admin: "Admin", operator: "Operator", viewer: "Viewer" };
-      managedUsers.forEach(u => {
-        const div = document.createElement("div");
-        div.className = "manage-item";
-        const isSelf = (u.email || "").toLowerCase() === (currentUser.email || "").toLowerCase();
-        div.innerHTML = `
-          <div class="user-card-info">
-            <div>
-              <span>${u.name || "مستخدم"}</span>
-              <span class="role-tag ${u.role || 'viewer'}">${roleText[u.role] || "Viewer"}</span>
-            </div>
-            <div class="user-card-sub" dir="ltr" style="text-align:right;">${u.email || ""}</div>
-          </div>
-          <div style="display:flex; gap:6px;">
-            <button type="button" class="btn btn-outline btn-sm">تعديل</button>
-            ${isSelf ? "" : `<button type="button" class="btn btn-danger btn-sm">حذف</button>`}
-          </div>
-        `;
-        const btns = div.querySelectorAll("button");
-        btns[0].onclick = () => openEditUserForm(u);
-        if (!isSelf && btns[1]) btns[1].onclick = () => deleteManagedUser(u);
-        box.appendChild(div);
-      });
-    }
-
-    window.openNewUserForm = function() {
-      document.getElementById("userEditorBox").classList.remove("hidden");
-      document.getElementById("userEditorTitle").textContent = "إضافة مستخدم جديد";
-      document.getElementById("editUserDocId").value = "";
-      document.getElementById("editUserOldPass").value = "";
-      document.getElementById("uNameInput").value = "";
-      document.getElementById("uRoleInput").value = "operator";
-      document.getElementById("uEmailInput").value = "";
-      document.getElementById("uEmailInput").disabled = false;
-      document.getElementById("uPassInput").value = "";
-      document.getElementById("uPassLabel").textContent = "كلمة المرور (6 أحرف على الأقل)";
-      document.getElementById("sendResetEmailBtn").classList.add("hidden");
-    };
-
-    function openEditUserForm(u) {
-      document.getElementById("userEditorBox").classList.remove("hidden");
-      document.getElementById("userEditorTitle").textContent = `تعديل حساب: ${u.name || ""}`;
-      document.getElementById("editUserDocId").value = u.docId;
-      document.getElementById("editUserOldPass").value = u.initialPass || "";
-      document.getElementById("uNameInput").value = u.name || "";
-      document.getElementById("uRoleInput").value = u.role || "viewer";
-      document.getElementById("uEmailInput").value = u.email || "";
-      document.getElementById("uEmailInput").disabled = true;
-      document.getElementById("uPassInput").value = "";
-      document.getElementById("uPassLabel").textContent = "كلمة مرور جديدة (اتركه فارغاً للإبقاء على الحالية)";
-      document.getElementById("sendResetEmailBtn").classList.remove("hidden");
-    }
-
-    window.closeUserEditor = function() {
-      document.getElementById("userEditorBox").classList.add("hidden");
-    };
-
-    window.saveManagedUser = async function() {
-      if (currentRole !== "admin") return showToast("هذه الصلاحية للأدمن عدنان فقط");
-      const docId = document.getElementById("editUserDocId").value;
-      const name = document.getElementById("uNameInput").value.trim();
-      const role = document.getElementById("uRoleInput").value;
-      const email = document.getElementById("uEmailInput").value.trim().toLowerCase();
-      const newPass = document.getElementById("uPassInput").value.trim();
-      const oldPass = document.getElementById("editUserOldPass").value;
-      const btn = document.getElementById("saveUserBtn");
-
-      if (!name || !email) return showToast("يرجى إدخال الاسم والبريد الإلكتروني");
-
-      btn.disabled = true;
-      btn.textContent = "جاري التنفيذ...";
-
-      try {
-        if (!docId) {
-          if (newPass.length < 6) {
-            btn.disabled = false;
-            btn.textContent = "حفظ المستخدم";
-            return showToast("كلمة المرور يجب أن تكون 6 أحرف على الأقل");
-          }
-
-          const secApp = initializeApp(firebaseConfig, "SecondaryUserCreator_" + Date.now());
-          const secAuth = getAuth(secApp);
-          try {
-            const cred = await createUserWithEmailAndPassword(secAuth, email, newPass);
-            await setDoc(doc(db, "users", cred.user.uid), {
-              uid: cred.user.uid, name, email, role, initialPass: newPass, disabled: false, createdAt: new Date().toISOString()
-            });
-            await signOut(secAuth);
-            await deleteApp(secApp);
-            showToast(`تم إنشاء حساب "${name}" بنجاح`);
-            closeUserEditor();
-          } catch (authErr) {
-            await deleteApp(secApp);
-            if (authErr.code === "auth/email-already-in-use") {
-              await setDoc(doc(db, "users", email.replace(/[^a-zA-Z0-9]/g, "_")), {
-                name, email, role, disabled: false
-              }, { merge: true });
-              showToast("تم ربط البريد الموجود مسبقاً وتحديث صلاحيته");
-              closeUserEditor();
-            } else {
-              throw authErr;
-            }
-          }
-        } else {
-          const updateData = { name, role };
-          if (newPass) {
-            if (newPass.length < 6) {
-              btn.disabled = false;
-              btn.textContent = "حفظ المستخدم";
-              return showToast("كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل");
-            }
-            if (email === (currentUser.email || "").toLowerCase()) {
-              await updatePassword(currentUser, newPass);
-              updateData.initialPass = newPass;
-              showToast("تم تحديث بياناتك وكلمة مرورك بنجاح");
-            } else if (oldPass) {
-              const secApp = initializeApp(firebaseConfig, "SecondaryPassUpdater_" + Date.now());
-              const secAuth = getAuth(secApp);
-              try {
-                const cred = await signInWithEmailAndPassword(secAuth, email, oldPass);
-                await updatePassword(cred.user, newPass);
-                updateData.initialPass = newPass;
-                await signOut(secAuth);
-                await deleteApp(secApp);
-                showToast(`تم تعديل الحساب وكلمة المرور لـ "${name}" بنجاح`);
-              } catch (_) {
-                await deleteApp(secApp);
-                await sendPasswordResetEmail(auth, email);
-                showToast("تم حفظ الصلاحية وإرسال رابط تغيير كلمة المرور إلى بريد المستخدم");
-              }
-            } else {
-              await sendPasswordResetEmail(auth, email);
-              showToast("تم حفظ الصلاحية وإرسال رابط تعيين كلمة المرور الجديدة لبريد المستخدم");
-            }
-          } else {
-            showToast("تم تحديث بيانات وصلاحية المستخدم بنجاح");
-          }
-
-          await updateDoc(doc(db, "users", docId), updateData);
-          closeUserEditor();
-        }
-      } catch (err) {
-        console.error(err);
-        showToast("تعذر إتمام العملية: " + (err.message || "تحقق من البيانات"));
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "حفظ المستخدم";
-      }
-    };
-
-    window.sendUserResetLink = async function() {
-      const email = document.getElementById("uEmailInput").value.trim();
-      if (!email) return;
-      try {
-        await sendPasswordResetEmail(auth, email);
-        showToast(`تم إرسال رابط تغيير كلمة المرور إلى ${email}`);
-      } catch (err) {
-        showToast("تعذر إرسال رابط إعادة التعيين");
-      }
-    };
-
-    async function deleteManagedUser(u) {
-      if (currentRole !== "admin") return showToast("هذه الصلاحية للأدمن عدنان فقط");
-      if (!confirm(`هل أنت متأكد من حذف حساب "${u.name}" ومنعه من الدخول؟`)) return;
-      await updateDoc(doc(db, "users", u.docId), { disabled: true });
-      showToast(`تم حذف وإيقاف حساب "${u.name}"`);
-    }
-
-    function subscribeSettings() {
-      const settingsRef = doc(db, "settings", "general");
-      onSnapshot(settingsRef, async (snap) => {
-        setSyncStatus(true, "سماد يوريا 46 • متصل سحابياً");
-        if (snap.exists()) {
-          const data = snap.data();
-          settingsData.vessels = Array.isArray(data.vessels) && data.vessels.length ? data.vessels : settingsData.vessels;
-          settingsData.warehouses = Array.isArray(data.warehouses) && data.warehouses.length ? data.warehouses : settingsData.warehouses;
-          settingsData.workshops = Array.isArray(data.workshops) && data.workshops.length ? data.workshops : settingsData.workshops;
-        } else if (currentRole === "admin") {
-          try { await setDoc(settingsRef, settingsData); } catch (_) {}
-        }
-        populateDropdowns();
-        renderAdminLists();
-        renderBalances();
-      }, (err) => {
-        console.error("Settings sync error:", err);
-        setSyncStatus(false, `تعذر الاتصال السحابي (${err.code || "Firestore"})`);
-        populateDropdowns();
-      });
-    }
-
-    function renderAdminLists() {
-      if (currentRole !== "admin") return;
-      renderEntityList("vesselsList", "vessels", settingsData.vessels);
-      renderEntityList("warehousesList", "warehouses", settingsData.warehouses);
-      renderEntityList("workshopsList", "workshops", settingsData.workshops);
-    }
-
-    function renderEntityList(containerId, key, list) {
-      const box = document.getElementById(containerId);
-      box.innerHTML = "";
-      list.forEach(name => {
-        const div = document.createElement("div");
-        div.className = "manage-item";
-        div.innerHTML = `
-          <span>${name}</span>
-          <button type="button" class="btn btn-danger btn-sm">حذف</button>
-        `;
-        div.querySelector("button").addEventListener("click", () => removeEntity(key, name));
-        box.appendChild(div);
-      });
-    }
-
-    window.addEntity = async function(key, inputId) {
-      if (currentRole !== "admin") return showToast("هذه الصلاحية للأدمن عدنان فقط");
-      const input = document.getElementById(inputId);
-      const val = input.value.trim();
-      if (!val) return showToast("يرجى إدخال الاسم أولاً");
-      if (settingsData[key].includes(val)) return showToast("هذا الاسم موجود مسبقاً");
-
-      const updated = [...settingsData[key], val];
-      await setDoc(doc(db, "settings", "general"), { [key]: updated }, { merge: true });
-      input.value = "";
-      showToast("تمت الإضافة بنجاح");
-    };
-
-    async function removeEntity(key, name) {
-      if (currentRole !== "admin") return showToast("هذه الصلاحية للأدمن عدنان فقط");
-      if (settingsData[key].length <= 1) return showToast("يجب الإبقاء على عنصر واحد على الأقل");
-      if (!confirm(`هل أنت متأكد من حذف "${name}"؟`)) return;
-
-      const updated = settingsData[key].filter(x => x !== name);
-      await setDoc(doc(db, "settings", "general"), { [key]: updated }, { merge: true });
-      showToast("تم الحذف بنجاح");
-    }
-
-    function subscribeMovements() {
-      const q = query(collection(db, "movements"), orderBy("date", "desc"));
-      onSnapshot(q, (snap) => {
-        setSyncStatus(true, "سماد يوريا 46 • متصل سحابياً");
-        allMovements = [];
-        snap.forEach(d => allMovements.push({ id: d.id, ...d.data() }));
-        updateKPIs();
-        renderBalances();
-        renderLogs();
-      }, (err) => {
-        console.error("Movements sync error:", err);
-        setSyncStatus(false, `تعذر الاتصال السحابي (${err.code || "Firestore"})`);
-      });
     }
 
     moveTypeEl.addEventListener("change", updateFormFieldsVisibility);
@@ -1317,10 +825,23 @@
       document.getElementById("liveBagsPreview").textContent = `${bags.toLocaleString("en-US")} كيس (50 كغ)`;
     });
 
+    function computeStockForPair(vessel, warehouse, excludeId = "") {
+      let inT = 0, packT = 0, outT = 0;
+      allMovements.forEach(m => {
+        if (excludeId && m.id === excludeId) return;
+        if (m.vessel === vessel && m.warehouse === warehouse) {
+          if (m.type === "in") inT += Number(m.tons) || 0;
+          if (m.type === "pack") packT += Number(m.tons) || 0;
+          if (m.type === "out") outT += Number(m.tons) || 0;
+        }
+      });
+      const remBulk = inT - packT;
+      const readyBagsTons = packT - outT;
+      return { inT, packT, outT, remBulk, readyBagsTons, totalRem: remBulk + readyBagsTons };
+    }
+
     document.getElementById("movementForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (currentRole === "viewer") return;
-
       const editId = document.getElementById("editMoveId").value;
       const type = moveTypeEl.value;
       const vessel = document.getElementById("moveVessel").value;
@@ -1341,40 +862,46 @@
       }
 
       const payload = {
+        id: editId || ("mv_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
         type, vessel, warehouse, tons, bags: tonsToBags(tons), date, notes,
-        updatedBy: currentDisplayName, updatedAt: new Date().toISOString()
+        updatedBy: currentDisplayName,
+        updatedAt: new Date().toISOString()
       };
 
-      if (type === "pack") {
+      if (type === "in") {
+        payload.driver = document.getElementById("inDriver").value.trim();
+        payload.driverPhone = document.getElementById("inDriverPhone").value.trim();
+        payload.plate = document.getElementById("inPlate").value.trim();
+      } else if (type === "pack") {
         payload.workshop = document.getElementById("moveWorkshop").value;
         payload.supervisor = document.getElementById("moveSupervisor").value.trim();
         if (!payload.supervisor) return showToast("يرجى إدخال اسم المشرف لحركة التعبئة");
-      }
-
-      if (type === "out") {
-        payload.driver = document.getElementById("moveDriver").value.trim();
-        payload.plate = document.getElementById("movePlate").value.trim();
-        payload.destination = document.getElementById("moveDestination").value.trim();
-        if (!payload.driver || !payload.plate || !payload.destination) {
-          return showToast("يرجى إكمال اسم السائق ورقم السيارة والوجهة");
+      } else if (type === "out") {
+        payload.driver = document.getElementById("outDriver").value.trim();
+        payload.driverPhone = document.getElementById("outDriverPhone").value.trim();
+        payload.plate = document.getElementById("outPlate").value.trim();
+        payload.client = document.getElementById("outClient").value.trim();
+        payload.destination = document.getElementById("outDestination").value.trim();
+        if (!payload.driver || !payload.plate || !payload.client || !payload.destination) {
+          return showToast("يرجى إكمال بيانات السائق والسيارة واسم العميل والوجهة");
         }
       }
 
-      try {
-        if (editId) {
-          if (currentRole !== "admin") return showToast("التعديل متاح للأدمن عدنان فقط");
-          await updateDoc(doc(db, "movements", editId), payload);
-          showToast("تم تحديث الحركة بنجاح");
-        } else {
-          payload.createdAt = new Date().toISOString();
-          payload.invoiceSeq = 1500 + allMovements.filter(m => m.type === "out").length + 1;
-          await addDoc(collection(db, "movements"), payload);
-          showToast("تم حفظ الحركة ومزامنتها");
-        }
-        resetMovementForm();
-      } catch (err) {
-        console.error(err);
-        showToast("حدث خطأ أثناء الحفظ");
+      if (editId) {
+        allMovements = allMovements.map(m => m.id === editId ? { ...m, ...payload } : m);
+        showToast("تم تحديث الحركة بنجاح");
+      } else {
+        payload.createdAt = new Date().toISOString();
+        payload.invoiceSeq = 1500 + allMovements.filter(m => m.type === "out").length + 1;
+        allMovements.unshift(payload);
+        showToast("تم حفظ الحركة بنجاح");
+      }
+
+      saveJson(STORAGE_KEYS.movements, allMovements);
+      refreshAllViews();
+      resetMovementForm();
+      if (typeof window._syncMovementToCloud === "function") {
+        window._syncMovementToCloud(payload, !!editId);
       }
     });
 
@@ -1385,30 +912,20 @@
       document.getElementById("cancelEditBtn").classList.add("hidden");
       moveTonsEl.value = "";
       document.getElementById("liveBagsPreview").textContent = "0 كيس (50 كغ)";
+      document.getElementById("inDriver").value = "";
+      document.getElementById("inDriverPhone").value = "";
+      document.getElementById("inPlate").value = "";
       document.getElementById("moveSupervisor").value = "";
-      document.getElementById("moveDriver").value = "";
-      document.getElementById("movePlate").value = "";
-      document.getElementById("moveDestination").value = "";
+      document.getElementById("outDriver").value = "";
+      document.getElementById("outDriverPhone").value = "";
+      document.getElementById("outPlate").value = "";
+      document.getElementById("outClient").value = "";
+      document.getElementById("outDestination").value = "";
       document.getElementById("moveNotes").value = "";
       document.getElementById("moveDate").valueAsDate = new Date();
     }
 
     document.getElementById("cancelEditBtn").addEventListener("click", resetMovementForm);
-
-    function computeStockForPair(vessel, warehouse, excludeId = "") {
-      let inT = 0, packT = 0, outT = 0;
-      allMovements.forEach(m => {
-        if (excludeId && m.id === excludeId) return;
-        if (m.vessel === vessel && m.warehouse === warehouse) {
-          if (m.type === "in") inT += Number(m.tons) || 0;
-          if (m.type === "pack") packT += Number(m.tons) || 0;
-          if (m.type === "out") outT += Number(m.tons) || 0;
-        }
-      });
-      const remBulk = inT - packT;
-      const readyBagsTons = packT - outT;
-      return { inT, packT, outT, remBulk, readyBagsTons, totalRem: remBulk + readyBagsTons };
-    }
 
     function updateKPIs() {
       let inT = 0, packT = 0, outT = 0;
@@ -1533,9 +1050,11 @@
         if (fromD && m.date < fromD) return false;
         if (toD && m.date > toD) return false;
         if (typeF !== "ALL" && m.type !== typeF) return false;
-        if (driverQ && !(m.driver || "").toLowerCase().includes(driverQ)) return false;
+        const driverCombined = `${m.driver || ""} ${m.driverPhone || ""}`.toLowerCase();
+        if (driverQ && !driverCombined.includes(driverQ)) return false;
         if (plateQ && !(m.plate || "").toLowerCase().includes(plateQ)) return false;
-        if (destQ && !(m.destination || "").toLowerCase().includes(destQ)) return false;
+        const clientDestCombined = `${m.client || ""} ${m.destination || ""}`.toLowerCase();
+        if (destQ && !clientDestCombined.includes(destQ)) return false;
         return true;
       });
     }
@@ -1557,10 +1076,21 @@
         const bags = tonsToBags(m.tons);
 
         let extraHtml = "";
-        if (m.type === "pack") {
+        if (m.type === "in") {
+          const dParts = [];
+          if (m.driver) dParts.push(`السائق: <strong>${m.driver}</strong>`);
+          if (m.driverPhone) dParts.push(`رقم السائق: <strong>${m.driverPhone}</strong>`);
+          if (m.plate) dParts.push(`السيارة: <strong>${m.plate}</strong>`);
+          if (dParts.length) extraHtml += `<div>${dParts.join(" | ")}</div>`;
+        } else if (m.type === "pack") {
           extraHtml = `<div>الورشة: <strong>${m.workshop || "—"}</strong> | المشرف: <strong>${m.supervisor || "—"}</strong></div>`;
         } else if (m.type === "out") {
-          extraHtml = `<div>السائق: <strong>${m.driver || "—"}</strong> | السيارة: <strong>${m.plate || "—"}</strong> | الوجهة: <strong>${m.destination || "—"}</strong></div>`;
+          const dParts = [];
+          if (m.driver) dParts.push(`السائق: <strong>${m.driver}</strong>`);
+          if (m.driverPhone) dParts.push(`رقم السائق: <strong>${m.driverPhone}</strong>`);
+          if (m.plate) dParts.push(`السيارة: <strong>${m.plate}</strong>`);
+          if (dParts.length) extraHtml += `<div>${dParts.join(" | ")}</div>`;
+          extraHtml += `<div>العميل: <strong>${m.client || "—"}</strong> | الوجهة: <strong>${m.destination || "—"}</strong></div>`;
         }
         if (m.notes) {
           extraHtml += `<div>ملاحظات: ${m.notes}</div>`;
@@ -1591,21 +1121,18 @@
           actionsBox.appendChild(invBtn);
         }
 
-        if (currentRole === "admin") {
-          const editBtn = document.createElement("button");
-          editBtn.className = "btn btn-outline btn-sm";
-          editBtn.textContent = "تعديل";
-          editBtn.onclick = () => startEditMovement(m);
-          actionsBox.appendChild(editBtn);
+        const editBtn = document.createElement("button");
+        editBtn.className = "btn btn-outline btn-sm";
+        editBtn.textContent = "تعديل";
+        editBtn.onclick = () => startEditMovement(m);
+        actionsBox.appendChild(editBtn);
 
-          const delBtn = document.createElement("button");
-          delBtn.className = "btn btn-danger btn-sm";
-          delBtn.textContent = "حذف";
-          delBtn.onclick = () => deleteMovement(m.id);
-          actionsBox.appendChild(delBtn);
-        }
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn btn-danger btn-sm";
+        delBtn.textContent = "حذف";
+        delBtn.onclick = () => deleteMovement(m.id);
+        actionsBox.appendChild(delBtn);
 
-        if (!actionsBox.children.length) actionsBox.remove();
         container.appendChild(item);
       });
     };
@@ -1631,7 +1158,9 @@
         "الورشة": m.workshop || "",
         "المشرف": m.supervisor || "",
         "اسم السائق": m.driver || "",
+        "رقم السائق": m.driverPhone || "",
         "رقم السيارة": m.plate || "",
+        "اسم العميل": m.client || "",
         "الوجهة": m.destination || "",
         "ملاحظات": m.notes || ""
       }));
@@ -1642,7 +1171,6 @@
     };
 
     function startEditMovement(m) {
-      if (currentRole !== "admin") return;
       document.getElementById("editMoveId").value = m.id;
       document.getElementById("formHeaderTitle").textContent = "تعديل حركة مسجلة";
       document.getElementById("saveMoveBtn").textContent = "تحديث الحركة";
@@ -1657,26 +1185,180 @@
       document.getElementById("moveDate").value = m.date;
       document.getElementById("moveNotes").value = m.notes || "";
 
-      if (m.type === "pack") {
+      if (m.type === "in") {
+        document.getElementById("inDriver").value = m.driver || "";
+        document.getElementById("inDriverPhone").value = m.driverPhone || "";
+        document.getElementById("inPlate").value = m.plate || "";
+      } else if (m.type === "pack") {
         document.getElementById("moveWorkshop").value = m.workshop || settingsData.workshops[0];
         document.getElementById("moveSupervisor").value = m.supervisor || "";
       } else if (m.type === "out") {
-        document.getElementById("moveDriver").value = m.driver || "";
-        document.getElementById("movePlate").value = m.plate || "";
-        document.getElementById("moveDestination").value = m.destination || "";
+        document.getElementById("outDriver").value = m.driver || "";
+        document.getElementById("outDriverPhone").value = m.driverPhone || "";
+        document.getElementById("outPlate").value = m.plate || "";
+        document.getElementById("outClient").value = m.client || "";
+        document.getElementById("outDestination").value = m.destination || "";
       }
 
       switchTab("tab-entry");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    async function deleteMovement(id) {
-      if (currentRole !== "admin") return;
+    function deleteMovement(id) {
       if (!confirm("هل أنت متأكد من حذف هذه الحركة نهائياً؟")) return;
-      await deleteDoc(doc(db, "movements", id));
+      allMovements = allMovements.filter(m => m.id !== id);
+      saveJson(STORAGE_KEYS.movements, allMovements);
+      refreshAllViews();
       showToast("تم حذف الحركة");
+      if (typeof window._deleteMovementFromCloud === "function") {
+        window._deleteMovementFromCloud(id);
+      }
     }
 
+    // ================= إدارة المستخدمين والبواخر والمستودعات والورشات =================
+    function renderManagedUsers() {
+      const box = document.getElementById("usersManageList");
+      box.innerHTML = "";
+      const roleText = { admin: "Admin", operator: "Operator", viewer: "Viewer" };
+
+      managedUsers.forEach(u => {
+        const div = document.createElement("div");
+        div.className = "manage-item";
+        div.innerHTML = `
+          <div class="user-card-info">
+            <div>
+              <span>${u.name || "مستخدم"}</span>
+              <span class="role-tag ${u.role || 'viewer'}">${roleText[u.role] || "Viewer"}</span>
+            </div>
+            <div class="user-card-sub" dir="ltr" style="text-align:right;">${u.email || ""}</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-outline btn-sm">تعديل</button>
+            ${u.id === "u_adnan" ? "" : `<button type="button" class="btn btn-danger btn-sm">حذف</button>`}
+          </div>
+        `;
+        const btns = div.querySelectorAll("button");
+        btns[0].onclick = () => openEditUserForm(u);
+        if (u.id !== "u_adnan" && btns[1]) {
+          btns[1].onclick = () => deleteManagedUser(u);
+        }
+        box.appendChild(div);
+      });
+    }
+
+    window.openNewUserForm = function() {
+      document.getElementById("userEditorBox").classList.remove("hidden");
+      document.getElementById("userEditorTitle").textContent = "إضافة مستخدم جديد";
+      document.getElementById("editUserId").value = "";
+      document.getElementById("uNameInput").value = "";
+      document.getElementById("uRoleInput").value = "operator";
+      document.getElementById("uEmailInput").value = "";
+      document.getElementById("uPassInput").value = "";
+    };
+
+    function openEditUserForm(u) {
+      document.getElementById("userEditorBox").classList.remove("hidden");
+      document.getElementById("userEditorTitle").textContent = `تعديل حساب: ${u.name || ""}`;
+      document.getElementById("editUserId").value = u.id;
+      document.getElementById("uNameInput").value = u.name || "";
+      document.getElementById("uRoleInput").value = u.role || "viewer";
+      document.getElementById("uEmailInput").value = u.email || "";
+      document.getElementById("uPassInput").value = u.pass || "";
+    }
+
+    window.closeUserEditor = function() {
+      document.getElementById("userEditorBox").classList.add("hidden");
+    };
+
+    window.saveManagedUser = function() {
+      const id = document.getElementById("editUserId").value;
+      const name = document.getElementById("uNameInput").value.trim();
+      const role = document.getElementById("uRoleInput").value;
+      const email = document.getElementById("uEmailInput").value.trim();
+      const pass = document.getElementById("uPassInput").value.trim();
+
+      if (!name) return showToast("يرجى إدخال اسم المستخدم");
+
+      if (!id) {
+        managedUsers.push({
+          id: "u_" + Date.now(),
+          name,
+          email: email || `${name.replace(/\s+/g, ".")}@ghrbal-alsham.com`,
+          role,
+          pass: pass || "123456"
+        });
+        showToast(`تمت إضافة "${name}" بنجاح`);
+      } else {
+        managedUsers = managedUsers.map(u => u.id === id ? { ...u, name, email: email || u.email, role, pass: pass || u.pass } : u);
+        showToast(`تم تحديث بيانات وكلمة مرور "${name}" بنجاح`);
+      }
+
+      saveJson(STORAGE_KEYS.users, managedUsers);
+      renderManagedUsers();
+      closeUserEditor();
+    };
+
+    function deleteManagedUser(u) {
+      if (!confirm(`هل أنت متأكد من حذف "${u.name}"؟`)) return;
+      managedUsers = managedUsers.filter(x => x.id !== u.id);
+      saveJson(STORAGE_KEYS.users, managedUsers);
+      renderManagedUsers();
+      showToast(`تم حذف "${u.name}"`);
+    }
+
+    function renderAdminLists() {
+      renderEntityList("vesselsList", "vessels", settingsData.vessels);
+      renderEntityList("warehousesList", "warehouses", settingsData.warehouses);
+      renderEntityList("workshopsList", "workshops", settingsData.workshops);
+    }
+
+    function renderEntityList(containerId, key, list) {
+      const box = document.getElementById(containerId);
+      box.innerHTML = "";
+      list.forEach(name => {
+        const div = document.createElement("div");
+        div.className = "manage-item";
+        div.innerHTML = `
+          <span>${name}</span>
+          <button type="button" class="btn btn-danger btn-sm">حذف</button>
+        `;
+        div.querySelector("button").addEventListener("click", () => removeEntity(key, name));
+        box.appendChild(div);
+      });
+    }
+
+    window.addEntity = function(key, inputId) {
+      const input = document.getElementById(inputId);
+      const val = input.value.trim();
+      if (!val) return showToast("يرجى إدخال الاسم أولاً");
+      if (settingsData[key].includes(val)) return showToast("هذا الاسم موجود مسبقاً");
+
+      settingsData[key] = [...settingsData[key], val];
+      saveJson(STORAGE_KEYS.settings, settingsData);
+      input.value = "";
+      populateDropdowns();
+      renderAdminLists();
+      showToast("تمت الإضافة بنجاح");
+      if (typeof window._syncSettingsToCloud === "function") {
+        window._syncSettingsToCloud(settingsData);
+      }
+    };
+
+    function removeEntity(key, name) {
+      if (settingsData[key].length <= 1) return showToast("يجب الإبقاء على عنصر واحد على الأقل");
+      if (!confirm(`هل أنت متأكد من حذف "${name}"؟`)) return;
+
+      settingsData[key] = settingsData[key].filter(x => x !== name);
+      saveJson(STORAGE_KEYS.settings, settingsData);
+      populateDropdowns();
+      renderAdminLists();
+      showToast("تم الحذف بنجاح");
+      if (typeof window._syncSettingsToCloud === "function") {
+        window._syncSettingsToCloud(settingsData);
+      }
+    }
+
+    // ================= الفاتورة الرسمية المعتمدة =================
     function openInvoiceModal(m) {
       const invNum = m.invoiceSeq || 1542;
       const bags = tonsToBags(m.tons);
@@ -1686,7 +1368,7 @@
       document.getElementById("invTimeVal").textContent = timeStr;
       document.getElementById("invNumberVal").textContent = invNum;
       document.getElementById("invRefCodeVal").textContent = `ف/م 1/${invNum}`;
-      document.getElementById("invClientVal").textContent = m.destination || "—";
+      document.getElementById("invClientVal").textContent = m.client || m.destination || "—";
 
       document.getElementById("invWeightVal").textContent = `${fmtNum(m.tons)} طن`;
       document.getElementById("invQtyBagsVal").textContent = `${bags.toLocaleString("en-US")} كيس`;
@@ -1695,7 +1377,9 @@
 
       let noteLines = [];
       if (m.driver) noteLines.push(`السائق: ${m.driver}`);
+      if (m.driverPhone) noteLines.push(`هاتف: ${m.driverPhone}`);
       if (m.plate) noteLines.push(`سيارة: ${m.plate}`);
+      if (m.destination) noteLines.push(`الوجهة: ${m.destination}`);
       if (m.notes) noteLines.push(m.notes);
       document.getElementById("invNotesVal").innerHTML = noteLines.length ? noteLines.join("<br/>") : "—";
 
@@ -1715,6 +1399,93 @@
       link.href = canvas.toDataURL("image/png");
       link.click();
     };
+
+    function refreshAllViews() {
+      updateKPIs();
+      renderBalances();
+      renderLogs();
+    }
+
+    // تشغيل فوري مباشر دون انتظار أي شبكة
+    document.getElementById("moveDate").valueAsDate = new Date();
+    populateDropdowns();
+    updateFormFieldsVisibility();
+    renderManagedUsers();
+    renderAdminLists();
+    refreshAllViews();
+  </script>
+
+  <!-- مزامنة سحابية اختيارية غير معطّلة للواجهة -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, query, orderBy
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAcysED1Mpri-vmDvONbb8c1jbPOg6hyaw",
+      authDomain: "hassia-warehouse.firebaseapp.com",
+      projectId: "hassia-warehouse",
+      storageBucket: "hassia-warehouse.firebasestorage.app",
+      messagingSenderId: "787585085380",
+      appId: "1:787585085380:web:fdc663e236e9e1e3ecbe91",
+      measurementId: "G-PKCFWH6SJZ"
+    };
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+
+      window._syncMovementToCloud = async (payload) => {
+        try {
+          await setDoc(doc(db, "movements", payload.id), payload);
+          setSyncStatus("cloud", "سماد يوريا 46 • متصل سحابياً");
+        } catch (_) {}
+      };
+
+      window._deleteMovementFromCloud = async (id) => {
+        try {
+          await deleteDoc(doc(db, "movements", id));
+        } catch (_) {}
+      };
+
+      window._syncSettingsToCloud = async (data) => {
+        try {
+          await setDoc(doc(db, "settings", "general"), data, { merge: true });
+        } catch (_) {}
+      };
+
+      onSnapshot(doc(db, "settings", "general"), (snap) => {
+        if (snap.exists()) {
+          const d = snap.data();
+          if (Array.isArray(d.vessels) && d.vessels.length) settingsData.vessels = d.vessels;
+          if (Array.isArray(d.warehouses) && d.warehouses.length) settingsData.warehouses = d.warehouses;
+          if (Array.isArray(d.workshops) && d.workshops.length) settingsData.workshops = d.workshops;
+          saveJson(STORAGE_KEYS.settings, settingsData);
+          populateDropdowns();
+          renderAdminLists();
+          renderBalances();
+        }
+        setSyncStatus("cloud", "سماد يوريا 46 • متصل سحابياً");
+      }, () => {
+        setSyncStatus("local", "سماد يوريا 46 • وضع الحفظ الفوري");
+      });
+
+      onSnapshot(query(collection(db, "movements"), orderBy("date", "desc")), (snap) => {
+        const cloudList = [];
+        snap.forEach(d => cloudList.push({ id: d.id, ...d.data() }));
+        if (cloudList.length) {
+          allMovements = cloudList;
+          saveJson(STORAGE_KEYS.movements, allMovements);
+          refreshAllViews();
+        }
+        setSyncStatus("cloud", "سماد يوريا 46 • متصل سحابياً");
+      }, () => {
+        setSyncStatus("local", "سماد يوريا 46 • وضع الحفظ الفوري");
+      });
+    } catch (_) {
+      setSyncStatus("local", "سماد يوريا 46 • وضع الحفظ الفوري");
+    }
   </script>
 </body>
 </html>
