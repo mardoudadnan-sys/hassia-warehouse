@@ -1,834 +1,2294 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f4c81" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>مستودعات حسياء - نظام المخزون السحابي</title>
+  <title>مستودعات حسياء — شركة غربال الشام | سماد يوريا 46</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <!-- مكتبة تصدير الفاتورة كصورة -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <!-- مكتبة تصدير Excel -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
   <style>
     :root {
-      --primary: #0f4c81;
-      --primary-dark: #093256;
-      --accent: #1e88e5;
-      --success: #2e7d32;
-      --warning: #ed6c02;
-      --danger: #d32f2f;
-      --bg: #f3f6fa;
+      --primary: #0f766e;
+      --primary-dark: #064e3b;
+      --navy: #0f172a;
+      --navy-light: #1e293b;
+      --bg: #f1f5f9;
       --card: #ffffff;
-      --text: #1e293b;
+      --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --success: #059669;
+      --purple: #7c3aed;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 80px; }
 
-    #auth-screen {
-      min-height: 100vh; display: flex; align-items: center; justify-content: center;
-      padding: 16px; background: linear-gradient(135deg, #093256, #0f4c81);
+    * {
+      box-sizing: border-box;
+      font-family: 'Cairo', sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
-    .auth-card {
-      background: #fff; width: 100%; max-width: 420px; border-radius: 16px;
-      padding: 24px 20px; box-shadow: 0 12px 30px rgba(0,0,0,0.25);
-    }
-    .auth-logo { text-align: center; margin-bottom: 18px; }
-    .auth-logo h2 { margin: 0; color: var(--primary-dark); font-size: 1.3rem; }
-    .auth-logo p { margin: 4px 0 0; color: var(--muted); font-size: 0.85rem; }
 
-    header {
-      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-      color: #fff; padding: 12px 16px; position: sticky; top: 0; z-index: 100;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
     }
-    header h1 { margin: 0; font-size: 1.05rem; font-weight: 700; }
-    header p { margin: 2px 0 0; font-size: 0.75rem; opacity: 0.9; }
+
+    .hidden { display: none !important; }
+
+    /* ================= واجهة تسجيل الدخول ================= */
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+    }
+
+    .login-brand {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .company-logo-svg {
+      width: 78px;
+      height: 78px;
+      margin: 0 auto 8px;
+      display: block;
+    }
+
+    .login-brand h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .login-brand .sub-en {
+      font-size: 13px;
+      color: #475569;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .login-brand .warehouse-badge {
+      display: inline-block;
+      margin-top: 10px;
+      background: #ecfdf5;
+      color: var(--primary-dark);
+      border: 1px solid #a7f3d0;
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 410px;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 24px 20px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      border: 1px solid var(--border);
+    }
+
+    .login-card h2 {
+      margin: 0 0 4px;
+      text-align: center;
+      font-size: 19px;
+      color: var(--navy);
+    }
+
+    .login-card p.desc {
+      margin: 0 0 18px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* ================= الترويسة العلوية ================= */
+    .app-header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--primary-dark) 100%);
+      color: #ffffff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-title h1 {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 800;
+    }
+
+    .header-title .subtitle {
+      font-size: 11.5px;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      display: inline-block;
+    }
+
+    .status-dot.offline { background: #ef4444; }
+
     .user-pill {
-      background: rgba(255,255,255,0.15); padding: 5px 10px; border-radius: 8px;
-      font-size: 0.74rem; text-align: left; flex-shrink: 0;
-    }
-    .sync-dot {
-      display: inline-block; width: 8px; height: 8px; border-radius: 50%;
-      background: #4ade80; margin-left: 4px;
-    }
-    .sync-dot.offline { background: #facc15; }
-
-    .container { max-width: 960px; margin: 0 auto; padding: 12px; }
-
-    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
-    @media (min-width: 600px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
-    .kpi {
-      background: var(--card); border-radius: 12px; padding: 10px 12px;
-      border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-    }
-    .kpi-title { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
-    .kpi-val { font-size: 1.2rem; font-weight: 800; color: var(--primary); margin-top: 2px; }
-    .kpi-sub { font-size: 0.75rem; color: var(--success); font-weight: 600; margin-top: 2px; }
-
-    .nav-bar {
-      position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
-      display: flex; border-top: 1px solid var(--border); z-index: 100;
-      box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
-    }
-    .nav-btn {
-      flex: 1; border: none; background: none; padding: 10px 4px; font-size: 0.78rem;
-      color: var(--muted); font-weight: 700; cursor: pointer; display: flex;
-      flex-direction: column; align-items: center; gap: 3px;
-    }
-    .nav-btn.active { color: var(--primary); border-top: 3px solid var(--primary); background: #f8fbff; }
-
-    .section { display: none; }
-    .section.active { display: block; }
-
-    .card {
-      background: var(--card); border-radius: 12px; padding: 14px;
-      border: 1px solid var(--border); margin-bottom: 12px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
-    }
-    .card-title { font-size: 1rem; font-weight: 700; margin: 0 0 12px; color: var(--primary-dark); display: flex; justify-content: space-between; align-items: center; }
-
-    .edit-banner {
-      background: #fff7ed; border: 1px solid #fdba74; color: #9a3412;
-      padding: 8px 12px; border-radius: 8px; margin-bottom: 10px;
-      display: none; justify-content: space-between; align-items: center; font-size: 0.85rem; font-weight: 700;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      text-align: left;
+      line-height: 1.35;
     }
 
-    .form-group { margin-bottom: 10px; }
-    label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; color: #334155; }
-    input, select {
-      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px;
-      font-size: 0.95rem; background: #fff; color: var(--text);
+    /* ================= الحاوية والبطاقات ================= */
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px;
     }
-    input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(30,136,229,0.12); }
 
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .bags-hint {
-      background: #eff6ff; color: var(--primary); padding: 6px 10px;
-      border-radius: 6px; font-size: 0.82rem; font-weight: 700; margin-top: 4px;
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-right: 4px solid #94a3b8;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .kpi-card.c-in { border-right-color: #0284c7; }
+    .kpi-card.c-pack { border-right-color: var(--purple); }
+    .kpi-card.c-rem-bulk { border-right-color: var(--warning); }
+    .kpi-card.c-out { border-right-color: var(--danger); }
+    .kpi-card.c-ready-bags { border-right-color: var(--primary); }
+    .kpi-card.c-total-rem {
+      border-right-color: var(--success);
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .kpi-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--navy);
+      margin: 2px 0;
+    }
+
+    .kpi-card.c-total-rem .kpi-val { color: var(--primary-dark); }
+
+    .kpi-bags {
+      font-size: 11.5px;
+      color: #475569;
+      font-weight: 600;
+    }
+
+    /* ================= النماذج والحقول ================= */
+    .section-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      margin: 0 0 14px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--navy);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      background: #ffffff;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .calc-hint {
+      font-size: 12px;
+      color: var(--primary-dark);
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      padding: 5px 10px;
+      border-radius: 8px;
+      margin-top: 6px;
+      font-weight: 700;
+      display: inline-block;
     }
 
     .btn {
-      width: 100%; padding: 11px; border: none; border-radius: 8px; font-size: 0.95rem;
-      font-weight: 700; cursor: pointer; color: #fff; transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
     }
-    .btn-primary { background: var(--primary); }
-    .btn-success { background: var(--success); }
-    .btn-warning { background: var(--warning); }
-    .btn-edit { background: var(--accent); width: auto; padding: 5px 10px; font-size: 0.78rem; }
-    .btn-danger { background: var(--danger); width: auto; padding: 5px 10px; font-size: 0.78rem; }
-    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
 
-    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; min-width: 780px; }
-    th, td { border: 1px solid var(--border); padding: 7px 6px; text-align: center; }
-    th { background: #f1f5f9; color: var(--primary-dark); font-weight: 700; }
-    tr.total-row { background: #e0f2fe; font-weight: 800; color: var(--primary-dark); }
-    .sub-bags { display: block; font-size: 0.7rem; color: var(--muted); font-weight: 600; }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-outline { background: #f8fafc; color: var(--navy); border: 1.5px solid #cbd5e1; }
+    .btn-danger { background: #fee2e2; color: var(--danger); border: 1px solid #fecaca; }
+    .btn-excel { background: #15803d; color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
 
+    /* ================= سجل الحركات ================= */
     .log-item {
-      border-bottom: 1px solid var(--border); padding: 10px 0;
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
     }
-    .log-item:last-child { border-bottom: none; }
-    .log-actions { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
-    .badge {
-      display: inline-block; padding: 2px 7px; border-radius: 5px; font-size: 0.72rem; font-weight: 700; color: #fff;
-    }
-    .b-in { background: var(--primary); }
-    .b-pack { background: var(--warning); }
-    .b-out { background: var(--success); }
-    .meta-user { font-size: 0.72rem; color: #475569; background: #f1f5f9; display: inline-block; padding: 2px 6px; border-radius: 4px; margin-top: 4px; }
 
-    .user-row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.85rem;
+    .log-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
     }
-    .user-row:last-child { border-bottom: none; }
+
+    .badge {
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    .badge-in { background: #e0f2fe; color: #0369a1; }
+    .badge-pack { background: #f3e8ff; color: #6d28d9; }
+    .badge-out { background: #fee2e2; color: #b91c1c; }
+
+    .log-main {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+
+    .log-meta {
+      font-size: 12.5px;
+      color: #475569;
+      line-height: 1.6;
+    }
+
+    .log-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      flex-wrap: wrap;
+    }
+
+    /* ================= جداول الجرد ================= */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      background: #fff;
+    }
+
+    table.data-table th {
+      background: var(--navy);
+      color: #fff;
+      padding: 10px 8px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    table.data-table td {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    table.data-table tr:nth-child(even) { background: #f8fafc; }
+
+    /* ================= قائمة الإدارة والمستخدمين ================= */
+    .manage-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .manage-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+
+    .user-card-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .user-card-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .role-tag {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #e2e8f0;
+      color: var(--navy);
+      margin-right: 4px;
+    }
+
+    .role-tag.admin { background: #dcfce7; color: #166534; }
+    .role-tag.operator { background: #dbeafe; color: #1e40af; }
+
+    .add-inline {
+      display: flex;
+      gap: 8px;
+    }
+
+    .user-form-box {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    /* ================= شريط التنقل السفلي ================= */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px;
+      z-index: 50;
+      box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 0;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+    }
+
+    .nav-icon {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    /* ================= نافذة الفاتورة الرسمية ================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      overflow-y: auto;
+      padding: 14px;
+    }
+
+    .modal-toolbar {
+      width: 100%;
+      max-width: 820px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+
+    .invoice-scroll {
+      width: 100%;
+      max-width: 820px;
+      overflow-x: auto;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35);
+    }
+
+    /* تصميم الفاتورة المعتمد لشركة غربال الشام */
+    .invoice-paper {
+      width: 800px;
+      min-height: 560px;
+      background: #f6f7f2;
+      position: relative;
+      padding: 24px 34px 56px 28px;
+      color: #111827;
+      border-left: 18px solid #558b2f;
+      overflow: hidden;
+    }
+
+    .invoice-paper::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 18px;
+      width: 48%;
+      height: 5px;
+      background: #558b2f;
+    }
+
+    .inv-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1.5px solid #cbd5e1;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+
+    .inv-company-ar {
+      text-align: right;
+    }
+
+    .inv-company-ar h2 {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 800;
+      color: #7c8b3c;
+      line-height: 1.1;
+    }
+
+    .inv-company-ar .sub1 {
+      font-size: 15px;
+      font-weight: 800;
+      color: #374151;
+      margin-top: 2px;
+    }
+
+    .inv-company-ar .pill-dark {
+      display: inline-block;
+      background: #5c6b2d;
+      color: #fff;
+      font-size: 11px;
+      padding: 2px 12px;
+      border-radius: 12px;
+      margin-top: 4px;
+      font-weight: 700;
+    }
+
+    .inv-company-ar .sub2 {
+      font-size: 12px;
+      color: #4b5563;
+      margin-top: 3px;
+      font-weight: 700;
+    }
+
+    .inv-center-logo {
+      text-align: center;
+    }
+
+    .inv-company-en {
+      text-align: left;
+      direction: ltr;
+    }
+
+    .inv-company-en h3 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      color: #4b5563;
+      border-bottom: 2px solid #8c9b48;
+      padding-bottom: 3px;
+    }
+
+    .inv-company-en div {
+      text-align: center;
+      font-weight: 800;
+      color: #4b5563;
+      font-size: 15px;
+      margin-top: 3px;
+    }
+
+    .inv-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .inv-date-loc {
+      display: flex;
+      gap: 18px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #1f2937;
+    }
+
+    .inv-title-num {
+      font-size: 21px;
+      font-weight: 800;
+      color: #111827;
+    }
+
+    .inv-ref-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .inv-client-box {
+      border: 1.5px solid #9ca3af;
+      border-radius: 8px;
+      padding: 6px 14px;
+      min-width: 340px;
+      font-size: 14px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    .inv-ref-code {
+      font-size: 14px;
+      font-weight: 800;
+      color: #1f2937;
+      padding-left: 24px;
+    }
+
+    .inv-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: rgba(255, 255, 255, 0.85);
+      margin-bottom: 18px;
+    }
+
+    .inv-table th, .inv-table td {
+      border: 1.5px solid #4b5563;
+      padding: 8px 6px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .inv-table th {
+      background: #e5e7eb;
+      font-weight: 800;
+      font-size: 14.5px;
+    }
+
+    .inv-footer-area {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-top: 8px;
+    }
+
+    .inv-legal {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.8;
+      color: #1f2937;
+    }
+
+    .inv-stamp {
+      border: 2.5px solid #1d4ed8;
+      border-radius: 10px;
+      padding: 8px 14px;
+      color: #1d4ed8;
+      text-align: center;
+      transform: rotate(-2deg);
+      background: rgba(239, 246, 255, 0.45);
+      min-width: 220px;
+    }
+
+    .inv-stamp .st-title {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .inv-stamp .st-en {
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    .inv-stamp .st-sub {
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .inv-bottom-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 36px;
+      background: linear-gradient(90deg, #558b2f 0%, #558b2f 30%, #e5e7eb 30%, #e5e7eb 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .inv-bottom-address {
+      color: #558b2f;
+    }
+
+    .inv-bottom-phones {
+      color: #1f2937;
+      direction: ltr;
+    }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--navy);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      z-index: 200;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      max-width: 92vw;
+      text-align: center;
+    }
 
     @media print {
-      .nav-bar, .no-print, header { display: none !important; }
-      body { background: #fff; padding: 0; }
-      .section { display: none !important; }
-      #sec-report { display: block !important; }
-      .card { border: none; box-shadow: none; padding: 0; margin-bottom: 14px; }
-      table { font-size: 0.76rem; }
-      .print-header { display: block !important; text-align: center; margin-bottom: 15px; border-bottom: 2px solid #000; padding-bottom: 8px; }
+      body * { visibility: hidden; }
+      #invoiceCaptureArea, #invoiceCaptureArea * { visibility: visible; }
+      #invoiceCaptureArea {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+      }
     }
-    .print-header { display: none; }
   </style>
 </head>
 <body>
 
-<div id="auth-screen">
-  <div class="auth-card">
-    <div class="auth-logo">
-      <h2>مستودعات حسياء — غربال الشام</h2>
-      <p>نظام إدارة حركة المخزون السحابي المشترك</p>
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- ==================== 1. شاشة تسجيل الدخول ==================== -->
+  <section id="loginView" class="login-wrapper">
+    <div class="login-brand">
+      <svg class="company-logo-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M48 48C48 30 34 18 20 18C20 34 32 48 48 48Z" fill="#7c8b3c"/>
+        <path d="M52 38C52 22 64 12 78 12C78 26 66 38 52 38Z" fill="#9ca854"/>
+        <path d="M52 56C52 42 64 33 78 33C78 46 66 56 52 56Z" fill="#7c8b3c"/>
+        <path d="M24 62C36 58 64 58 76 62" stroke="#7c8b3c" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="34" cy="70" r="2.8" fill="#7c8b3c"/>
+        <circle cx="50" cy="68" r="2.8" fill="#9ca854"/>
+        <circle cx="66" cy="70" r="2.8" fill="#7c8b3c"/>
+        <circle cx="42" cy="78" r="2.5" fill="#9ca854"/>
+        <circle cx="58" cy="78" r="2.5" fill="#7c8b3c"/>
+      </svg>
+      <h1>شركة غربال الشام</h1>
+      <div class="sub-en">Ghrbal Alsham Company — GH.SH</div>
+      <div class="warehouse-badge">مستودعات حسياء • نظام جرد سماد يوريا 46</div>
     </div>
 
-    <div class="form-group">
-      <label>اسم المستخدم أو البريد الإلكتروني</label>
-      <input type="text" id="login-email" placeholder="مثال: adnan أو adnan@hassia.com" />
-    </div>
-    <div class="form-group">
-      <label>كلمة المرور</label>
-      <input type="password" id="login-pass" placeholder="••••••••" />
-    </div>
+    <div class="login-card">
+      <h2>تسجيل الدخول للنظام</h2>
+      <p class="desc">أدخل بيانات حسابك للمتابعة والمزامنة السحابية</p>
 
-    <button class="btn btn-primary" onclick="handleLogin()">تسجيل الدخول</button>
-    <p id="auth-error" style="color:var(--danger); font-size:0.82rem; text-align:center; margin-top:10px;"></p>
-  </div>
-</div>
-
-<div id="app-shell" style="display:none;">
-  <header>
-    <div>
-      <h1>مستودعات حسياء — غربال الشام</h1>
-      <p><span class="sync-dot" id="sync-dot"></span><span id="sync-text">متصل ومزامن</span></p>
-    </div>
-    <div class="user-pill">
-      <div id="ui-username" style="font-weight:700;">-</div>
-      <div id="ui-role" style="opacity:0.85;">-</div>
-    </div>
-  </header>
-
-  <div class="container">
-    <div class="kpi-grid no-print">
-      <div class="kpi">
-        <div class="kpi-title">إجمالي الوارد (دكمة)</div>
-        <div class="kpi-val" id="kpi-in">0 طن</div>
-        <div class="kpi-sub" id="kpi-in-bags">0 كيس</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-title">إجمالي التعبئة</div>
-        <div class="kpi-val" id="kpi-pack">0 طن</div>
-        <div class="kpi-sub" id="kpi-pack-bags">0 كيس</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-title">الدكمة المتبقية</div>
-        <div class="kpi-val" id="kpi-bulk-rem">0 طن</div>
-        <div class="kpi-sub" id="kpi-bulk-rem-bags">0 كيس</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-title">إجمالي الصادر</div>
-        <div class="kpi-val" id="kpi-out">0 طن</div>
-        <div class="kpi-sub" id="kpi-out-bags">0 كيس</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-title">الأكياس الجاهزة بالمستودع</div>
-        <div class="kpi-val" id="kpi-ready">0 طن</div>
-        <div class="kpi-sub" id="kpi-ready-bags">0 كيس</div>
-      </div>
-      <div class="kpi" style="background:#f0fdf4; border-color:#bbf7d0;">
-        <div class="kpi-title">الإجمالي المتبقي الكلي</div>
-        <div class="kpi-val" style="color:var(--success);" id="kpi-total-rem">0 طن</div>
-        <div class="kpi-sub" id="kpi-total-rem-bags">0 كيس</div>
-      </div>
-    </div>
-
-    <div id="sec-ops" class="section active">
-      <div class="card" id="ops-form-card">
-        <div class="card-title"><span id="form-heading">تسجيل حركة جديدة</span></div>
-        <div class="edit-banner" id="edit-banner">
-          <span>✏️ وضع تعديل حركة مسجلة</span>
-          <button type="button" class="btn btn-danger" style="padding:4px 8px;" onclick="cancelEdit()">إلغاء التعديل</button>
-        </div>
-        <input type="hidden" id="edit-id" value="" />
+      <form id="loginForm">
         <div class="form-group">
-          <label>نوع العملية</label>
-          <select id="op-type" onchange="toggleOpFields()">
-            <option value="out">صادر شاحنات (تحميل من الأكياس الجاهزة)</option>
-            <option value="pack">تعبئة يومية (تحويل من دكمة إلى أكياس 50 كغ)</option>
-            <option value="in" id="opt-in">وارد باخرة / مستودع جديد (دكمة)</option>
+          <label>البريد الإلكتروني</label>
+          <input type="email" id="loginEmail" required placeholder="example@domain.com" dir="ltr" />
+        </div>
+        <div class="form-group">
+          <label>كلمة المرور</label>
+          <input type="password" id="loginPassword" required placeholder="••••••••" dir="ltr" />
+        </div>
+        <div class="form-group">
+          <label>تحديد المستخدم / الصلاحية</label>
+          <select id="loginRoleHint">
+            <option value="admin">عدنان — أمين المستودع (Admin)</option>
+            <option value="operator">عبد الرحمن — مشغّل إدخال (Operator)</option>
+            <option value="viewer">أبو عدنان / محمود — عرض ومتابعة (Viewer)</option>
           </select>
         </div>
-        <div class="row-2">
-          <div class="form-group" id="ship-select-wrap">
-            <label>الباخرة / المستودع</label>
-            <select id="op-ship"></select>
-          </div>
-          <div class="form-group" id="new-ship-wrap" style="display:none;">
-            <label>اسم الباخرة / المستودع</label>
-            <input type="text" id="op-new-ship" placeholder="مثال: الباخرة 5 / فرزات" />
-          </div>
-          <div class="form-group">
-            <label>التاريخ</label>
-            <input type="date" id="op-date" />
+        <button type="submit" class="btn btn-primary" id="loginBtn">تسجيل الدخول</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== 2. التطبيق الرئيسي ==================== -->
+  <div id="appView" class="hidden">
+    <!-- الترويسة -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="header-title">
+          <h1>مستودعات حسياء — غربال الشام</h1>
+          <div class="subtitle">
+            <span class="status-dot" id="syncDot"></span>
+            <span id="syncText">سماد يوريا 46 • متصل سحابياً</span>
           </div>
         </div>
-        <div class="form-group">
-          <label>نوع البضاعة</label>
-          <input type="text" id="op-goods" value="سماد يوريا 46%" placeholder="أدخل نوع البضاعة" />
+        <div class="user-pill">
+          <strong id="headerUserName">عدنان</strong><br/>
+          <span id="headerUserRole">صلاحية كاملة</span>
         </div>
-        <div class="form-group">
-          <label>الكمية بالطن</label>
-          <input type="number" step="0.001" id="op-tons" placeholder="0.00" oninput="updateBagsPreview()" />
-          <div class="bags-hint" id="bags-preview">المعادل بالأكياس (50 كغ): 0 كيس</div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- ================= صفحة 1: تسجيل حركة والبطاقات ================= -->
+      <section id="tab-entry" class="tab-section">
+        <div class="kpi-grid">
+          <div class="kpi-card c-in">
+            <div class="kpi-label">إجمالي الوارد (دكمة)</div>
+            <div class="kpi-val" id="kpiInTons">0 طن</div>
+            <div class="kpi-bags" id="kpiInBags">0 كيس (50 كغ)</div>
+          </div>
+          <div class="kpi-card c-pack">
+            <div class="kpi-label">إجمالي التعبئة</div>
+            <div class="kpi-val" id="kpiPackTons">0 طن</div>
+            <div class="kpi-bags" id="kpiPackBags">0 كيس (50 كغ)</div>
+          </div>
+          <div class="kpi-card c-rem-bulk">
+            <div class="kpi-label">الدكمة المتبقية</div>
+            <div class="kpi-val" id="kpiRemBulkTons">0 طن</div>
+            <div class="kpi-bags" id="kpiRemBulkBags">0 كيس</div>
+          </div>
+          <div class="kpi-card c-out">
+            <div class="kpi-label">إجمالي الصادر</div>
+            <div class="kpi-val" id="kpiOutTons">0 طن</div>
+            <div class="kpi-bags" id="kpiOutBags">0 كيس</div>
+          </div>
+          <div class="kpi-card c-ready-bags">
+            <div class="kpi-label">الأكياس الجاهزة بالمستودع</div>
+            <div class="kpi-val" id="kpiReadyBagsTons">0 طن</div>
+            <div class="kpi-bags" id="kpiReadyBagsCount">0 كيس</div>
+          </div>
+          <div class="kpi-card c-total-rem">
+            <div class="kpi-label">الإجمالي المتبقي الكلي</div>
+            <div class="kpi-val" id="kpiTotalRemTons">0 طن</div>
+            <div class="kpi-bags" id="kpiTotalRemBags">0 كيس</div>
+          </div>
         </div>
-        <div id="truck-fields">
-          <div class="row-2">
+
+        <!-- نموذج تسجيل حركة (يظهر لـ Admin و Operator فقط) -->
+        <div class="section-card" id="movementFormCard">
+          <div class="section-title">
+            <span id="formHeaderTitle">تسجيل حركة جديدة</span>
+            <button type="button" id="cancelEditBtn" class="btn btn-outline btn-sm hidden">إلغاء التعديل</button>
+          </div>
+
+          <form id="movementForm">
+            <input type="hidden" id="editMoveId" value="" />
+
             <div class="form-group">
-              <label>رقم الفاتورة</label>
-              <input type="text" id="op-invoice" placeholder="مثال: 1045" />
+              <label>نوع العملية</label>
+              <select id="moveType" required>
+                <option value="in">وارد (دكمة)</option>
+                <option value="pack">تعبئة بالأكياس (50 كغ)</option>
+                <option value="out">صادر شاحنات وكميات (0.05 – 50 طن)</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>الباخرة</label>
+                <select id="moveVessel" required></select>
+              </div>
+              <div class="form-group">
+                <label>المستودع</label>
+                <select id="moveWarehouse" required></select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>الكمية / الوزن (بالطن)</label>
+                <input type="number" id="moveTons" step="0.01" min="0.05" required placeholder="مثال: 24.5" />
+                <div class="calc-hint" id="liveBagsPreview">0 كيس (50 كغ)</div>
+              </div>
+              <div class="form-group">
+                <label>التاريخ</label>
+                <input type="date" id="moveDate" required />
+              </div>
+            </div>
+
+            <!-- حقول حركة التعبئة (الورشة واسم المشرف) -->
+            <div id="packingFields" class="hidden">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>الورشة</label>
+                  <select id="moveWorkshop"></select>
+                </div>
+                <div class="form-group">
+                  <label>اسم المشرف</label>
+                  <input type="text" id="moveSupervisor" placeholder="أدخل اسم المشرف" />
+                </div>
+              </div>
+            </div>
+
+            <!-- حقول حركة الصادر (السائق، السيارة، الوجهة) -->
+            <div id="outgoingFields" class="hidden">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>اسم السائق</label>
+                  <input type="text" id="moveDriver" placeholder="اسم السائق الثلاثي" />
+                </div>
+                <div class="form-group">
+                  <label>رقم السيارة</label>
+                  <input type="text" id="movePlate" placeholder="مثال: حمص 482910" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>الوجهة / اسم العميل</label>
+                <input type="text" id="moveDestination" placeholder="اسم العميل أو المحافظة" />
+              </div>
+            </div>
+
+            <!-- الملاحظات فارغة دائماً واختيارية -->
+            <div class="form-group">
+              <label>ملاحظات (اختياري)</label>
+              <input type="text" id="moveNotes" value="" />
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="saveMoveBtn">حفظ الحركة ومزامنتها</button>
+          </form>
+        </div>
+
+        <div class="section-card hidden" id="viewerNoticeCard">
+          <p style="margin:0; font-size:13.5px; color:#475569; text-align:center;">
+            حسابك مفعّل بصلاحية <strong>عرض ومتابعة (Viewer)</strong>. يمكنك تصفح الأرصدة وسجل الحركات والفلاتر.
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= صفحة 2: الأرصدة والفلاتر ================= -->
+      <section id="tab-balances" class="tab-section hidden">
+        <div class="section-card">
+          <div class="section-title">فلاتر تصفية الأرصدة والجرد</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>الباخرة</label>
+              <select id="balFilterVessel">
+                <option value="ALL">الكل</option>
+              </select>
             </div>
             <div class="form-group">
-              <label>وجهة الشحن</label>
-              <input type="text" id="op-dest" placeholder="مثال: حماة / الرستن" />
+              <label>المستودع</label>
+              <select id="balFilterWarehouse">
+                <option value="ALL">الكل</option>
+              </select>
             </div>
           </div>
-          <div class="row-2">
+          <div class="form-row">
             <div class="form-group">
-              <label>رقم السيارة</label>
-              <input type="text" id="op-plate" placeholder="مثال: 123456 حمص" />
+              <label>من تاريخ</label>
+              <input type="date" id="balFilterFrom" />
             </div>
+            <div class="form-group">
+              <label>إلى تاريخ</label>
+              <input type="date" id="balFilterTo" />
+            </div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-navy" style="flex:1;" onclick="renderBalances()">تطبيق الفلتر</button>
+            <button type="button" class="btn btn-outline" onclick="resetBalanceFilters()">إعادة ضبط</button>
+            <button type="button" class="btn btn-excel" onclick="exportBalancesExcel()">Excel</button>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title">جدول الجرد والأرصدة التفصيلي</div>
+          <div class="table-wrap">
+            <table class="data-table" id="balancesTable">
+              <thead>
+                <tr>
+                  <th>المستودع / الباخرة</th>
+                  <th>وارد دكمة</th>
+                  <th>تعبئة</th>
+                  <th>متبقي دكمة</th>
+                  <th>صادر</th>
+                  <th>أكياس جاهزة</th>
+                  <th>المتبقي الكلي</th>
+                </tr>
+              </thead>
+              <tbody id="balancesTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= صفحة 3: سجل الحركة ================= -->
+      <section id="tab-logs" class="tab-section hidden">
+        <div class="section-card">
+          <div class="section-title">
+            <span>فلترة سجل الحركة اليومية</span>
+            <button type="button" class="btn btn-excel btn-sm" onclick="exportLogsExcel()">تصدير Excel</button>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>من تاريخ</label>
+              <input type="date" id="logFromDate" />
+            </div>
+            <div class="form-group">
+              <label>إلى تاريخ</label>
+              <input type="date" id="logToDate" />
+            </div>
+          </div>
+
+          <div class="form-row">
             <div class="form-group">
               <label>اسم السائق</label>
-              <input type="text" id="op-driver" placeholder="الاسم الثلاثي" />
+              <input type="text" id="logDriverSearch" placeholder="بحث بالسائق..." />
+            </div>
+            <div class="form-group">
+              <label>رقم السيارة</label>
+              <input type="text" id="logPlateSearch" placeholder="بحث بالسيارة..." />
             </div>
           </div>
-          <div class="form-group">
-            <label>رقم هاتف السائق</label>
-            <input type="tel" id="op-phone" placeholder="09xxxxxxxx" />
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>الوجهة / العميل</label>
+              <input type="text" id="logDestSearch" placeholder="بحث بالوجهة..." />
+            </div>
+            <div class="form-group">
+              <label>نوع العملية</label>
+              <select id="logTypeFilter">
+                <option value="ALL">الكل</option>
+                <option value="in">وارد (دكمة)</option>
+                <option value="pack">تعبئة</option>
+                <option value="out">صادر</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-navy" style="flex:1;" onclick="renderLogs()">بحث وتصفية</button>
+            <button type="button" class="btn btn-outline" onclick="resetLogFilters()">تفريغ الفلاتر</button>
           </div>
         </div>
-        <div class="form-group">
-          <label>ملاحظات</label>
-          <input type="text" id="op-note" placeholder="أي ملاحظات إضافية تخص الحركة..." />
+
+        <div id="logsCountLabel" style="font-size:13px; font-weight:800; color:#334155; margin-bottom:8px;"></div>
+        <div id="logsContainer"></div>
+      </section>
+
+      <!-- ================= صفحة 4: الإدارة والحساب ================= -->
+      <section id="tab-admin" class="tab-section hidden">
+        <div class="section-card">
+          <div class="section-title">بيانات الحساب والصلاحية</div>
+          <p style="margin:0 0 6px; font-size:14px;"><strong>المستخدم:</strong> <span id="profileName">—</span></p>
+          <p style="margin:0 0 6px; font-size:13.5px;"><strong>البريد:</strong> <span id="profileEmail">—</span></p>
+          <p style="margin:0 0 14px; font-size:13.5px;"><strong>الصلاحية:</strong> <span id="profileRole">—</span></p>
+          <button type="button" class="btn btn-danger" style="width:100%;" id="logoutBtn">تسجيل الخروج</button>
         </div>
-        <button class="btn btn-primary" id="save-btn" onclick="saveOperation()">حفظ العملية</button>
+
+        <!-- أقسام الإدارة الحصرية للأدمن عدنان فقط -->
+        <div id="adminOnlyPanels" class="hidden">
+
+          <!-- إدارة حسابات المستخدمين وكلمات المرور -->
+          <div class="section-card">
+            <div class="section-title">
+              <span>إدارة حسابات المستخدمين والصلاحيات</span>
+              <button type="button" class="btn btn-primary btn-sm" style="width:auto;" onclick="openNewUserForm()">+ مستخدم جديد</button>
+            </div>
+
+            <div class="manage-list" id="usersManageList"></div>
+
+            <!-- نموذج إضافة / تعديل مستخدم -->
+            <div id="userEditorBox" class="user-form-box hidden">
+              <div style="font-weight:800; font-size:14px; margin-bottom:10px; color:var(--navy);" id="userEditorTitle">إضافة مستخدم جديد</div>
+              <input type="hidden" id="editUserDocId" value="" />
+              <input type="hidden" id="editUserOldPass" value="" />
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label>اسم المستخدم</label>
+                  <input type="text" id="uNameInput" placeholder="مثال: عبد الرحمن" />
+                </div>
+                <div class="form-group">
+                  <label>الصلاحية</label>
+                  <select id="uRoleInput">
+                    <option value="admin">Admin (أمين مستودع - كامل)</option>
+                    <option value="operator">Operator (مشغّل إدخال)</option>
+                    <option value="viewer">Viewer (عرض ومتابعة)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label>البريد الإلكتروني</label>
+                  <input type="email" id="uEmailInput" placeholder="user@domain.com" dir="ltr" />
+                </div>
+                <div class="form-group">
+                  <label id="uPassLabel">كلمة المرور (6 أحرف على الأقل)</label>
+                  <input type="text" id="uPassInput" placeholder="كلمة المرور" dir="ltr" />
+                </div>
+              </div>
+
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" style="flex:1;" id="saveUserBtn" onclick="saveManagedUser()">حفظ المستخدم</button>
+                <button type="button" class="btn btn-navy btn-sm hidden" id="sendResetEmailBtn" onclick="sendUserResetLink()">إرسال رابط تغيير كلمة المرور</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="closeUserEditor()">إلغاء</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- إدارة البواخر -->
+          <div class="section-card">
+            <div class="section-title">إدارة البواخر (صلاحية الأدمن عدنان)</div>
+            <div class="manage-list" id="vesselsList"></div>
+            <div class="add-inline">
+              <input type="text" id="newVesselName" placeholder="اسم باخرة جديدة (مثال: باخرة 5)" />
+              <button type="button" class="btn btn-primary" style="width:auto;" onclick="addEntity('vessels', 'newVesselName')">+ إضافة</button>
+            </div>
+          </div>
+
+          <!-- إدارة المستودعات -->
+          <div class="section-card">
+            <div class="section-title">إدارة المستودعات (صلاحية الأدمن عدنان)</div>
+            <div class="manage-list" id="warehousesList"></div>
+            <div class="add-inline">
+              <input type="text" id="newWarehouseName" placeholder="اسم مستودع جديد" />
+              <button type="button" class="btn btn-primary" style="width:auto;" onclick="addEntity('warehouses', 'newWarehouseName')">+ إضافة</button>
+            </div>
+          </div>
+
+          <!-- إدارة الورشات -->
+          <div class="section-card">
+            <div class="section-title">إدارة ورشات التعبئة (صلاحية الأدمن عدنان)</div>
+            <div class="manage-list" id="workshopsList"></div>
+            <div class="add-inline">
+              <input type="text" id="newWorkshopName" placeholder="اسم ورشة جديدة" />
+              <button type="button" class="btn btn-primary" style="width:auto;" onclick="addEntity('workshops', 'newWorkshopName')">+ إضافة</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- شريط التنقل السفلي -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-target="tab-entry">
+        <span class="nav-icon">➕</span>
+        <span>تسجيل حركة</span>
+      </button>
+      <button class="nav-btn" data-target="tab-balances">
+        <span class="nav-icon">📊</span>
+        <span>الأرصدة والفلاتر</span>
+      </button>
+      <button class="nav-btn" data-target="tab-logs">
+        <span class="nav-icon">📋</span>
+        <span>سجل الحركة</span>
+      </button>
+      <button class="nav-btn" data-target="tab-admin">
+        <span class="nav-icon">⚙️</span>
+        <span>الإدارة والحساب</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== نافذة الفاتورة الرسمية المعتمدة ==================== -->
+  <div id="invoiceModal" class="modal-overlay hidden">
+    <div class="modal-toolbar">
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-primary btn-sm" onclick="downloadInvoiceImage()">حفظ كصورة (PNG)</button>
+        <button type="button" class="btn btn-navy btn-sm" onclick="window.print()">طباعة</button>
       </div>
+      <button type="button" class="btn btn-danger btn-sm" onclick="closeInvoiceModal()">إغلاق ✕</button>
     </div>
 
-    <div id="sec-report" class="section">
-      <div class="print-header">
-        <h2>مستودعات حسياء — غربال الشام</h2>
-        <p id="print-date"></p>
-      </div>
-      <div class="card">
-        <div class="card-title">
-          <span>ملخص الجرد حسب الباخرة / المستودع</span>
-          <button class="btn btn-success no-print" style="width:auto; padding:6px 12px; font-size:0.8rem;" onclick="printReport()">طباعة / PDF</button>
-        </div>
-        <div class="table-wrap">
-          <table id="inv-table">
-            <thead>
-              <tr>
-                <th>الباخرة / المستودع</th>
-                <th>الوارد (دكمة)</th>
-                <th>التعبئة</th>
-                <th>الدكمة المتبقية</th>
-                <th>الصادر</th>
-                <th>الأكياس الجاهزة</th>
-                <th>الإجمالي المتبقي</th>
-              </tr>
-            </thead>
-            <tbody id="inv-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-title">سجل حركات الصادر التفصيلي</div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>التاريخ</th>
-                <th>رقم الفاتورة</th>
-                <th>المستودع</th>
-                <th>نوع البضاعة</th>
-                <th>الكمية (طن / كيس)</th>
-                <th>وجهة الشحن</th>
-                <th>رقم السيارة</th>
-                <th>اسم السائق</th>
-                <th>رقم الهاتف</th>
-                <th>ملاحظات</th>
-                <th>المسؤول</th>
-              </tr>
-            </thead>
-            <tbody id="out-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
+    <div class="invoice-scroll">
+      <div id="invoiceCaptureArea" class="invoice-paper">
+        <!-- ترويسة الشركة -->
+        <div class="inv-header">
+          <div class="inv-company-ar">
+            <h2>شركة غربال الشام</h2>
+            <div class="sub1">للتطوير الزراعي / GH.SH</div>
+            <div class="pill-dark">لتجارة المحاصيل الزراعية و الأسمدة</div>
+            <div class="sub2">قبان أرضي / خدمة 24 ساعة</div>
+          </div>
 
-    <div id="sec-logs" class="section">
-      <div class="card">
-        <div class="card-title">
-          <span>سجل الحركات اليومية</span>
-          <select id="filter-type" style="width:auto; padding:4px 8px; font-size:0.8rem;" onchange="renderAll()">
-            <option value="all">الكل</option>
-            <option value="out">الصادر فقط</option>
-            <option value="pack">التعبئة فقط</option>
-            <option value="in">الوارد فقط</option>
-          </select>
+          <div class="inv-center-logo">
+            <svg width="64" height="64" viewBox="0 0 100 100" fill="none">
+              <path d="M48 48C48 30 34 18 20 18C20 34 32 48 48 48Z" fill="#7c8b3c"/>
+              <path d="M52 38C52 22 64 12 78 12C78 26 66 38 52 38Z" fill="#9ca854"/>
+              <path d="M52 56C52 42 64 33 78 33C78 46 66 56 52 56Z" fill="#7c8b3c"/>
+              <path d="M24 62C36 58 64 58 76 62" stroke="#7c8b3c" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="34" cy="70" r="2.8" fill="#7c8b3c"/>
+              <circle cx="50" cy="68" r="2.8" fill="#9ca854"/>
+              <circle cx="66" cy="70" r="2.8" fill="#7c8b3c"/>
+              <circle cx="42" cy="78" r="2.5" fill="#9ca854"/>
+              <circle cx="58" cy="78" r="2.5" fill="#7c8b3c"/>
+            </svg>
+          </div>
+
+          <div class="inv-company-en">
+            <h3>Ghrbal Alsham Company</h3>
+            <div>GH.SH</div>
+          </div>
         </div>
-        <div id="logs-list"></div>
-      </div>
-      <div class="card" id="users-directory-card" style="display:none;">
-        <div class="card-title">المستخدمون المعتمدون وصلاحياتهم</div>
-        <div id="users-directory-list"></div>
-      </div>
-      <div class="card">
-        <div class="card-title">إدارة الحساب والنسخ الاحتياطي</div>
-        <div class="row-2" style="margin-bottom:10px;">
-          <button class="btn btn-outline" onclick="exportBackup()">تصدير نسخة احتياطية</button>
-          <button class="btn btn-danger" style="width:100%; padding:11px; font-size:0.9rem;" onclick="handleLogout()">تسجيل الخروج</button>
+
+        <!-- التاريخ والوقت وحسياء ورقم الفاتورة (بدون فاتورة آجلة) -->
+        <div class="inv-meta-row">
+          <div class="inv-date-loc">
+            <span id="invDateVal">2026/12/10</span>
+            <span id="invTimeVal">10:30</span>
+            <span>حسياء</span>
+          </div>
+          <div class="inv-title-num">فاتورة مبيع رقم <span id="invNumberVal">1542</span></div>
+          <div style="width:120px;"></div>
         </div>
-        <div id="admin-tools" style="display:none;">
-          <button class="btn btn-outline" style="margin-bottom:8px;" onclick="document.getElementById('import-file').click()">استيراد نسخة احتياطية (JSON)</button>
-          <input type="file" id="import-file" accept=".json" style="display:none;" onchange="importBackup(event)" />
+
+        <div class="inv-ref-row">
+          <div class="inv-client-box">
+            المطلوب من السيد: <span id="invClientVal">—</span> المحترم
+          </div>
+          <div class="inv-ref-code" id="invRefCodeVal">ف/م ١/١٥٤٢</div>
+        </div>
+
+        <!-- جدول البضاعة (الوزن بالطن + الكمية بالأكياس، بدون الصنف) -->
+        <table class="inv-table">
+          <thead>
+            <tr>
+              <th style="width:55px;">الرقم</th>
+              <th style="width:185px;">نوع البضاعة</th>
+              <th style="width:105px;">الوزن</th>
+              <th style="width:105px;">الكمية</th>
+              <th style="width:105px;">السعر الافرادي</th>
+              <th style="width:105px;">الاجمالي</th>
+              <th>ملاحظات</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>٠١</td>
+              <td>سماد يوريا 46</td>
+              <td id="invWeightVal">0 طن</td>
+              <td id="invQtyBagsVal">0 كيس</td>
+              <td>—</td>
+              <td>—</td>
+              <td id="invNotesVal" style="font-size:12px; line-height:1.45;">—</td>
+            </tr>
+            <tr>
+              <td colspan="2" style="font-weight:800;">المجموع</td>
+              <td id="invTotalWeightVal">0 طن</td>
+              <td id="invTotalQtyBagsVal">0 كيس</td>
+              <td>—</td>
+              <td>—</td>
+              <td style="font-weight:800;">دولار</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- البيانات القانونية والختم الأزرق -->
+        <div class="inv-footer-area">
+          <div class="inv-legal">
+            <div>ر.ض : ١٠٧٠٣٠٠٠٢٦٧٤ &nbsp;&nbsp;&nbsp;&nbsp; س.ت : ٢٠٠٤١٧٢</div>
+            <div>صفة البيع : من مستورد الى تاجر الجملة</div>
+            <div>أجور النقل وفق الأسعار المعتمدة لدى مكتب الدور</div>
+          </div>
+
+          <div class="inv-stamp">
+            <div class="st-title">شركة غربال الشام</div>
+            <div class="st-en">Ghrbal Alsham Company</div>
+            <div class="st-sub">لتجارة الأسمدة و المحاصيل الزراعية</div>
+            <div class="st-sub">س.ت : 4172</div>
+          </div>
+        </div>
+
+        <!-- الشريط السفلي -->
+        <div class="inv-bottom-bar">
+          <div class="inv-bottom-address">أوتستراد إدلب / باب الهوى &nbsp; شمال معرة مصرين بـ 2 كم</div>
+          <div class="inv-bottom-phones">+963 933 969 610 &nbsp; | &nbsp; +963 930 126 592</div>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="nav-bar no-print">
-    <button class="nav-btn active" id="nav-ops" onclick="switchTab('ops', this)">➕ تسجيل حركة</button>
-    <button class="nav-btn" id="nav-report" onclick="switchTab('report', this)">📊 الجرد والتقارير</button>
-    <button class="nav-btn" id="nav-logs" onclick="switchTab('logs', this)">📋 السجل والحساب</button>
-  </div>
-</div>
+  <!-- ==================== ربط Firebase والمنطق البرمجي ==================== -->
+  <script type="module">
+    import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut,
+      createUserWithEmailAndPassword, updatePassword, sendPasswordResetEmail
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc,
+      onSnapshot, query, orderBy, getDoc, getDocs, where
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
-<script>
-  const firebaseConfig = {
-    apiKey: "AIzaSyAcysED1Mpri-vmDvONbb8c1jbPOg6hyaw",
-    authDomain: "hassia-warehouse.firebaseapp.com",
-    projectId: "hassia-warehouse",
-    storageBucket: "hassia-warehouse.firebasestorage.app",
-    messagingSenderId: "787585085380",
-    appId: "1:787585085380:web:fdc663e236e9e1e3ecbe91",
-    measurementId: "G-PKCFWH6SJZ"
-  };
-
-  const STAFF_DIRECTORY = [
-    { username: 'adnan', email: 'adnan@hassia.com', name: 'عدنان', role: 'admin' },
-    { username: 'abdulrahman', email: 'abdulrahman@hassia.com', name: 'عبد الرحمن', role: 'operator' },
-    { username: 'abuadnan', email: 'abuadnan@hassia.com', name: 'ابو عدنان', role: 'viewer' },
-    { username: 'mahmoud', email: 'mahmoud@hassia.com', name: 'محمود', role: 'viewer' }
-  ];
-
-  firebase.initializeApp(firebaseConfig);
-  const auth = firebase.auth();
-  const db = firebase.firestore();
-  db.enablePersistence({ synchronizeTabs: true }).catch(err => {
-    console.warn('Offline persistence note:', err.code);
-  });
-
-  let unsubscribeOps = null;
-  let currentUser = { uid: '', name: '', email: '', role: 'viewer' };
-  const ROLE_LABELS = {
-    admin: 'أمين المستودع (صلاحية كاملة)',
-    operator: 'مسؤول تعبئة وصادر',
-    viewer: 'متابعة ومراقبة (قراءة فقط)'
-  };
-  const LOCAL_KEY = 'hassia_warehouse_live_cache';
-  let operations = JSON.parse(localStorage.getItem(LOCAL_KEY)) || [];
-
-  auth.onAuthStateChanged(async (user) => {
-    if (user) { await loadUserProfileAndStart(user); }
-    else { showAuthScreen(); }
-  });
-
-  function updateConnectionStatus() {
-    const dot = document.getElementById('sync-dot');
-    const txt = document.getElementById('sync-text');
-    if (navigator.onLine) {
-      dot.className = 'sync-dot';
-      txt.innerText = 'متصل — مزامنة سحابية فورية';
-    } else {
-      dot.className = 'sync-dot offline';
-      txt.innerText = 'غير متصل — يُحفظ محلياً ويُزامن عند الاتصال';
-    }
-  }
-  window.addEventListener('online', updateConnectionStatus);
-  window.addEventListener('offline', updateConnectionStatus);
-
-  function resolveEmailInput(raw) {
-    const val = raw.trim().toLowerCase();
-    const found = STAFF_DIRECTORY.find(u => u.username === val || u.name === raw.trim() || u.email === val);
-    if (found) return found.email;
-    if (!val.includes('@')) return val + '@hassia.com';
-    return val;
-  }
-
-  async function handleLogin() {
-    const rawUser = document.getElementById('login-email').value.trim();
-    const pass = document.getElementById('login-pass').value;
-    const errEl = document.getElementById('auth-error');
-    errEl.innerText = '';
-    if (!rawUser || !pass) { errEl.innerText = 'يرجى إدخال اسم المستخدم وكلمة المرور'; return; }
-    try { await auth.signInWithEmailAndPassword(resolveEmailInput(rawUser), pass); }
-    catch (e) { errEl.innerText = 'خطأ في اسم المستخدم أو كلمة المرور'; }
-  }
-
-  async function loadUserProfileAndStart(user) {
-    const emailLower = (user.email || '').toLowerCase();
-    const directoryMatch = STAFF_DIRECTORY.find(u => u.email.toLowerCase() === emailLower);
-    try {
-      const doc = await db.collection('users').doc(user.uid).get();
-      if (doc.exists) {
-        const data = doc.data();
-        currentUser = {
-          uid: user.uid,
-          name: data.name || (directoryMatch ? directoryMatch.name : user.email.split('@')[0]),
-          email: user.email,
-          role: data.role || (directoryMatch ? directoryMatch.role : 'viewer')
-        };
-      } else if (directoryMatch) {
-        currentUser = { uid: user.uid, name: directoryMatch.name, email: user.email, role: directoryMatch.role };
-        await db.collection('users').doc(user.uid).set({ name: directoryMatch.name, email: user.email, role: directoryMatch.role });
-      } else {
-        currentUser = { uid: user.uid, name: user.email.split('@')[0], email: user.email, role: 'viewer' };
-      }
-    } catch (e) {
-      currentUser = { uid: user.uid, name: directoryMatch ? directoryMatch.name : user.email.split('@')[0], email: user.email, role: directoryMatch ? directoryMatch.role : 'viewer' };
-    }
-    enterApp();
-    if (unsubscribeOps) unsubscribeOps();
-    unsubscribeOps = db.collection('operations').orderBy('createdAt', 'desc').onSnapshot((snapshot) => {
-      const list = [];
-      snapshot.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
-      operations = list;
-      localStorage.setItem(LOCAL_KEY, JSON.stringify(operations));
-      renderAll();
-    });
-  }
-
-  function enterApp() {
-    document.getElementById('auth-screen').style.display = 'none';
-    document.getElementById('app-shell').style.display = 'block';
-    document.getElementById('ui-username').innerText = currentUser.name;
-    document.getElementById('ui-role').innerText = ROLE_LABELS[currentUser.role] || currentUser.role;
-    applyRolePermissions();
-    updateConnectionStatus();
-    renderAll();
-  }
-
-  function showAuthScreen() {
-    document.getElementById('auth-screen').style.display = 'flex';
-    document.getElementById('app-shell').style.display = 'none';
-  }
-
-  function handleLogout() {
-    if (unsubscribeOps) unsubscribeOps();
-    auth.signOut();
-  }
-
-  function applyRolePermissions() {
-    const role = currentUser.role;
-    const navOps = document.getElementById('nav-ops');
-    const optIn = document.getElementById('opt-in');
-    const adminTools = document.getElementById('admin-tools');
-    const usersCard = document.getElementById('users-directory-card');
-    if (role === 'viewer') {
-      navOps.style.display = 'none';
-      switchTab('report', document.getElementById('nav-report'));
-    } else {
-      navOps.style.display = 'flex';
-      switchTab('ops', navOps);
-    }
-    optIn.style.display = (role === 'admin') ? 'block' : 'none';
-    adminTools.style.display = (role === 'admin') ? 'block' : 'none';
-    usersCard.style.display = (role === 'admin') ? 'block' : 'none';
-    if (role === 'admin') {
-      document.getElementById('users-directory-list').innerHTML = STAFF_DIRECTORY.map(u => `
-        <div class="user-row">
-          <div><strong>${u.name}</strong><div style="font-size:0.74rem; color:var(--muted);" dir="ltr">${u.email}</div></div>
-          <span class="badge ${u.role === 'admin' ? 'b-in' : (u.role === 'operator' ? 'b-out' : 'b-pack')}">${ROLE_LABELS[u.role]}</span>
-        </div>
-      `).join('');
-    }
-    toggleOpFields();
-  }
-
-  function toBags(tons) { return Math.round((Number(tons) || 0) * 20); }
-  function fmt(num) { return Number(num || 0).toLocaleString('en-US', { maximumFractionDigits: 3 }); }
-
-  function switchTab(tab, btn) {
-    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById('sec-' + tab).classList.add('active');
-    if (btn) btn.classList.add('active');
-    renderAll();
-  }
-
-  function toggleOpFields() {
-    const type = document.getElementById('op-type').value;
-    document.getElementById('truck-fields').style.display = (type === 'out') ? 'block' : 'none';
-    if (type === 'in') {
-      document.getElementById('new-ship-wrap').style.display = 'block';
-      document.getElementById('ship-select-wrap').style.display = 'none';
-    } else {
-      document.getElementById('new-ship-wrap').style.display = 'none';
-      document.getElementById('ship-select-wrap').style.display = 'block';
-    }
-  }
-
-  function updateBagsPreview() {
-    const tons = parseFloat(document.getElementById('op-tons').value) || 0;
-    document.getElementById('bags-preview').innerText = `المعادل بالأكياس (50 كغ): ${fmt(toBags(tons))} كيس`;
-  }
-
-  function getShipsList() { return Array.from(new Set(operations.map(o => o.ship))); }
-
-  function clearForm() {
-    document.getElementById('edit-id').value = '';
-    document.getElementById('edit-banner').style.display = 'none';
-    document.getElementById('form-heading').innerText = 'تسجيل حركة جديدة';
-    document.getElementById('save-btn').innerText = 'حفظ العملية';
-    document.getElementById('save-btn').className = 'btn btn-primary';
-    document.getElementById('op-tons').value = '';
-    document.getElementById('op-invoice').value = '';
-    document.getElementById('op-dest').value = '';
-    document.getElementById('op-plate').value = '';
-    document.getElementById('op-driver').value = '';
-    document.getElementById('op-phone').value = '';
-    document.getElementById('op-note').value = '';
-    document.getElementById('op-new-ship').value = '';
-    document.getElementById('op-date').value = new Date().toISOString().slice(0, 10);
-    updateBagsPreview();
-    toggleOpFields();
-  }
-
-  function cancelEdit() { clearForm(); }
-
-  function editOp(id) {
-    if (currentUser.role === 'viewer') return alert('ليس لديك صلاحية التعديل');
-    const op = operations.find(o => String(o.id) === String(id));
-    if (!op) return;
-    if (currentUser.role === 'operator' && op.type === 'in') return alert('تعديل أرصدة الوارد متاح لأمين المستودع (عدنان) فقط');
-    renderAll();
-    document.getElementById('edit-id').value = op.id;
-    document.getElementById('edit-banner').style.display = 'flex';
-    document.getElementById('form-heading').innerText = 'تعديل حركة مسجلة';
-    document.getElementById('save-btn').innerText = 'حفظ التعديلات';
-    document.getElementById('save-btn').className = 'btn btn-warning';
-    document.getElementById('op-type').value = op.type;
-    toggleOpFields();
-    if (op.type === 'in') document.getElementById('op-new-ship').value = op.ship;
-    else document.getElementById('op-ship').value = op.ship;
-    document.getElementById('op-date').value = op.date;
-    document.getElementById('op-goods').value = op.goods || 'سماد يوريا 46%';
-    document.getElementById('op-tons').value = op.tons;
-    document.getElementById('op-invoice').value = op.invoice || '';
-    document.getElementById('op-dest').value = op.dest || '';
-    document.getElementById('op-plate').value = op.plate || '';
-    document.getElementById('op-driver').value = op.driver || '';
-    document.getElementById('op-phone').value = op.phone || '';
-    document.getElementById('op-note').value = op.note || '';
-    updateBagsPreview();
-    switchTab('ops', document.getElementById('nav-ops'));
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  async function saveOperation() {
-    if (currentUser.role === 'viewer') return alert('حسابك للقراءة فقط');
-    const editId = document.getElementById('edit-id').value;
-    const type = document.getElementById('op-type').value;
-    if (currentUser.role === 'operator' && type === 'in') return alert('إدخال الوارد متاح لأمين المستودع (عدنان) فقط');
-    const ship = (type === 'in') ? document.getElementById('op-new-ship').value.trim() : document.getElementById('op-ship').value;
-    const date = document.getElementById('op-date').value;
-    const goods = document.getElementById('op-goods').value.trim() || 'سماد يوريا 46%';
-    const tons = parseFloat(document.getElementById('op-tons').value);
-    const invoice = type === 'out' ? document.getElementById('op-invoice').value.trim() : '';
-    const dest = type === 'out' ? document.getElementById('op-dest').value.trim() : '';
-    const plate = type === 'out' ? document.getElementById('op-plate').value.trim() : '';
-    const driver = type === 'out' ? document.getElementById('op-driver').value.trim() : '';
-    const phone = type === 'out' ? document.getElementById('op-phone').value.trim() : '';
-    const note = document.getElementById('op-note').value.trim();
-
-    if (!ship) return alert('يرجى إدخال أو اختيار اسم الباخرة / المستودع');
-    if (!tons || tons <= 0) return alert('يرجى إدخال كمية صحيحة بالطن');
-
-    if (editId) {
-      const existing = operations.find(o => String(o.id) === String(editId));
-      const updatedObj = {
-        type, ship, date, goods, tons, invoice, dest, plate, driver, phone, note,
-        createdBy: existing ? (existing.createdBy || currentUser.name) : currentUser.name,
-        updatedBy: currentUser.name,
-        updatedAt: Date.now()
-      };
-      db.collection('operations').doc(String(editId)).set(updatedObj, { merge: true });
-      clearForm();
-      alert('تم حفظ التعديلات ومزامنتها ✅');
-    } else {
-      const newId = String(Date.now());
-      const newObj = {
-        type, ship, date, goods, tons, invoice, dest, plate, driver, phone, note,
-        createdBy: currentUser.name,
-        updatedBy: '',
-        createdAt: Date.now()
-      };
-      db.collection('operations').doc(newId).set(newObj);
-      clearForm();
-      alert('تم حفظ الحركة ومزامنتها بنجاح ✅');
-    }
-  }
-
-  function deleteOp(id) {
-    if (currentUser.role !== 'admin') return alert('الحذف متاح لأمين المستودع (عدنان) فقط');
-    if (!confirm('هل أنت متأكد من حذف هذه الحركة؟')) return;
-    db.collection('operations').doc(String(id)).delete();
-  }
-
-  function renderAll() {
-    const ships = getShipsList();
-    const shipSelect = document.getElementById('op-ship');
-    const currentVal = shipSelect.value;
-    shipSelect.innerHTML = ships.map(s => `<option value="${s}">${s}</option>`).join('');
-    if (ships.includes(currentVal)) shipSelect.value = currentVal;
-
-    const stats = {};
-    ships.forEach(s => { stats[s] = { in: 0, pack: 0, out: 0 }; });
-    operations.forEach(o => {
-      if (!stats[o.ship]) stats[o.ship] = { in: 0, pack: 0, out: 0 };
-      if (o.type === 'in') stats[o.ship].in += Number(o.tons || 0);
-      if (o.type === 'pack') stats[o.ship].pack += Number(o.tons || 0);
-      if (o.type === 'out') stats[o.ship].out += Number(o.tons || 0);
-    });
-
-    let totIn = 0, totPack = 0, totBulkRem = 0, totOut = 0, totReady = 0, totRem = 0;
-    const invTbody = document.getElementById('inv-tbody');
-    invTbody.innerHTML = '';
-
-    Object.keys(stats).forEach(ship => {
-      const s = stats[ship];
-      const bulkRem = Math.max(0, s.in - s.pack);
-      const readyBags = Math.max(0, s.pack - s.out);
-      const totalRem = bulkRem + readyBags;
-      totIn += s.in; totPack += s.pack; totBulkRem += bulkRem; totOut += s.out; totReady += readyBags; totRem += totalRem;
-
-      invTbody.innerHTML += `
-        <tr>
-          <td><strong>${ship}</strong></td>
-          <td>${fmt(s.in)} طن<span class="sub-bags">${fmt(toBags(s.in))} كيس</span></td>
-          <td>${fmt(s.pack)} طن<span class="sub-bags">${fmt(toBags(s.pack))} كيس</span></td>
-          <td>${fmt(bulkRem)} طن<span class="sub-bags">${fmt(toBags(bulkRem))} كيس</span></td>
-          <td>${fmt(s.out)} طن<span class="sub-bags">${fmt(toBags(s.out))} كيس</span></td>
-          <td>${fmt(readyBags)} طن<span class="sub-bags">${fmt(toBags(readyBags))} كيس</span></td>
-          <td><strong>${fmt(totalRem)} طن</strong><span class="sub-bags">${fmt(toBags(totalRem))} كيس</span></td>
-        </tr>
-      `;
-    });
-
-    invTbody.innerHTML += `
-      <tr class="total-row">
-        <td>الإجمالي الكلي</td>
-        <td>${fmt(totIn)} طن<span class="sub-bags">${fmt(toBags(totIn))} كيس</span></td>
-        <td>${fmt(totPack)} طن<span class="sub-bags">${fmt(toBags(totPack))} كيس</span></td>
-        <td>${fmt(totBulkRem)} طن<span class="sub-bags">${fmt(toBags(totBulkRem))} كيس</span></td>
-        <td>${fmt(totOut)} طن<span class="sub-bags">${fmt(toBags(totOut))} كيس</span></td>
-        <td>${fmt(totReady)} طن<span class="sub-bags">${fmt(toBags(totReady))} كيس</span></td>
-        <td>${fmt(totRem)} طن<span class="sub-bags">${fmt(toBags(totRem))} كيس</span></td>
-      </tr>
-    `;
-
-    document.getElementById('kpi-in').innerText = `${fmt(totIn)} طن`;
-    document.getElementById('kpi-in-bags').innerText = `${fmt(toBags(totIn))} كيس`;
-    document.getElementById('kpi-pack').innerText = `${fmt(totPack)} طن`;
-    document.getElementById('kpi-pack-bags').innerText = `${fmt(toBags(totPack))} كيس`;
-    document.getElementById('kpi-bulk-rem').innerText = `${fmt(totBulkRem)} طن`;
-    document.getElementById('kpi-bulk-rem-bags').innerText = `${fmt(toBags(totBulkRem))} كيس`;
-    document.getElementById('kpi-out').innerText = `${fmt(totOut)} طن`;
-    document.getElementById('kpi-out-bags').innerText = `${fmt(toBags(totOut))} كيس`;
-    document.getElementById('kpi-ready').innerText = `${fmt(totReady)} طن`;
-    document.getElementById('kpi-ready-bags').innerText = `${fmt(toBags(totReady))} كيس`;
-    document.getElementById('kpi-total-rem').innerText = `${fmt(totRem)} طن`;
-    document.getElementById('kpi-total-rem-bags').innerText = `${fmt(toBags(totRem))} كيس`;
-
-    const outTbody = document.getElementById('out-tbody');
-    const outOps = operations.filter(o => o.type === 'out');
-    outTbody.innerHTML = outOps.map(o => `
-      <tr>
-        <td>${o.date}</td>
-        <td>${o.invoice || '-'}</td>
-        <td>${o.ship}</td>
-        <td>${o.goods || 'سماد يوريا 46%'}</td>
-        <td><strong>${fmt(o.tons)} طن</strong><span class="sub-bags">${fmt(toBags(o.tons))} كيس</span></td>
-        <td>${o.dest || '-'}</td>
-        <td>${o.plate || '-'}</td>
-        <td>${o.driver || '-'}</td>
-        <td dir="ltr">${o.phone || '-'}</td>
-        <td>${o.note || '-'}</td>
-        <td>${o.createdBy || '-'}</td>
-      </tr>
-    `).join('');
-
-    const filter = document.getElementById('filter-type').value;
-    const filtered = operations.filter(o => filter === 'all' || o.type === filter);
-    const logsList = document.getElementById('logs-list');
-    logsList.innerHTML = filtered.map(o => {
-      const label = o.type === 'in' ? 'وارد دكمة' : (o.type === 'pack' ? 'تعبئة' : 'صادر شاحنة');
-      const cls = o.type === 'in' ? 'b-in' : (o.type === 'pack' ? 'b-pack' : 'b-out');
-      const truckInfo = o.type === 'out'
-        ? `<div style="font-size:0.78rem; color:#334155; margin-top:3px;">
-             🧾 فاتورة: <b>${o.invoice || '-'}</b> | 📍 الوجهة: <b>${o.dest || '-'}</b><br/>
-             🚛 سيارة: <b>${o.plate || '-'}</b> | سائق: <b>${o.driver || '-'}</b> | هاتف: <b>${o.phone || '-'}</b>
-           </div>`
-        : '';
-      const canEdit = (currentUser.role === 'admin') || (currentUser.role === 'operator' && o.type !== 'in');
-      const canDelete = (currentUser.role === 'admin');
-      return `
-        <div class="log-item">
-          <div>
-            <span class="badge ${cls}">${label}</span>
-            <strong>${o.ship}</strong> — <span style="color:var(--muted); font-size:0.8rem;">${o.date}</span>
-            <div style="margin-top:4px; font-size:0.88rem;">البضاعة: <b>${o.goods}</b> | الكمية: <b>${fmt(o.tons)} طن</b> (${fmt(toBags(o.tons))} كيس)</div>
-            ${truckInfo}
-            ${o.note ? `<div style="font-size:0.76rem; color:var(--muted); margin-top:2px;">📝 ملاحظات: ${o.note}</div>` : ''}
-            <div class="meta-user">👤 إدخال: ${o.createdBy || 'غير محدد'}${o.updatedBy ? ' | ✏️ تعديل: ' + o.updatedBy : ''}</div>
-          </div>
-          <div class="log-actions">
-            ${canEdit ? `<button class="btn btn-edit" onclick="editOp('${o.id}')">تعديل</button>` : ''}
-            ${canDelete ? `<button class="btn btn-danger" onclick="deleteOp('${o.id}')">حذف</button>` : ''}
-          </div>
-        </div>
-      `;
-    }).join('') || '<p style="text-align:center; color:var(--muted);">لا توجد حركات مسجلة</p>';
-  }
-
-  function printReport() {
-    document.getElementById('print-date').innerText = 'تاريخ التقرير: ' + new Date().toLocaleDateString('ar-SY');
-    window.print();
-  }
-
-  function exportBackup() {
-    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(operations, null, 2));
-    const a = document.createElement('a');
-    a.setAttribute("href", dataStr);
-    a.setAttribute("download", `جرد_مستودع_حسياء_${new Date().toISOString().slice(0,10)}.json`);
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-  }
-
-  function importBackup(event) {
-    if (currentUser.role !== 'admin') return;
-    const file = event.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      try {
-        const imported = JSON.parse(e.target.result);
-        if (Array.isArray(imported)) {
-          imported.forEach(item => {
-            const docId = String(item.id || (Date.now() + '_' + Math.random().toString(36).slice(2,7)));
-            db.collection('operations').doc(docId).set({ ...item, createdAt: item.createdAt || Date.now() });
-          });
-          alert('تم استيراد النسخة ومزامنتها سحابياً بنجاح ✅');
-        }
-      } catch (err) { alert('ملف غير صالح'); }
+    // إعدادات مشروع مستودعات حسياء (Firebase)
+    const firebaseConfig = {
+      apiKey: "AIzaSyAcysED1Mpri-vmDvONbb8c1jbPOg6hyaw",
+      authDomain: "hassia-warehouse.firebaseapp.com",
+      projectId: "hassia-warehouse",
+      storageBucket: "hassia-warehouse.firebasestorage.app",
+      messagingSenderId: "787585085380",
+      appId: "1:787585085380:web:fdc663e236e9e1e3ecbe91",
+      measurementId: "G-PKCFWH6SJZ"
     };
-    reader.readAsText(file);
-  }
 
-  document.getElementById('op-date').value = new Date().toISOString().slice(0, 10);
-</script>
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // الحالة العامة للتطبيق
+    let currentUser = null;
+    let currentRole = "viewer"; // admin | operator | viewer
+    let currentDisplayName = "مستخدم";
+
+    let settingsData = {
+      vessels: ["باخرة 3", "باخرة 4"],
+      warehouses: ["القرميد", "الجامع", "العمر", "فرزات"],
+      workshops: ["ورشة ابو صلاح", "ورشة ابو رية", "ورشة ابو جاسم"]
+    };
+
+    let allMovements = [];
+    let managedUsers = [];
+
+    // عناصر الواجهة
+    const toastEl = document.getElementById("toast");
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove("hidden");
+      setTimeout(() => toastEl.classList.add("hidden"), 3600);
+    }
+
+    function tonsToBags(tons) {
+      return Math.round((Number(tons) || 0) * 20); // 1 طن = 20 كيس (50 كغ)
+    }
+
+    function fmtNum(n) {
+      const val = Number(n) || 0;
+      return Number.isInteger(val) ? val.toLocaleString("en-US") : val.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    // ضبط تاريخ اليوم افتراضياً
+    document.getElementById("moveDate").valueAsDate = new Date();
+
+    // تسجيل الدخول
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim();
+      const pass = document.getElementById("loginPassword").value;
+      const roleHint = document.getElementById("loginRoleHint").value;
+      const btn = document.getElementById("loginBtn");
+
+      btn.disabled = true;
+      btn.textContent = "جاري التحقق...";
+      try {
+        localStorage.setItem("hassia_role_hint", roleHint);
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (err) {
+        showToast("خطأ في البريد الإلكتروني أو كلمة المرور");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "تسجيل الدخول";
+      }
+    });
+
+    // تسجيل الخروج
+    document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
+
+    // مراقبة حالة المصادقة وتحديد الصلاحيات بدقة
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        currentUser = null;
+        document.getElementById("loginView").classList.remove("hidden");
+        document.getElementById("appView").classList.add("hidden");
+        return;
+      }
+
+      currentUser = user;
+      const isAllowed = await resolveUserRole(user);
+      if (!isAllowed) {
+        showToast("تم تعطيل أو حذف هذا الحساب من قبل مدير النظام");
+        await signOut(auth);
+        return;
+      }
+
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("appView").classList.remove("hidden");
+
+      applyRolePermissions();
+      subscribeSettings();
+      subscribeMovements();
+      if (currentRole === "admin") {
+        subscribeManagedUsers();
+      }
+    });
+
+    async function resolveUserRole(user) {
+      const emailLower = (user.email || "").toLowerCase();
+      try {
+        // 1. البحث بمعرّف المستخدم UID
+        const userDoc = await getDoc(doc(db, "users", user.uid));
+        if (userDoc.exists()) {
+          const data = userDoc.data();
+          if (data.disabled === true) return false;
+          currentRole = data.role || "viewer";
+          currentDisplayName = data.name || user.email.split("@")[0];
+          return true;
+        }
+
+        // 2. البحث بالبريد الإلكتروني في حال أنشأه الأدمن مسبقاً
+        const qEmail = query(collection(db, "users"), where("email", "==", emailLower));
+        const snapEmail = await getDocs(qEmail);
+        if (!snapEmail.empty) {
+          const d = snapEmail.docs[0].data();
+          if (d.disabled === true) return false;
+          currentRole = d.role || "viewer";
+          currentDisplayName = d.name || user.email.split("@")[0];
+          // ربط المستند بـ UID الفعلي
+          await setDoc(doc(db, "users", user.uid), { ...d, uid: user.uid }, { merge: true });
+          return true;
+        }
+      } catch (_) {}
+
+      // 3. التحديد التلقائي للحسابات الأساسية وتسجيلها في قاعدة البيانات
+      if (emailLower.includes("adnan") || emailLower.includes("mardoud") || emailLower.includes("admin")) {
+        currentRole = "admin";
+        currentDisplayName = "عدنان";
+      } else if (emailLower.includes("abdel") || emailLower.includes("rahman") || emailLower.includes("operator")) {
+        currentRole = "operator";
+        currentDisplayName = "عبد الرحمن";
+      } else if (emailLower.includes("abu") || emailLower.includes("mahmoud") || emailLower.includes("viewer")) {
+        currentRole = "viewer";
+        currentDisplayName = emailLower.includes("mahmoud") ? "محمود" : "أبو عدنان";
+      } else {
+        const hint = localStorage.getItem("hassia_role_hint") || "viewer";
+        currentRole = hint;
+        currentDisplayName = hint === "admin" ? "عدنان" : hint === "operator" ? "عبد الرحمن" : "مراقب";
+      }
+
+      try {
+        await setDoc(doc(db, "users", user.uid), {
+          uid: user.uid,
+          name: currentDisplayName,
+          email: emailLower,
+          role: currentRole,
+          disabled: false
+        }, { merge: true });
+      } catch (_) {}
+
+      return true;
+    }
+
+    function applyRolePermissions() {
+      const roleLabels = {
+        admin: "صلاحية كاملة (Admin)",
+        operator: "مشغّل إدخال (Operator)",
+        viewer: "عرض ومتابعة (Viewer)"
+      };
+
+      document.getElementById("headerUserName").textContent = currentDisplayName;
+      document.getElementById("headerUserRole").textContent = roleLabels[currentRole];
+      document.getElementById("profileName").textContent = currentDisplayName;
+      document.getElementById("profileEmail").textContent = currentUser.email || "";
+      document.getElementById("profileRole").textContent = roleLabels[currentRole];
+
+      // إظهار نموذج التسجيل لـ Admin و Operator فقط
+      if (currentRole === "viewer") {
+        document.getElementById("movementFormCard").classList.add("hidden");
+        document.getElementById("viewerNoticeCard").classList.remove("hidden");
+      } else {
+        document.getElementById("movementFormCard").classList.remove("hidden");
+        document.getElementById("viewerNoticeCard").classList.add("hidden");
+      }
+
+      // إظهار إدارة المستخدمين والبواخر والمستودعات والورشات لـ Admin (عدنان) فقط
+      if (currentRole === "admin") {
+        document.getElementById("adminOnlyPanels").classList.remove("hidden");
+      } else {
+        document.getElementById("adminOnlyPanels").classList.add("hidden");
+      }
+    }
+
+    // ================= إدارة المستخدمين (الأدمن عدنان فقط) =================
+    function subscribeManagedUsers() {
+      onSnapshot(collection(db, "users"), (snap) => {
+        managedUsers = [];
+        snap.forEach(d => {
+          const data = d.data();
+          if (!data.disabled) {
+            managedUsers.push({ docId: d.id, ...data });
+          }
+        });
+        renderManagedUsers();
+      });
+    }
+
+    function renderManagedUsers() {
+      const box = document.getElementById("usersManageList");
+      box.innerHTML = "";
+      if (!managedUsers.length) {
+        box.innerHTML = `<div style="font-size:12.5px; color:#64748b;">لا يوجد مستخدمون مسجلون بعد.</div>`;
+        return;
+      }
+
+      const roleText = { admin: "Admin", operator: "Operator", viewer: "Viewer" };
+      managedUsers.forEach(u => {
+        const div = document.createElement("div");
+        div.className = "manage-item";
+        const isSelf = (u.email || "").toLowerCase() === (currentUser.email || "").toLowerCase();
+        div.innerHTML = `
+          <div class="user-card-info">
+            <div>
+              <span>${u.name || "مستخدم"}</span>
+              <span class="role-tag ${u.role || 'viewer'}">${roleText[u.role] || "Viewer"}</span>
+            </div>
+            <div class="user-card-sub" dir="ltr" style="text-align:right;">${u.email || ""}</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-outline btn-sm">تعديل</button>
+            ${isSelf ? "" : `<button type="button" class="btn btn-danger btn-sm">حذف</button>`}
+          </div>
+        `;
+
+        const btns = div.querySelectorAll("button");
+        btns[0].onclick = () => openEditUserForm(u);
+        if (!isSelf && btns[1]) {
+          btns[1].onclick = () => deleteManagedUser(u);
+        }
+        box.appendChild(div);
+      });
+    }
+
+    window.openNewUserForm = function() {
+      document.getElementById("userEditorBox").classList.remove("hidden");
+      document.getElementById("userEditorTitle").textContent = "إضافة مستخدم جديد";
+      document.getElementById("editUserDocId").value = "";
+      document.getElementById("editUserOldPass").value = "";
+      document.getElementById("uNameInput").value = "";
+      document.getElementById("uRoleInput").value = "operator";
+      document.getElementById("uEmailInput").value = "";
+      document.getElementById("uEmailInput").disabled = false;
+      document.getElementById("uPassInput").value = "";
+      document.getElementById("uPassLabel").textContent = "كلمة المرور (6 أحرف على الأقل)";
+      document.getElementById("sendResetEmailBtn").classList.add("hidden");
+    };
+
+    function openEditUserForm(u) {
+      document.getElementById("userEditorBox").classList.remove("hidden");
+      document.getElementById("userEditorTitle").textContent = `تعديل حساب: ${u.name || ""}`;
+      document.getElementById("editUserDocId").value = u.docId;
+      document.getElementById("editUserOldPass").value = u.initialPass || "";
+      document.getElementById("uNameInput").value = u.name || "";
+      document.getElementById("uRoleInput").value = u.role || "viewer";
+      document.getElementById("uEmailInput").value = u.email || "";
+      document.getElementById("uEmailInput").disabled = true;
+      document.getElementById("uPassInput").value = "";
+      document.getElementById("uPassLabel").textContent = "كلمة مرور جديدة (اتركه فارغاً للإبقاء على الحالية)";
+      document.getElementById("sendResetEmailBtn").classList.remove("hidden");
+    }
+
+    window.closeUserEditor = function() {
+      document.getElementById("userEditorBox").classList.add("hidden");
+    };
+
+    window.saveManagedUser = async function() {
+      if (currentRole !== "admin") return showToast("هذه الصلاحية للأدمن عدنان فقط");
+      const docId = document.getElementById("editUserDocId").value;
+      const name = document.getElementById("uNameInput").value.trim();
+      const role = document.getElementById("uRoleInput").value;
+      const email = document.getElementById("uEmailInput").value.trim().toLowerCase();
+      const newPass = document.getElementById("uPassInput").value.trim();
+      const oldPass = document.getElementById("editUserOldPass").value;
+      const btn = document.getElementById("saveUserBtn");
+
+      if (!name || !email) return showToast("يرجى إدخال الاسم والبريد الإلكتروني");
+
+      btn.disabled = true;
+      btn.textContent = "جاري التنفيذ...";
+
+      try {
+        if (!docId) {
+          // إنشاء مستخدم جديد عبر تطبيق ثانوي معزول حتى لا يخرج الأدمن من حسابه
+          if (newPass.length < 6) {
+            btn.disabled = false;
+            btn.textContent = "حفظ المستخدم";
+            return showToast("كلمة المرور يجب أن تكون 6 أحرف على الأقل");
+          }
+
+          const secApp = initializeApp(firebaseConfig, "SecondaryUserCreator_" + Date.now());
+          const secAuth = getAuth(secApp);
+          try {
+            const cred = await createUserWithEmailAndPassword(secAuth, email, newPass);
+            await setDoc(doc(db, "users", cred.user.uid), {
+              uid: cred.user.uid,
+              name,
+              email,
+              role,
+              initialPass: newPass,
+              disabled: false,
+              createdAt: new Date().toISOString()
+            });
+            await signOut(secAuth);
+            await deleteApp(secApp);
+            showToast(`تم إنشاء حساب "${name}" بنجاح`);
+            closeUserEditor();
+          } catch (authErr) {
+            await deleteApp(secApp);
+            if (authErr.code === "auth/email-already-in-use") {
+              // إذا كان البريد مسجلاً مسبقاً في Firebase Auth، نربطه في قاعدة البيانات
+              await setDoc(doc(db, "users", email.replace(/[^a-zA-Z0-9]/g, "_")), {
+                name, email, role, disabled: false
+              }, { merge: true });
+              showToast("تم ربط البريد الموجود مسبقاً وتحديث صلاحيته");
+              closeUserEditor();
+            } else {
+              throw authErr;
+            }
+          }
+        } else {
+          // تعديل مستخدم قائم
+          const updateData = { name, role };
+          if (newPass) {
+            if (newPass.length < 6) {
+              btn.disabled = false;
+              btn.textContent = "حفظ المستخدم";
+              return showToast("كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل");
+            }
+            if (email === (currentUser.email || "").toLowerCase()) {
+              await updatePassword(currentUser, newPass);
+              updateData.initialPass = newPass;
+              showToast("تم تحديث بياناتك وكلمة مرورك بنجاح");
+            } else if (oldPass) {
+              const secApp = initializeApp(firebaseConfig, "SecondaryPassUpdater_" + Date.now());
+              const secAuth = getAuth(secApp);
+              try {
+                const cred = await signInWithEmailAndPassword(secAuth, email, oldPass);
+                await updatePassword(cred.user, newPass);
+                updateData.initialPass = newPass;
+                await signOut(secAuth);
+                await deleteApp(secApp);
+                showToast(`تم تعديل الحساب وكلمة المرور لـ "${name}" بنجاح`);
+              } catch (_) {
+                await deleteApp(secApp);
+                await sendPasswordResetEmail(auth, email);
+                showToast("تم حفظ الصلاحية وإرسال رابط تغيير كلمة المرور إلى بريد المستخدم");
+              }
+            } else {
+              await sendPasswordResetEmail(auth, email);
+              showToast("تم حفظ الصلاحية وإرسال رابط تعيين كلمة المرور الجديدة لبريد المستخدم");
+            }
+          } else {
+            showToast("تم تحديث بيانات وصلاحية المستخدم بنجاح");
+          }
+
+          await updateDoc(doc(db, "users", docId), updateData);
+          closeUserEditor();
+        }
+      } catch (err) {
+        console.error(err);
+        showToast("تعذر إتمام العملية: " + (err.message || "تحقق من البيانات"));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "حفظ المستخدم";
+      }
+    };
+
+    window.sendUserResetLink = async function() {
+      const email = document.getElementById("uEmailInput").value.trim();
+      if (!email) return;
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showToast(`تم إرسال رابط تغيير كلمة المرور إلى ${email}`);
+      } catch (err) {
+        showToast("تعذر إرسال رابط إعادة التعيين");
+      }
+    };
+
+    async function deleteManagedUser(u) {
+      if (currentRole !== "admin") return showToast("هذه الصلاحية للأدمن عدنان فقط");
+      if (!confirm(`هل أنت متأكد من حذف حساب "${u.name}" ومنعه من الدخول؟`)) return;
+      await updateDoc(doc(db, "users", u.docId), { disabled: true });
+      showToast(`تم حذف وإيقاف حساب "${u.name}"`);
+    }
+
+    // مزامنة الإعدادات (البواخر، المستودعات، الورشات)
+    function subscribeSettings() {
+      const settingsRef = doc(db, "settings", "general");
+      onSnapshot(settingsRef, async (snap) => {
+        if (snap.exists()) {
+          const data = snap.data();
+          settingsData.vessels = Array.isArray(data.vessels) && data.vessels.length ? data.vessels : settingsData.vessels;
+          settingsData.warehouses = Array.isArray(data.warehouses) && data.warehouses.length ? data.warehouses : settingsData.warehouses;
+          settingsData.workshops = Array.isArray(data.workshops) && data.workshops.length ? data.workshops : settingsData.workshops;
+        } else if (currentRole === "admin") {
+          await setDoc(settingsRef, settingsData);
+        }
+        populateDropdowns();
+        renderAdminLists();
+        renderBalances();
+      });
+    }
+
+    function populateDropdowns() {
+      fillSelect("moveVessel", settingsData.vessels);
+      fillSelect("moveWarehouse", settingsData.warehouses);
+      fillSelect("moveWorkshop", settingsData.workshops);
+
+      fillSelect("balFilterVessel", settingsData.vessels, true);
+      fillSelect("balFilterWarehouse", settingsData.warehouses, true);
+    }
+
+    function fillSelect(id, items, includeAll = false) {
+      const sel = document.getElementById(id);
+      const prev = sel.value;
+      sel.innerHTML = includeAll ? `<option value="ALL">الكل</option>` : "";
+      items.forEach(item => {
+        const opt = document.createElement("option");
+        opt.value = item;
+        opt.textContent = item;
+        sel.appendChild(opt);
+      });
+      if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+    }
+
+    // إدارة البواخر والمستودعات والورشات (عدنان Admin فقط)
+    function renderAdminLists() {
+      if (currentRole !== "admin") return;
+      renderEntityList("vesselsList", "vessels", settingsData.vessels);
+      renderEntityList("warehousesList", "warehouses", settingsData.warehouses);
+      renderEntityList("workshopsList", "workshops", settingsData.workshops);
+    }
+
+    function renderEntityList(containerId, key, list) {
+      const box = document.getElementById(containerId);
+      box.innerHTML = "";
+      list.forEach(name => {
+        const div = document.createElement("div");
+        div.className = "manage-item";
+        div.innerHTML = `
+          <span>${name}</span>
+          <button type="button" class="btn btn-danger btn-sm">حذف</button>
+        `;
+        div.querySelector("button").addEventListener("click", () => removeEntity(key, name));
+        box.appendChild(div);
+      });
+    }
+
+    window.addEntity = async function(key, inputId) {
+      if (currentRole !== "admin") return showToast("هذه الصلاحية للأدمن عدنان فقط");
+      const input = document.getElementById(inputId);
+      const val = input.value.trim();
+      if (!val) return showToast("يرجى إدخال الاسم أولاً");
+      if (settingsData[key].includes(val)) return showToast("هذا الاسم موجود مسبقاً");
+
+      const updated = [...settingsData[key], val];
+      await setDoc(doc(db, "settings", "general"), { [key]: updated }, { merge: true });
+      input.value = "";
+      showToast("تمت الإضافة بنجاح");
+    };
+
+    async function removeEntity(key, name) {
+      if (currentRole !== "admin") return showToast("هذه الصلاحية للأدمن عدنان فقط");
+      if (settingsData[key].length <= 1) return showToast("يجب الإبقاء على عنصر واحد على الأقل");
+      if (!confirm(`هل أنت متأكد من حذف "${name}"؟`)) return;
+
+      const updated = settingsData[key].filter(x => x !== name);
+      await setDoc(doc(db, "settings", "general"), { [key]: updated }, { merge: true });
+      showToast("تم الحذف بنجاح");
+    }
+
+    // مزامنة الحركات من Firestore
+    function subscribeMovements() {
+      const q = query(collection(db, "movements"), orderBy("date", "desc"));
+      onSnapshot(q, (snap) => {
+        allMovements = [];
+        snap.forEach(d => allMovements.push({ id: d.id, ...d.data() }));
+        updateKPIs();
+        renderBalances();
+        renderLogs();
+      }, (err) => {
+        console.error(err);
+        document.getElementById("syncDot").classList.add("offline");
+        document.getElementById("syncText").textContent = "تعذر الاتصال السحابي";
+      });
+    }
+
+    // التحكم بحقول النموذج حسب نوع العملية
+    const moveTypeEl = document.getElementById("moveType");
+    const moveTonsEl = document.getElementById("moveTons");
+
+    function updateFormFieldsVisibility() {
+      const type = moveTypeEl.value;
+      document.getElementById("packingFields").classList.toggle("hidden", type !== "pack");
+      document.getElementById("outgoingFields").classList.toggle("hidden", type !== "out");
+
+      if (type === "out") {
+        moveTonsEl.min = "0.05";
+        moveTonsEl.max = "50";
+      } else {
+        moveTonsEl.min = "0.05";
+        moveTonsEl.removeAttribute("max");
+      }
+    }
+
+    moveTypeEl.addEventListener("change", updateFormFieldsVisibility);
+    moveTonsEl.addEventListener("input", () => {
+      const bags = tonsToBags(moveTonsEl.value);
+      document.getElementById("liveBagsPreview").textContent = `${bags.toLocaleString("en-US")} كيس (50 كغ)`;
+    });
+
+    // حفظ أو تعديل حركة
+    document.getElementById("movementForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (currentRole === "viewer") return;
+
+      const editId = document.getElementById("editMoveId").value;
+      const type = moveTypeEl.value;
+      const vessel = document.getElementById("moveVessel").value;
+      const warehouse = document.getElementById("moveWarehouse").value;
+      const tons = parseFloat(moveTonsEl.value);
+      const date = document.getElementById("moveDate").value;
+      const notes = document.getElementById("moveNotes").value.trim();
+
+      if (isNaN(tons) || tons < 0.05) {
+        return showToast("الحد الأدنى للكمية هو 0.05 طن (كيس واحد)");
+      }
+      if (type === "out" && tons > 50) {
+        return showToast("الحد الأقصى لحمولة الصادر هو 50 طن");
+      }
+
+      // التحقق من الرصيد المتاح قبل الحفظ (لتنبيه تجاوز الرصيد)
+      const stock = computeStockForPair(vessel, warehouse, editId);
+      if (type === "pack" && tons > stock.remBulk + 0.001) {
+        if (!confirm(`تنبيه: كمية التعبئة (${tons} طن) تتجاوز رصيد الدكمة المتبقي في ${warehouse} - ${vessel} (${fmtNum(stock.remBulk)} طن). هل تريد المتابعة؟`)) return;
+      }
+      if (type === "out" && tons > stock.readyBagsTons + 0.001) {
+        if (!confirm(`تنبيه: كمية الصادر (${tons} طن) تتجاوز الأكياس الجاهزة في ${warehouse} - ${vessel} (${fmtNum(stock.readyBagsTons)} طن). هل تريد المتابعة؟`)) return;
+      }
+
+      const payload = {
+        type,
+        vessel,
+        warehouse,
+        tons,
+        bags: tonsToBags(tons),
+        date,
+        notes,
+        updatedBy: currentDisplayName,
+        updatedAt: new Date().toISOString()
+      };
+
+      if (type === "pack") {
+        payload.workshop = document.getElementById("moveWorkshop").value;
+        payload.supervisor = document.getElementById("moveSupervisor").value.trim();
+        if (!payload.supervisor) return showToast("يرجى إدخال اسم المشرف لحركة التعبئة");
+      }
+
+      if (type === "out") {
+        payload.driver = document.getElementById("moveDriver").value.trim();
+        payload.plate = document.getElementById("movePlate").value.trim();
+        payload.destination = document.getElementById("moveDestination").value.trim();
+        if (!payload.driver || !payload.plate || !payload.destination) {
+          return showToast("يرجى إكمال اسم السائق ورقم السيارة والوجهة");
+        }
+      }
+
+      try {
+        if (editId) {
+          if (currentRole !== "admin") return showToast("التعديل متاح للأدمن عدنان فقط");
+          await updateDoc(doc(db, "movements", editId), payload);
+          showToast("تم تحديث الحركة بنجاح");
+        } else {
+          payload.createdAt = new Date().toISOString();
+          payload.invoiceSeq = 1500 + allMovements.filter(m => m.type === "out").length + 1;
+          await addDoc(collection(db, "movements"), payload);
+          showToast("تم حفظ الحركة ومزامنتها");
+        }
+        resetMovementForm();
+      } catch (err) {
+        console.error(err);
+        showToast("حدث خطأ أثناء الحفظ");
+      }
+    });
+
+    function resetMovementForm() {
+      document.getElementById("editMoveId").value = "";
+      document.getElementById("formHeaderTitle").textContent = "تسجيل حركة جديدة";
+      document.getElementById("saveMoveBtn").textContent = "حفظ الحركة ومزامنتها";
+      document.getElementById("cancelEditBtn").classList.add("hidden");
+      moveTonsEl.value = "";
+      document.getElementById("liveBagsPreview").textContent = "0 كيس (50 كغ)";
+      document.getElementById("moveSupervisor").value = "";
+      document.getElementById("moveDriver").value = "";
+      document.getElementById("movePlate").value = "";
+      document.getElementById("moveDestination").value = "";
+      document.getElementById("moveNotes").value = "";
+      document.getElementById("moveDate").valueAsDate = new Date();
+    }
+
+    document.getElementById("cancelEditBtn").addEventListener("click", resetMovementForm);
+
+    function computeStockForPair(vessel, warehouse, excludeId = "") {
+      let inT = 0, packT = 0, outT = 0;
+      allMovements.forEach(m => {
+        if (excludeId && m.id === excludeId) return;
+        if (m.vessel === vessel && m.warehouse === warehouse) {
+          if (m.type === "in") inT += Number(m.tons) || 0;
+          if (m.type === "pack") packT += Number(m.tons) || 0;
+          if (m.type === "out") outT += Number(m.tons) || 0;
+        }
+      });
+      const remBulk = inT - packT;
+      const readyBagsTons = packT - outT;
+      return { inT, packT, outT, remBulk, readyBagsTons, totalRem: remBulk + readyBagsTons };
+    }
+
+    // تحديث البطاقات الست في الواجهة الرئيسية
+    function updateKPIs() {
+      let inT = 0, packT = 0, outT = 0;
+      allMovements.forEach(m => {
+        const t = Number(m.tons) || 0;
+        if (m.type === "in") inT += t;
+        else if (m.type === "pack") packT += t;
+        else if (m.type === "out") outT += t;
+      });
+
+      const remBulk = inT - packT;
+      const readyBagsTons = packT - outT;
+      const totalRem = remBulk + readyBagsTons;
+
+      document.getElementById("kpiInTons").textContent = `${fmtNum(inT)} طن`;
+      document.getElementById("kpiInBags").textContent = `${tonsToBags(inT).toLocaleString("en-US")} كيس (50 كغ)`;
+
+      document.getElementById("kpiPackTons").textContent = `${fmtNum(packT)} طن`;
+      document.getElementById("kpiPackBags").textContent = `${tonsToBags(packT).toLocaleString("en-US")} كيس (50 كغ)`;
+
+      document.getElementById("kpiRemBulkTons").textContent = `${fmtNum(remBulk)} طن`;
+      document.getElementById("kpiRemBulkBags").textContent = `${tonsToBags(remBulk).toLocaleString("en-US")} كيس`;
+
+      document.getElementById("kpiOutTons").textContent = `${fmtNum(outT)} طن`;
+      document.getElementById("kpiOutBags").textContent = `${tonsToBags(outT).toLocaleString("en-US")} كيس`;
+
+      document.getElementById("kpiReadyBagsTons").textContent = `${fmtNum(readyBagsTons)} طن`;
+      document.getElementById("kpiReadyBagsCount").textContent = `${tonsToBags(readyBagsTons).toLocaleString("en-US")} كيس`;
+
+      document.getElementById("kpiTotalRemTons").textContent = `${fmtNum(totalRem)} طن`;
+      document.getElementById("kpiTotalRemBags").textContent = `${tonsToBags(totalRem).toLocaleString("en-US")} كيس`;
+    }
+
+    // ================= صفحة الأرصدة والفلاتر =================
+    window.renderBalances = function() {
+      const fVessel = document.getElementById("balFilterVessel").value;
+      const fWh = document.getElementById("balFilterWarehouse").value;
+      const fFrom = document.getElementById("balFilterFrom").value;
+      const fTo = document.getElementById("balFilterTo").value;
+
+      const filtered = allMovements.filter(m => {
+        if (fVessel !== "ALL" && m.vessel !== fVessel) return false;
+        if (fWh !== "ALL" && m.warehouse !== fWh) return false;
+        if (fFrom && m.date < fFrom) return false;
+        if (fTo && m.date > fTo) return false;
+        return true;
+      });
+
+      const map = new Map();
+      filtered.forEach(m => {
+        const key = `${m.warehouse} — ${m.vessel}`;
+        if (!map.has(key)) map.set(key, { label: key, inT: 0, packT: 0, outT: 0 });
+        const row = map.get(key);
+        const t = Number(m.tons) || 0;
+        if (m.type === "in") row.inT += t;
+        else if (m.type === "pack") row.packT += t;
+        else if (m.type === "out") row.outT += t;
+      });
+
+      const tbody = document.getElementById("balancesTbody");
+      tbody.innerHTML = "";
+
+      let sumIn = 0, sumPack = 0, sumOut = 0;
+      map.forEach(r => {
+        const remBulk = r.inT - r.packT;
+        const readyBags = r.packT - r.outT;
+        const totalRem = remBulk + readyBags;
+
+        sumIn += r.inT; sumPack += r.packT; sumOut += r.outT;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td style="font-weight:800;">${r.label}</td>
+          <td>${fmtNum(r.inT)} طن</td>
+          <td>${fmtNum(r.packT)} طن</td>
+          <td>${fmtNum(remBulk)} طن</td>
+          <td>${fmtNum(r.outT)} طن</td>
+          <td>${fmtNum(readyBags)} طن<br/><small>(${tonsToBags(readyBags)} كيس)</small></td>
+          <td style="font-weight:800; color:#065f46;">${fmtNum(totalRem)} طن<br/><small>(${tonsToBags(totalRem)} كيس)</small></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      if (map.size > 0) {
+        const totRemBulk = sumIn - sumPack;
+        const totReady = sumPack - sumOut;
+        const totAll = totRemBulk + totReady;
+        const trTot = document.createElement("tr");
+        trTot.style.background = "#ecfdf5";
+        trTot.style.fontWeight = "800";
+        trTot.innerHTML = `
+          <td>الإجمالي</td>
+          <td>${fmtNum(sumIn)} طن</td>
+          <td>${fmtNum(sumPack)} طن</td>
+          <td>${fmtNum(totRemBulk)} طن</td>
+          <td>${fmtNum(sumOut)} طن</td>
+          <td>${fmtNum(totReady)} طن (${tonsToBags(totReady)} كيس)</td>
+          <td>${fmtNum(totAll)} طن (${tonsToBags(totAll)} كيس)</td>
+        `;
+        tbody.appendChild(trTot);
+      } else {
+        tbody.innerHTML = `<tr><td colspan="7" style="padding:18px; color:#64748b;">لا توجد بيانات مطابقة للفلتر المحدد</td></tr>`;
+      }
+    };
+
+    window.resetBalanceFilters = function() {
+      document.getElementById("balFilterVessel").value = "ALL";
+      document.getElementById("balFilterWarehouse").value = "ALL";
+      document.getElementById("balFilterFrom").value = "";
+      document.getElementById("balFilterTo").value = "";
+      renderBalances();
+    };
+
+    window.exportBalancesExcel = function() {
+      const table = document.getElementById("balancesTable");
+      const wb = XLSX.utils.table_to_book(table, { sheet: "الأرصدة والجرد" });
+      XLSX.writeFile(wb, `جرد_مستودعات_حسياء_${new Date().toISOString().slice(0,10)}.xlsx`);
+    };
+
+    // ================= صفحة سجل الحركة =================
+    function getFilteredLogs() {
+      const fromD = document.getElementById("logFromDate").value;
+      const toD = document.getElementById("logToDate").value;
+      const driverQ = document.getElementById("logDriverSearch").value.trim().toLowerCase();
+      const plateQ = document.getElementById("logPlateSearch").value.trim().toLowerCase();
+      const destQ = document.getElementById("logDestSearch").value.trim().toLowerCase();
+      const typeF = document.getElementById("logTypeFilter").value;
+
+      return allMovements.filter(m => {
+        if (fromD && m.date < fromD) return false;
+        if (toD && m.date > toD) return false;
+        if (typeF !== "ALL" && m.type !== typeF) return false;
+        if (driverQ && !(m.driver || "").toLowerCase().includes(driverQ)) return false;
+        if (plateQ && !(m.plate || "").toLowerCase().includes(plateQ)) return false;
+        if (destQ && !(m.destination || "").toLowerCase().includes(destQ)) return false;
+        return true;
+      });
+    }
+
+    window.renderLogs = function() {
+      const list = getFilteredLogs();
+      document.getElementById("logsCountLabel").textContent = `نتائج السجل: ${list.length} حركة`;
+      const container = document.getElementById("logsContainer");
+      container.innerHTML = "";
+
+      if (!list.length) {
+        container.innerHTML = `<div class="section-card" style="text-align:center; color:#64748b;">لا توجد حركات مطابقة</div>`;
+        return;
+      }
+
+      list.forEach(m => {
+        const badgeClass = m.type === "in" ? "badge-in" : m.type === "pack" ? "badge-pack" : "badge-out";
+        const badgeText = m.type === "in" ? "وارد دكمة" : m.type === "pack" ? "تعبئة أكياس" : "صادر شاحنات";
+        const bags = tonsToBags(m.tons);
+
+        let extraHtml = "";
+        if (m.type === "pack") {
+          extraHtml = `<div>الورشة: <strong>${m.workshop || "—"}</strong> | المشرف: <strong>${m.supervisor || "—"}</strong></div>`;
+        } else if (m.type === "out") {
+          extraHtml = `<div>السائق: <strong>${m.driver || "—"}</strong> | السيارة: <strong>${m.plate || "—"}</strong> | الوجهة: <strong>${m.destination || "—"}</strong></div>`;
+        }
+        if (m.notes) {
+          extraHtml += `<div>ملاحظات: ${m.notes}</div>`;
+        }
+
+        const item = document.createElement("div");
+        item.className = "log-item";
+        item.innerHTML = `
+          <div class="log-top">
+            <span class="badge ${badgeClass}">${badgeText}</span>
+            <span style="font-size:12.5px; font-weight:700; color:#64748b;">${m.date}</span>
+          </div>
+          <div class="log-main">${fmtNum(m.tons)} طن (${bags.toLocaleString("en-US")} كيس 50 كغ)</div>
+          <div class="log-meta">
+            <div>الباخرة: <strong>${m.vessel}</strong> • المستودع: <strong>${m.warehouse}</strong></div>
+            ${extraHtml}
+          </div>
+          <div class="log-actions"></div>
+        `;
+
+        const actionsBox = item.querySelector(".log-actions");
+
+        // زر الفاتورة لحركات الصادر فقط
+        if (m.type === "out") {
+          const invBtn = document.createElement("button");
+          invBtn.className = "btn btn-primary btn-sm";
+          invBtn.textContent = "🧾 استخراج فاتورة";
+          invBtn.onclick = () => openInvoiceModal(m);
+          actionsBox.appendChild(invBtn);
+        }
+
+        // أزرار التعديل والحذف لـ Admin (عدنان) فقط
+        if (currentRole === "admin") {
+          const editBtn = document.createElement("button");
+          editBtn.className = "btn btn-outline btn-sm";
+          editBtn.textContent = "تعديل";
+          editBtn.onclick = () => startEditMovement(m);
+          actionsBox.appendChild(editBtn);
+
+          const delBtn = document.createElement("button");
+          delBtn.className = "btn btn-danger btn-sm";
+          delBtn.textContent = "حذف";
+          delBtn.onclick = () => deleteMovement(m.id);
+          actionsBox.appendChild(delBtn);
+        }
+
+        if (!actionsBox.children.length) actionsBox.remove();
+        container.appendChild(item);
+      });
+    };
+
+    window.resetLogFilters = function() {
+      document.getElementById("logFromDate").value = "";
+      document.getElementById("logToDate").value = "";
+      document.getElementById("logDriverSearch").value = "";
+      document.getElementById("logPlateSearch").value = "";
+      document.getElementById("logDestSearch").value = "";
+      document.getElementById("logTypeFilter").value = "ALL";
+      renderLogs();
+    };
+
+    window.exportLogsExcel = function() {
+      const list = getFilteredLogs().map(m => ({
+        "التاريخ": m.date,
+        "العملية": m.type === "in" ? "وارد دكمة" : m.type === "pack" ? "تعبئة" : "صادر",
+        "الباخرة": m.vessel,
+        "المستودع": m.warehouse,
+        "الوزن (طن)": Number(m.tons) || 0,
+        "الكمية (كيس 50 كغ)": tonsToBags(m.tons),
+        "الورشة": m.workshop || "",
+        "المشرف": m.supervisor || "",
+        "اسم السائق": m.driver || "",
+        "رقم السيارة": m.plate || "",
+        "الوجهة": m.destination || "",
+        "ملاحظات": m.notes || ""
+      }));
+      const ws = XLSX.utils.json_to_sheet(list);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "سجل الحركة");
+      XLSX.writeFile(wb, `سجل_حركة_حسياء_${new Date().toISOString().slice(0,10)}.xlsx`);
+    };
+
+    function startEditMovement(m) {
+      if (currentRole !== "admin") return;
+      document.getElementById("editMoveId").value = m.id;
+      document.getElementById("formHeaderTitle").textContent = "تعديل حركة مسجلة";
+      document.getElementById("saveMoveBtn").textContent = "تحديث الحركة";
+      document.getElementById("cancelEditBtn").classList.remove("hidden");
+
+      moveTypeEl.value = m.type;
+      updateFormFieldsVisibility();
+      document.getElementById("moveVessel").value = m.vessel;
+      document.getElementById("moveWarehouse").value = m.warehouse;
+      moveTonsEl.value = m.tons;
+      document.getElementById("liveBagsPreview").textContent = `${tonsToBags(m.tons).toLocaleString("en-US")} كيس (50 كغ)`;
+      document.getElementById("moveDate").value = m.date;
+      document.getElementById("moveNotes").value = m.notes || "";
+
+      if (m.type === "pack") {
+        document.getElementById("moveWorkshop").value = m.workshop || settingsData.workshops[0];
+        document.getElementById("moveSupervisor").value = m.supervisor || "";
+      } else if (m.type === "out") {
+        document.getElementById("moveDriver").value = m.driver || "";
+        document.getElementById("movePlate").value = m.plate || "";
+        document.getElementById("moveDestination").value = m.destination || "";
+      }
+
+      switchTab("tab-entry");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function deleteMovement(id) {
+      if (currentRole !== "admin") return;
+      if (!confirm("هل أنت متأكد من حذف هذه الحركة نهائياً؟")) return;
+      await deleteDoc(doc(db, "movements", id));
+      showToast("تم حذف الحركة");
+    }
+
+    // ================= الفاتورة الرسمية المعتمدة =================
+    function openInvoiceModal(m) {
+      const invNum = m.invoiceSeq || 1542;
+      const bags = tonsToBags(m.tons);
+      const timeStr = m.createdAt ? new Date(m.createdAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "10:30";
+
+      document.getElementById("invDateVal").textContent = (m.date || "").replace(/-/g, "/");
+      document.getElementById("invTimeVal").textContent = timeStr;
+      document.getElementById("invNumberVal").textContent = invNum;
+      document.getElementById("invRefCodeVal").textContent = `ف/م 1/${invNum}`;
+      document.getElementById("invClientVal").textContent = m.destination || "—";
+
+      document.getElementById("invWeightVal").textContent = `${fmtNum(m.tons)} طن`;
+      document.getElementById("invQtyBagsVal").textContent = `${bags.toLocaleString("en-US")} كيس`;
+      document.getElementById("invTotalWeightVal").textContent = `${fmtNum(m.tons)} طن`;
+      document.getElementById("invTotalQtyBagsVal").textContent = `${bags.toLocaleString("en-US")} كيس`;
+
+      // الملاحظات في الفاتورة: السائق + السيارة + الملاحظات إن وجدت (بدون عدد الأكياس)
+      let noteLines = [];
+      if (m.driver) noteLines.push(`السائق: ${m.driver}`);
+      if (m.plate) noteLines.push(`سيارة: ${m.plate}`);
+      if (m.notes) noteLines.push(m.notes);
+      document.getElementById("invNotesVal").innerHTML = noteLines.length ? noteLines.join("<br/>") : "—";
+
+      document.getElementById("invoiceModal").classList.remove("hidden");
+    }
+
+    window.closeInvoiceModal = function() {
+      document.getElementById("invoiceModal").classList.add("hidden");
+    };
+
+    window.downloadInvoiceImage = async function() {
+      const area = document.getElementById("invoiceCaptureArea");
+      showToast("جاري تجهيز صورة الفاتورة...");
+      const canvas = await html2canvas(area, { scale: 2, useCORS: true, backgroundColor: "#f6f7f2" });
+      const link = document.createElement("a");
+      link.download = `فاتورة_غربال_الشام_${document.getElementById("invNumberVal").textContent}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    };
+
+    // ================= التنقل بين الصفحات الأربع =================
+    function switchTab(targetId) {
+      document.querySelectorAll(".tab-section").forEach(s => s.classList.add("hidden"));
+      document.getElementById(targetId).classList.remove("hidden");
+
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.target === targetId);
+      });
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.target));
+    });
+  </script>
 </body>
 </html>
-
