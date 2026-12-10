@@ -943,7 +943,7 @@
               </div>
             </div>
 
-            <!-- حقول حركة الصادر (السائق، السيارة، الوجهة) -->
+            <!-- حقول حركة الصادر (السائق، السيارة، الوجهة) - غير ظاهرة في الوارد -->
             <div id="outgoingFields" class="hidden">
               <div class="form-row">
                 <div class="form-group">
@@ -1458,7 +1458,6 @@
           if (d.disabled === true) return false;
           currentRole = d.role || "viewer";
           currentDisplayName = d.name || user.email.split("@")[0];
-          // ربط المستند بـ UID الفعلي
           await setDoc(doc(db, "users", user.uid), { ...d, uid: user.uid }, { merge: true });
           return true;
         }
@@ -1622,7 +1621,6 @@
 
       try {
         if (!docId) {
-          // إنشاء مستخدم جديد عبر تطبيق ثانوي معزول حتى لا يخرج الأدمن من حسابه
           if (newPass.length < 6) {
             btn.disabled = false;
             btn.textContent = "حفظ المستخدم";
@@ -1649,7 +1647,6 @@
           } catch (authErr) {
             await deleteApp(secApp);
             if (authErr.code === "auth/email-already-in-use") {
-              // إذا كان البريد مسجلاً مسبقاً في Firebase Auth، نربطه في قاعدة البيانات
               await setDoc(doc(db, "users", email.replace(/[^a-zA-Z0-9]/g, "_")), {
                 name, email, role, disabled: false
               }, { merge: true });
@@ -1660,7 +1657,6 @@
             }
           }
         } else {
-          // تعديل مستخدم قائم
           const updateData = { name, role };
           if (newPass) {
             if (newPass.length < 6) {
@@ -1827,7 +1823,7 @@
       });
     }
 
-    // التحكم بحقول النموذج حسب نوع العملية
+    // التحكم بحقول النموذج حسب نوع العملية (الوارد لا يظهر فيه اسم العميل/الوجهة ولا التعبئة)
     const moveTypeEl = document.getElementById("moveType");
     const moveTonsEl = document.getElementById("moveTons");
 
@@ -1871,7 +1867,6 @@
         return showToast("الحد الأقصى لحمولة الصادر هو 50 طن");
       }
 
-      // التحقق من الرصيد المتاح قبل الحفظ (لتنبيه تجاوز الرصيد)
       const stock = computeStockForPair(vessel, warehouse, editId);
       if (type === "pack" && tons > stock.remBulk + 0.001) {
         if (!confirm(`تنبيه: كمية التعبئة (${tons} طن) تتجاوز رصيد الدكمة المتبقي في ${warehouse} - ${vessel} (${fmtNum(stock.remBulk)} طن). هل تريد المتابعة؟`)) return;
@@ -2139,7 +2134,6 @@
 
         const actionsBox = item.querySelector(".log-actions");
 
-        // زر الفاتورة لحركات الصادر فقط
         if (m.type === "out") {
           const invBtn = document.createElement("button");
           invBtn.className = "btn btn-primary btn-sm";
@@ -2148,7 +2142,6 @@
           actionsBox.appendChild(invBtn);
         }
 
-        // أزرار التعديل والحذف لـ Admin (عدنان) فقط
         if (currentRole === "admin") {
           const editBtn = document.createElement("button");
           editBtn.className = "btn btn-outline btn-sm";
@@ -2252,7 +2245,6 @@
       document.getElementById("invTotalWeightVal").textContent = `${fmtNum(m.tons)} طن`;
       document.getElementById("invTotalQtyBagsVal").textContent = `${bags.toLocaleString("en-US")} كيس`;
 
-      // الملاحظات في الفاتورة: السائق + السيارة + الملاحظات إن وجدت (بدون عدد الأكياس)
       let noteLines = [];
       if (m.driver) noteLines.push(`السائق: ${m.driver}`);
       if (m.plate) noteLines.push(`سيارة: ${m.plate}`);
