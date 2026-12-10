@@ -123,6 +123,14 @@
       box-shadow: 0 3px 8px rgba(15, 118, 110, 0.25);
     }
 
+    .month-year-filter-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
     .workshop-cards-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px; margin-top: 12px;
     }
@@ -356,7 +364,6 @@
               </div>
             </div>
 
-            <!-- حقول حركة الوارد (دكمة): رقم السيارة رقم فقط بدون اسم محافظة -->
             <div id="incomingFields">
               <div class="form-row-3">
                 <div class="form-group">
@@ -374,7 +381,6 @@
               </div>
             </div>
 
-            <!-- حقول حركة التعبئة -->
             <div id="packingFields" class="hidden">
               <div class="form-row">
                 <div class="form-group">
@@ -388,7 +394,6 @@
               </div>
             </div>
 
-            <!-- حقول حركة الصادر: رقم السيارة رقم فقط بدون اسم محافظة -->
             <div id="outgoingFields" class="hidden">
               <div class="form-row-3">
                 <div class="form-group">
@@ -532,9 +537,38 @@
         <div id="rep-packing" class="report-pane hidden">
           <div class="section-card" id="card-rep-packing">
             <div class="section-title">
-              <span>تقرير جرد التعبئة — كامل ولكل ورشة</span>
+              <span id="packingReportHeading">تقرير جرد التعبئة — كامل ولكل ورشة</span>
               <button type="button" class="btn btn-pdf btn-sm" onclick="exportReportPdf('card-rep-packing', 'تقرير_جرد_التعبئة_والورشات')">📄 تصدير PDF</button>
             </div>
+
+            <!-- فلتر السنة والشهر لتقرير التعبئة والورشات -->
+            <div class="month-year-filter-box">
+              <div class="form-row" style="margin-bottom:0;">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label>السنة</label>
+                  <select id="packFilterYear" onchange="renderPackingReport()"></select>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label>الشهر</label>
+                  <select id="packFilterMonth" onchange="renderPackingReport()">
+                    <option value="ALL">كل الأشهر</option>
+                    <option value="01">يناير (01)</option>
+                    <option value="02">فبراير (02)</option>
+                    <option value="03">مارس (03)</option>
+                    <option value="04">أبريل (04)</option>
+                    <option value="05">مايو (05)</option>
+                    <option value="06">يونيو (06)</option>
+                    <option value="07">يوليو (07)</option>
+                    <option value="08">أغسطس (08)</option>
+                    <option value="09">سبتمبر (09)</option>
+                    <option value="10">أكتوبر (10)</option>
+                    <option value="11">نوفمبر (11)</option>
+                    <option value="12">ديسمبر (12)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
             <div class="table-wrap">
               <table class="data-table">
                 <thead>
@@ -874,6 +908,12 @@
         { id: "u_mahmoud", name: "محمود", email: "mahmoud@ghrbal-alsham.com", role: "viewer", pass: "123456" }
       ];
 
+      const MONTH_NAMES = {
+        "01": "يناير", "02": "فبراير", "03": "مارس", "04": "أبريل",
+        "05": "مايو", "06": "يونيو", "07": "يوليو", "08": "أغسطس",
+        "09": "سبتمبر", "10": "أكتوبر", "11": "نوفمبر", "12": "ديسمبر"
+      };
+
       function loadJson(key, fallback) {
         try {
           const raw = localStorage.getItem(key);
@@ -918,7 +958,6 @@
         return Number.isInteger(val) ? val.toLocaleString("en-US") : val.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       }
 
-      // تقييد رقم السيارة ليكون أرقاماً فقط بدون اسم المحافظة
       function digitsOnly(val) {
         return (val || "").replace(/[^0-9٠-٩]/g, "").replace(/[٠-٩]/g, d => "0123456789"["٠١٢٣٤٥٦٧٨٩".indexOf(d)]);
       }
@@ -1219,13 +1258,125 @@
         XLSX.writeFile(wb, `فلترة_مستودعات_حسياء_${new Date().toISOString().slice(0,10)}.xlsx`);
       };
 
-      // ================= صفحة التقارير (تصدير PDF) =================
+      // ================= صفحة التقارير (تصدير PDF + فلتر الشهر والسنة للتعبئة) =================
       window.selectReportView = function(paneId) {
         document.querySelectorAll(".report-pane").forEach(p => p.classList.add("hidden"));
         document.getElementById(paneId).classList.remove("hidden");
         document.querySelectorAll(".rep-pill").forEach(btn => {
           btn.classList.toggle("active", btn.dataset.rep === paneId);
         });
+      };
+
+      function populatePackingYearOptions() {
+        const yearSel = document.getElementById("packFilterYear");
+        if (!yearSel) return;
+        const prev = yearSel.value;
+        const yearsSet = new Set(["2026", "2027"]);
+        allMovements.filter(m => m.type === "pack" && m.date).forEach(m => {
+          const y = String(m.date).slice(0, 4);
+          if (/^\d{4}$/.test(y)) yearsSet.add(y);
+        });
+        const sortedYears = [...yearsSet].sort();
+        yearSel.innerHTML = `<option value="ALL">كل السنوات</option>`;
+        sortedYears.forEach(y => {
+          const opt = document.createElement("option");
+          opt.value = y;
+          opt.textContent = y;
+          yearSel.appendChild(opt);
+        });
+        if (prev && [...yearSel.options].some(o => o.value === prev)) {
+          yearSel.value = prev;
+        } else {
+          yearSel.value = "ALL";
+        }
+      }
+
+      window.renderPackingReport = function() {
+        const yearSel = document.getElementById("packFilterYear");
+        const monthSel = document.getElementById("packFilterMonth");
+        const selYear = yearSel ? yearSel.value : "ALL";
+        const selMonth = monthSel ? monthSel.value : "ALL";
+
+        const packMoves = allMovements.filter(m => {
+          if (m.type !== "pack") return false;
+          const dStr = String(m.date || "");
+          const y = dStr.slice(0, 4);
+          const mo = dStr.slice(5, 7);
+          if (selYear !== "ALL" && y !== selYear) return false;
+          if (selMonth !== "ALL" && mo !== selMonth) return false;
+          return true;
+        });
+
+        const headingEl = document.getElementById("packingReportHeading");
+        let periodLabel = "";
+        if (selMonth !== "ALL" && selYear !== "ALL") {
+          periodLabel = ` (${MONTH_NAMES[selMonth] || selMonth} ${selYear})`;
+        } else if (selMonth !== "ALL") {
+          periodLabel = ` (${MONTH_NAMES[selMonth] || selMonth} — كل السنوات)`;
+        } else if (selYear !== "ALL") {
+          periodLabel = ` (سنة ${selYear})`;
+        }
+        if (headingEl) {
+          headingEl.textContent = `تقرير جرد التعبئة — كامل ولكل ورشة${periodLabel}`;
+        }
+
+        const tbodyPack = document.getElementById("tbodyRepPacking");
+        tbodyPack.innerHTML = "";
+        let totalPackTons = 0;
+
+        const wsTotals = new Map();
+        settingsData.workshops.forEach(ws => wsTotals.set(ws, { tons: 0, supervisors: new Set() }));
+
+        packMoves.forEach(m => {
+          const t = Number(m.tons) || 0;
+          totalPackTons += t;
+          const wsName = m.workshop || "غير محدد";
+          if (!wsTotals.has(wsName)) wsTotals.set(wsName, { tons: 0, supervisors: new Set() });
+          const wsObj = wsTotals.get(wsName);
+          wsObj.tons += t;
+          if (m.supervisor) wsObj.supervisors.add(m.supervisor);
+
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td style="font-weight:800;">${wsName}<br/><small style="color:#64748b;">المشرف: ${m.supervisor || "—"} • ${m.date || ""}</small></td>
+            <td>${m.vessel}</td>
+            <td>${m.warehouse}</td>
+            <td>${fmtNum(t)} طن</td>
+            <td>${tonsToBags(t).toLocaleString("en-US")} كيس</td>
+          `;
+          tbodyPack.appendChild(tr);
+        });
+
+        if (packMoves.length > 0) {
+          const trTot = document.createElement("tr");
+          trTot.style.background = "#ecfdf5";
+          trTot.style.fontWeight = "800";
+          trTot.innerHTML = `
+            <td colspan="3">الإجمالي الكلي للتعبئة${periodLabel}</td>
+            <td>${fmtNum(totalPackTons)} طن</td>
+            <td>${tonsToBags(totalPackTons).toLocaleString("en-US")} كيس</td>
+          `;
+          tbodyPack.appendChild(trTot);
+        } else {
+          tbodyPack.innerHTML = `<tr><td colspan="5" style="padding:18px; color:#64748b;">لا توجد عمليات تعبئة ضمن الشهر/السنة المحددة</td></tr>`;
+        }
+
+        const wsCardsBox = document.getElementById("workshopSummaryCards");
+        wsCardsBox.innerHTML = "";
+        wsTotals.forEach((info, wsName) => {
+          const supText = info.supervisors.size ? [...info.supervisors].join("، ") : "—";
+          const div = document.createElement("div");
+          div.className = "ws-mini-card";
+          div.innerHTML = `
+            <div class="ws-mini-title">${wsName}</div>
+            <div class="ws-mini-val">${fmtNum(info.tons)} طن (${tonsToBags(info.tons).toLocaleString("en-US")} كيس)</div>
+            <div class="ws-mini-sub">المشرف: ${supText}</div>
+          `;
+          wsCardsBox.appendChild(div);
+        });
+
+        document.getElementById("bannerRepPacking").textContent =
+          `إجمالي الأكياس المعبأة${periodLabel}: ${tonsToBags(totalPackTons).toLocaleString("en-US")} كيس (${fmtNum(totalPackTons)} طن)`;
       };
 
       function buildRowsHtml(rowsMap, tbodyEl, bannerEl, emptyText) {
@@ -1337,64 +1488,8 @@
           perVesselBox.appendChild(card);
         });
 
-        const packMoves = allMovements.filter(m => m.type === "pack");
-        const tbodyPack = document.getElementById("tbodyRepPacking");
-        tbodyPack.innerHTML = "";
-        let totalPackTons = 0;
-
-        const wsTotals = new Map();
-        settingsData.workshops.forEach(ws => wsTotals.set(ws, { tons: 0, supervisors: new Set() }));
-
-        packMoves.forEach(m => {
-          const t = Number(m.tons) || 0;
-          totalPackTons += t;
-          const wsName = m.workshop || "غير محدد";
-          if (!wsTotals.has(wsName)) wsTotals.set(wsName, { tons: 0, supervisors: new Set() });
-          const wsObj = wsTotals.get(wsName);
-          wsObj.tons += t;
-          if (m.supervisor) wsObj.supervisors.add(m.supervisor);
-
-          const tr = document.createElement("tr");
-          tr.innerHTML = `
-            <td style="font-weight:800;">${wsName}<br/><small style="color:#64748b;">المشرف: ${m.supervisor || "—"}</small></td>
-            <td>${m.vessel}</td>
-            <td>${m.warehouse}</td>
-            <td>${fmtNum(t)} طن</td>
-            <td>${tonsToBags(t).toLocaleString("en-US")} كيس</td>
-          `;
-          tbodyPack.appendChild(tr);
-        });
-
-        if (packMoves.length > 0) {
-          const trTot = document.createElement("tr");
-          trTot.style.background = "#ecfdf5";
-          trTot.style.fontWeight = "800";
-          trTot.innerHTML = `
-            <td colspan="3">الإجمالي الكلي للتعبئة</td>
-            <td>${fmtNum(totalPackTons)} طن</td>
-            <td>${tonsToBags(totalPackTons).toLocaleString("en-US")} كيس</td>
-          `;
-          tbodyPack.appendChild(trTot);
-        } else {
-          tbodyPack.innerHTML = `<tr><td colspan="5" style="padding:18px; color:#64748b;">لا توجد عمليات تعبئة مسجلة بعد</td></tr>`;
-        }
-
-        const wsCardsBox = document.getElementById("workshopSummaryCards");
-        wsCardsBox.innerHTML = "";
-        wsTotals.forEach((info, wsName) => {
-          const supText = info.supervisors.size ? [...info.supervisors].join("، ") : "—";
-          const div = document.createElement("div");
-          div.className = "ws-mini-card";
-          div.innerHTML = `
-            <div class="ws-mini-title">${wsName}</div>
-            <div class="ws-mini-val">${fmtNum(info.tons)} طن (${tonsToBags(info.tons).toLocaleString("en-US")} كيس)</div>
-            <div class="ws-mini-sub">المشرف: ${supText}</div>
-          `;
-          wsCardsBox.appendChild(div);
-        });
-
-        document.getElementById("bannerRepPacking").textContent =
-          `إجمالي الأكياس المعبأة بالكامل: ${tonsToBags(totalPackTons).toLocaleString("en-US")} كيس (${fmtNum(totalPackTons)} طن)`;
+        populatePackingYearOptions();
+        renderPackingReport();
 
         const whMap = new Map();
         settingsData.warehouses.forEach(wh => {
@@ -1421,6 +1516,7 @@
 
         const clone = sourceCard.cloneNode(true);
         clone.querySelectorAll("button").forEach(b => b.remove());
+        clone.querySelectorAll(".month-year-filter-box").forEach(f => f.remove());
         clone.style.boxShadow = "none";
         clone.style.border = "none";
         clone.style.padding = "0";
@@ -1825,7 +1921,6 @@
         renderLogs();
       }
 
-      // تشغيل فوري مضمون
       document.getElementById("moveDate").valueAsDate = new Date();
       populateDropdowns();
       updateFormFieldsVisibility();
