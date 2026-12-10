@@ -1709,4 +1709,130 @@
           });
           showToast(`تمت إضافة "${name}" بنجاح`);
         } else {
-          managedUsers = managedUsers.map(u => u
+          managedUsers = managedUsers.map(u => u.id === id ? { ...u, name, email: email || u.email, role, pass: pass || u.pass } : u);
+          showToast(`تم تحديث بيانات وكلمة مرور "${name}" بنجاح`);
+        }
+
+        saveJson(STORAGE_KEYS.users, managedUsers);
+        renderManagedUsers();
+        closeUserEditor();
+      };
+
+      function deleteManagedUser(u) {
+        if (!confirm(`هل أنت متأكد من حذف "${u.name}"؟`)) return;
+        managedUsers = managedUsers.filter(x => x.id !== u.id);
+        saveJson(STORAGE_KEYS.users, managedUsers);
+        renderManagedUsers();
+        showToast(`تم حذف "${u.name}"`);
+      }
+
+      function renderAdminLists() {
+        renderEntityList("vesselsList", "vessels", settingsData.vessels);
+        renderEntityList("warehousesList", "warehouses", settingsData.warehouses);
+        renderEntityList("workshopsList", "workshops", settingsData.workshops);
+      }
+
+      function renderEntityList(containerId, key, list) {
+        const box = document.getElementById(containerId);
+        if (!box) return;
+        box.innerHTML = "";
+        list.forEach(name => {
+          const div = document.createElement("div");
+          div.className = "manage-item";
+          div.innerHTML = `
+            <span>${name}</span>
+            <button type="button" class="btn btn-danger btn-sm">حذف</button>
+          `;
+          div.querySelector("button").addEventListener("click", () => removeEntity(key, name));
+          box.appendChild(div);
+        });
+      }
+
+      window.addEntity = function(key, inputId) {
+        const input = document.getElementById(inputId);
+        const val = input.value.trim();
+        if (!val) return showToast("يرجى إدخال الاسم أولاً");
+        if (settingsData[key].includes(val)) return showToast("هذا الاسم موجود مسبقاً");
+
+        settingsData[key] = [...settingsData[key], val];
+        saveJson(STORAGE_KEYS.settings, settingsData);
+        input.value = "";
+        populateDropdowns();
+        renderAdminLists();
+        renderAllReports();
+        showToast("تمت الإضافة بنجاح");
+      };
+
+      function removeEntity(key, name) {
+        if (settingsData[key].length <= 1) return showToast("يجب الإبقاء على عنصر واحد على الأقل");
+        if (!confirm(`هل أنت متأكد من حذف "${name}"؟`)) return;
+
+        settingsData[key] = settingsData[key].filter(x => x !== name);
+        saveJson(STORAGE_KEYS.settings, settingsData);
+        populateDropdowns();
+        renderAdminLists();
+        renderAllReports();
+        showToast("تم الحذف بنجاح");
+      }
+
+      // ================= الفاتورة الرسمية المعتمدة =================
+      function openInvoiceModal(m) {
+        const invNum = m.invoiceSeq || 1542;
+        const bags = tonsToBags(m.tons);
+        const timeStr = m.createdAt ? new Date(m.createdAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "10:30";
+        const plateNum = digitsOnly(m.plate || "");
+
+        document.getElementById("invDateVal").textContent = (m.date || "").replace(/-/g, "/");
+        document.getElementById("invTimeVal").textContent = timeStr;
+        document.getElementById("invNumberVal").textContent = invNum;
+        document.getElementById("invRefCodeVal").textContent = `ف/م 1/${invNum}`;
+        document.getElementById("invClientVal").textContent = m.client || m.destination || "—";
+
+        document.getElementById("invWeightVal").textContent = `${fmtNum(m.tons)} طن`;
+        document.getElementById("invQtyBagsVal").textContent = `${bags.toLocaleString("en-US")} كيس`;
+        document.getElementById("invTotalWeightVal").textContent = `${fmtNum(m.tons)} طن`;
+        document.getElementById("invTotalQtyBagsVal").textContent = `${bags.toLocaleString("en-US")} كيس`;
+
+        let noteLines = [];
+        if (m.driver) noteLines.push(`السائق: ${m.driver}`);
+        if (m.driverPhone) noteLines.push(`هاتف: ${m.driverPhone}`);
+        if (plateNum) noteLines.push(`رقم السيارة: ${plateNum}`);
+        if (m.destination) noteLines.push(`الوجهة: ${m.destination}`);
+        if (m.notes) noteLines.push(m.notes);
+        document.getElementById("invNotesVal").innerHTML = noteLines.length ? noteLines.join("<br/>") : "—";
+
+        document.getElementById("invoiceModal").classList.remove("hidden");
+      }
+
+      window.closeInvoiceModal = function() {
+        document.getElementById("invoiceModal").classList.add("hidden");
+      };
+
+      window.downloadInvoiceImage = async function() {
+        const area = document.getElementById("invoiceCaptureArea");
+        showToast("جاري تجهيز صورة الفاتورة...");
+        const canvas = await html2canvas(area, { scale: 2, useCORS: true, backgroundColor: "#f6f7f2" });
+        const link = document.createElement("a");
+        link.download = `فاتورة_غربال_الشام_${document.getElementById("invNumberVal").textContent}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      };
+
+      function refreshAllViews() {
+        updateKPIs();
+        applyFiltersPage();
+        renderAllReports();
+        renderLogs();
+      }
+
+      // تشغيل فوري مضمون
+      document.getElementById("moveDate").valueAsDate = new Date();
+      populateDropdowns();
+      updateFormFieldsVisibility();
+      renderManagedUsers();
+      renderAdminLists();
+      refreshAllViews();
+    })();
+  </script>
+</body>
+</html>
