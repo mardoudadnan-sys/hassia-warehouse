@@ -927,6 +927,19 @@
           </div>
 
           <div class="section-card">
+            <div class="section-title">استيراد البيانات السابقة من Excel (صلاحية الأدمن عدنان)</div>
+            <p style="margin:0 0 10px; font-size:12.5px; color:#475569; font-weight:600; line-height:1.6;">
+              اختر ملف إكسل (مثل <strong>بيانات باخرة 3</strong> أو <strong>بيانات باخرة 4</strong>) ليتم قراءة شيتات الوارد والتعبئة والصادر تلقائياً وتوحيد أسماء المستودعات (<strong>الجامع، العمري، فرزات، دوار الصخرة</strong>) والورشات.
+            </p>
+            <input type="file" id="excelImportFileInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleExcelImportFile(this)" />
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-excel" style="flex:1;" onclick="document.getElementById('excelImportFileInput').click()">📥 استيراد بيانات من Excel</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="clearAllMovementsConfirm()">تفريغ السجل</button>
+            </div>
+            <div id="excelImportStatus" style="margin-top:8px; font-size:12px; font-weight:700; color:#0f766e;"></div>
+          </div>
+
+          <div class="section-card">
             <div class="section-title">إدارة البواخر (صلاحية الأدمن عدنان)</div>
             <div class="manage-list" id="vesselsList"></div>
             <div class="add-inline">
@@ -1238,7 +1251,8 @@
 
         const matched = managedUsers.find(u =>
           (u.name === uInput || (u.email && u.email.toLowerCase() === uInput.toLowerCase())) &&
-          u.pass === pInput
+     
+     u.pass === pInput
         );
 
         currentUser = matched ? { name: matched.name, role: matched.role || rSel } : { name: uInput, role: rSel };
@@ -2202,6 +2216,225 @@
         link.download = `فاتورة_غربال_الشام_${document.getElementById("invNumberVal").textContent}.png`;
         link.href = canvas.toDataURL("image/png");
         link.click();
+      };
+
+      function normalizeWhName(rawWh) {
+        const s = String(rawWh || "").trim();
+        if (!s) return "الجامع";
+        if (s === "الجامع" || s === "مستودع الجامع" || s === "جامع") return "الجامع";
+        if (s === "العمر" || s === "مستودع العمر" || s === "العمري" || s === "مستودع العمري" || s === "عمر") return "العمري";
+        if (s === "فرزات" || s === "مستودع فرزات") return "فرزات";
+        if (s === "دوار الصخرة" || s === "مستودع دوار الصخرة" || s === "دوار الصخره") return "دوار الصخرة";
+        if (s === "قرميد" || s === "مستودع قرميد") return "قرميد";
+        return s;
+      }
+
+      function normalizeWsName(rawWs) {
+        const s = String(rawWs || "").trim();
+        if (!s) return "ورشة ابو صلاح";
+        if (s.includes("صلاح")) return "ورشة ابو صلاح";
+        if (s.includes("رية") || s.includes("ريه")) return "ورشة ابو رية";
+        if (s.includes("جاسم")) return "ورشة ابو جاسم";
+        return s;
+      }
+
+      function parseExcelDateVal(val) {
+        if (!val && val !== 0) return new Date().toISOString().slice(0, 10);
+        if (val instanceof Date && !isNaN(val.getTime())) {
+          return val.toISOString().slice(0, 10);
+        }
+        if (typeof val === "number" && val > 40000 && val < 60000) {
+          const utcDays = Math.floor(val - 25569);
+          const d = new Date(utcDays * 86400 * 1000);
+          if (!isNaN(d.getTime())) return d.toISOString().slice(0, 10);
+        }
+        const str = String(val).trim();
+        const m = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+        if (m) return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
+        return str || new Date().toISOString().slice(0, 10);
+      }
+
+      function detectVesselFromFileName(fname) {
+        const clean = String(fname || "");
+        const m = clean.match(/باخرة\s*(\d+)/i) || clean.match(/vessel\s*(\d+)/i) || clean.match(/(\d+)/);
+        if (m) return `باخرة ${m[1]}`;
+        return settingsData.vessels[0] || "باخرة 3";
+      }
+
+      window.handleExcelImportFile = async function(inputEl) {
+        const file = inputEl && inputEl.files && inputEl.files[0];
+        if (!file) return;
+        const statusEl = document.getElementById("excelImportStatus");
+        if (statusEl) statusEl.textContent = `جاري قراءة الملف: ${file.name}...`;
+
+        try {
+          const buffer = await file.arrayBuffer();
+          const wb = XLSX.read(buffer, { type: "array" });
+          const vesselName = detectVesselFromFileName(file.name);
+
+          if (vesselName && !settingsData.vessels.includes(vesselName)) {
+            settingsData.vessels = [...settingsData.vessels, vesselName];
+            saveJson(STORAGE_KEYS.settings, settingsData);
+            populateDropdowns();
+          }
+
+          const importedList = [];
+          let seqBase = 1500 + allMovements.filter(x => x.type === "out").length;
+
+          wb.SheetNames.forEach((sheetName) => {
+            const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: "" });
+            if (!rows || rows.length < 2) return;
+
+            const headers = rows[0].map(h => String(h || "").replace(/\s+/g, " ").trim());
+            const sNorm = sheetName.replace(/\s+/g, "").trim();
+
+            let mode = "in";
+            if (sNorm.includes("تعبئة") || sNorm.includes("pack")) mode = "pack";
+            else if (sNorm.includes("صادر") || sNorm.includes("out")) mode = "out";
+            else if (sNorm.includes("وارد") || sNorm.includes("in")) mode = "in";
+
+            const findCol = (keywords, fallbackIdx = -1) => {
+              for (const kw of keywords) {
+                const idx = headers.findIndex(h => h.includes(kw));
+                if (idx !== -1) return idx;
+              }
+              return fallbackIdx;
+            };
+
+            for (let r = 1; r < rows.length; r++) {
+              const row = rows[r];
+              if (!row || row.every(c => String(c || "").trim() === "")) continue;
+
+              if (mode === "in") {
+                const kgIdx = findCol(["الوزن / كغ", "كغ", "الوزن"], 4);
+                const driverIdx = findCol(["اسم السائق", "السائق"], 2);
+                const plateIdx = findCol(["رقم المركبة", "رقم السيارة", "المركبة"], 3);
+                const phoneIdx = findCol(["هاتف السائق", "رقم السائق", "هاتف"], 5);
+                const dateIdx = findCol(["تاريخ الاستلام", "التاريخ"], 6);
+                const whIdx = findCol(["اسم المستودع", "المستودع"], 7);
+                const notesIdx = findCol(["ملاحظات"], 8);
+
+                const rawKg = parseFloat(String(row[kgIdx] || "0").replace(/[^0-9.-]/g, "")) || 0;
+                const tons = Number((rawKg / 1000).toFixed(4));
+                if (!tons && !String(row[driverIdx] || "").trim()) continue;
+
+                const dStr = parseExcelDateVal(row[dateIdx]);
+                importedList.push({
+                  id: `xl_${Date.now()}_${sheetName}_${r}_${Math.random().toString(36).slice(2, 5)}`,
+                  type: "in",
+                  vessel: vesselName,
+                  warehouse: normalizeWhName(row[whIdx]),
+                  tons,
+                  bags: tonsToBags(tons),
+                  date: dStr,
+                  driver: String(row[driverIdx] || "").trim(),
+                  driverPhone: digitsOnly(String(row[phoneIdx] || "")),
+                  plate: digitsOnly(String(row[plateIdx] || "")),
+                  notes: String(row[notesIdx] || "").trim(),
+                  createdBy: currentUser.name || "عدنان",
+                  updatedBy: "",
+                  createdAt: `${dStr}T08:00:00.000Z`
+                });
+              } else if (mode === "pack") {
+                const bagsIdx = findCol(["الكمية / كيس", "كيس", "الكمية"], 2);
+                const tonsIdx = findCol(["الوزن / طن", "الوزن", "طن"], 3);
+                const dateIdx = findCol(["تاريخ التعبئة", "التاريخ"], 4);
+                const wsIdx = findCol(["الورشة", "ورشة"], 5);
+                let whIdx = findCol(["اسم المستودع", "المستودع"], -1);
+                if (whIdx === -1) whIdx = headers.findIndex((h, i) => i > wsIdx && h.includes("ملاحظات"));
+                if (whIdx === -1) whIdx = 6;
+
+                const tons = Number((parseFloat(String(row[tonsIdx] || "0").replace(/[^0-9.-]/g, "")) || 0).toFixed(4));
+                const bagsRaw = parseFloat(String(row[bagsIdx] || "0").replace(/[^0-9.-]/g, "")) || 0;
+                if (!tons && !bagsRaw) continue;
+
+                const dStr = parseExcelDateVal(row[dateIdx]);
+                importedList.push({
+                  id: `xl_${Date.now()}_${sheetName}_${r}_${Math.random().toString(36).slice(2, 5)}`,
+                  type: "pack",
+                  vessel: vesselName,
+                  warehouse: normalizeWhName(row[whIdx]),
+                  tons,
+                  bags: bagsRaw > 0 ? Math.round(bagsRaw) : tonsToBags(tons),
+                  date: dStr,
+                  workshop: normalizeWsName(row[wsIdx]),
+                  notes: "",
+                  createdBy: currentUser.name || "عدنان",
+                  updatedBy: "",
+                  createdAt: `${dStr}T10:00:00.000Z`
+                });
+              } else if (mode === "out") {
+                const invIdx = findCol(["رقم الفاتورة", "فاتورة"], 1);
+                const driverIdx = findCol(["اسم السائق", "السائق"], 3);
+                const plateIdx = findCol(["رقم المركبة", "رقم السيارة", "المركبة"], 4);
+                const tonsIdx = findCol(["الوزن / طن", "الوزن", "طن"], 5);
+                const bagsIdx = findCol(["الكمية / كيس", "كيس", "الكمية"], 6);
+                const destIdx = findCol(["الوجهة", "وجهة"], 7);
+                const phoneIdx = findCol(["هاتف السائق", "رقم السائق", "هاتف"], 8);
+                const dateIdx = findCol(["تاريخ التسليم", "التاريخ"], 9);
+                let whIdx = findCol(["اسم المستودع", "المستودع"], -1);
+                if (whIdx === -1) whIdx = headers.findIndex((h, i) => i > dateIdx && h.includes("ملاحظات"));
+                if (whIdx === -1) whIdx = 10;
+
+                const tons = Number((parseFloat(String(row[tonsIdx] || "0").replace(/[^0-9.-]/g, "")) || 0).toFixed(4));
+                const bagsRaw = parseFloat(String(row[bagsIdx] || "0").replace(/[^0-9.-]/g, "")) || 0;
+                if (!tons && !bagsRaw) continue;
+
+                const dStr = parseExcelDateVal(row[dateIdx]);
+                const invRaw = parseInt(String(row[invIdx] || "").replace(/[^0-9]/g, ""), 10);
+                seqBase += 1;
+                importedList.push({
+                  id: `xl_${Date.now()}_${sheetName}_${r}_${Math.random().toString(36).slice(2, 5)}`,
+                  type: "out",
+                  vessel: vesselName,
+                  warehouse: normalizeWhName(row[whIdx]),
+                  tons,
+                  bags: bagsRaw > 0 ? Math.round(bagsRaw) : tonsToBags(tons),
+                  date: dStr,
+                  driver: String(row[driverIdx] || "").trim(),
+                  driverPhone: digitsOnly(String(row[phoneIdx] || "")),
+                  plate: digitsOnly(String(row[plateIdx] || "")),
+                  client: "",
+                  destination: String(row[destIdx] || "").trim(),
+                  notes: "",
+                  invoiceSeq: !isNaN(invRaw) && invRaw > 0 ? invRaw : seqBase,
+                  createdBy: currentUser.name || "عدنان",
+                  updatedBy: "",
+                  createdAt: `${dStr}T12:00:00.000Z`
+                });
+              }
+            }
+          });
+
+          if (!importedList.length) {
+            if (statusEl) statusEl.textContent = "لم يتم العثور على حركات صالحة في الملف.";
+            return showToast("لم يتم العثور على بيانات صالحة في الملف");
+          }
+
+          allMovements = [...importedList, ...allMovements];
+          saveJson(STORAGE_KEYS.movements, allMovements);
+          refreshAllViews();
+
+          const msg = `تم استيراد ${importedList.length} حركة لـ (${vesselName}) من الملف (${file.name})`;
+          if (statusEl) statusEl.textContent = msg;
+          showToast(msg);
+        } catch (err) {
+          console.error(err);
+          if (statusEl) statusEl.textContent = "حدث خطأ أثناء قراءة ملف الإكسل.";
+          showToast("تعذر قراءة ملف الإكسل");
+        } finally {
+          inputEl.value = "";
+        }
+      };
+
+      window.clearAllMovementsConfirm = function() {
+        if (!confirm("هل أنت متأكد من تفريغ جميع الحركات الحالية؟")) return;
+        allMovements = [];
+        saveJson(STORAGE_KEYS.movements, allMovements);
+        refreshAllViews();
+        const statusEl = document.getElementById("excelImportStatus");
+        if (statusEl) statusEl.textContent = "تم تفريغ سجل الحركات.";
+        showToast("تم تفريغ السجل");
       };
 
       function refreshAllViews() {
