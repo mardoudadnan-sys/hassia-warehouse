@@ -99,6 +99,7 @@
     }
 
     .btn-login:hover { background: var(--green-primary-hover); }
+    .btn-login:disabled { opacity: 0.7; cursor: not-allowed; }
 
     .error-box {
       display: none;
@@ -115,6 +116,7 @@
 
     .sync-status { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 14px; font-size: 12px; font-weight: 600; color: var(--text-muted); }
     .status-dot { width: 9px; height: 9px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px rgba(34, 197, 94, 0.7); }
+    .status-dot.offline { background: #ef4444; box-shadow: 0 0 8px rgba(239, 68, 68, 0.6); }
 
     .footer { text-align: center; margin-top: 22px; font-size: 12px; color: #374151; line-height: 1.7; }
     .footer .version { color: #6b7280; font-size: 11.5px; }
@@ -129,6 +131,23 @@
       padding: 24px;
       text-align: center;
       box-shadow: 0 8px 24px rgba(27, 77, 62, 0.06);
+    }
+
+    .cloud-badge {
+      display: inline-block;
+      margin: 10px 0 18px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+    .cloud-badge.err {
+      background: #fef2f2;
+      color: #991b1b;
+      border-color: #fecaca;
     }
   </style>
 </head>
@@ -205,7 +224,7 @@
           <a href="#" id="forgotPass" class="forgot-link">نسيت كلمة المرور؟</a>
         </div>
 
-        <button type="submit" class="btn-login">
+        <button type="submit" id="loginBtn" class="btn-login">
           <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>
           </svg>
@@ -213,16 +232,18 @@
         </button>
 
         <div class="sync-status">
-          <span class="status-dot"></span>
-          <span>متصل سحابياً — نظام المزامنة الفورية</span>
+          <span id="statusDot" class="status-dot"></span>
+          <span id="statusText">متصل — نظام المزامنة الفورية</span>
         </div>
       </form>
     </div>
   </div>
 
   <div id="dashboardView">
-    <h2 style="color: var(--green-dark); margin-bottom: 10px;">تم تسجيل الدخول بنجاح</h2>
-    <p id="welcomeUser" style="margin-bottom: 18px; font-weight: 600;"></p>
+    <img src="logo.png" alt="شعار شركة غربال الشام" class="logo-img" style="width: 58px;" onerror="this.style.display='none'" />
+    <h2 style="color: var(--green-dark); margin-bottom: 6px;">تم تسجيل الدخول بنجاح</h2>
+    <p id="welcomeUser" style="font-weight: 600; color: #374151;"></p>
+    <div id="cloudStatusBadge" class="cloud-badge">جاري فحص المزامنة السحابية...</div>
     <button id="logoutBtn" class="btn-login" style="background: #dc2626;">تسجيل الخروج</button>
   </div>
 
@@ -231,8 +252,25 @@
     <div class="version">إصدار التطبيق v2.4.0 — نسخة الجوال APK</div>
   </footer>
 
-  <script>
-    // الحسابات الجاهزة للتجربة المباشرة (كلمة المرور الافتراضية 1234)
+  <!-- ربط Firebase و Firestore -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAcysED1Mpri-vmDvONbb8c1jbPOg6hyaw",
+      authDomain: "hassia-warehouse.firebaseapp.com",
+      projectId: "hassia-warehouse",
+      storageBucket: "hassia-warehouse.firebasestorage.app",
+      messagingSenderId: "787585085380",
+      appId: "1:787585085380:web:fdc663e236e9e1e3ecbe91",
+      measurementId: "G-PKCFWH6SJZ"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // الحسابات المعتمدة (كلمة المرور الافتراضية 1234)
     const USERS = {
       "عدنان": { pass: "1234", role: "admin", label: "أمين مستودع (Admin)" },
       "عبد الرحمن": { pass: "1234", role: "operator", label: "مشغل (Operator)" },
@@ -246,20 +284,53 @@
     const loginView = document.getElementById("loginView");
     const dashboardView = document.getElementById("dashboardView");
     const welcomeUser = document.getElementById("welcomeUser");
+    const cloudStatusBadge = document.getElementById("cloudStatusBadge");
+    const statusDot = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
 
     document.getElementById("togglePass").addEventListener("click", () => {
       passwordInput.type = passwordInput.type === "password" ? "text" : "password";
     });
 
-    function showDashboard(name, label) {
+    function updateNetworkUI() {
+      if (navigator.onLine) {
+        statusDot.classList.remove("offline");
+        statusText.textContent = "متصل — نظام المزامنة الفورية";
+      } else {
+        statusDot.classList.add("offline");
+        statusText.textContent = "غير متصل — وضع عدم الاتصال";
+      }
+    }
+    window.addEventListener("online", updateNetworkUI);
+    window.addEventListener("offline", updateNetworkUI);
+    updateNetworkUI();
+
+    // اختبار المزامنة الفورية مع Firestore وتسجيل آخر دخول
+    async function syncLoginToCloud(name, role) {
+      cloudStatusBadge.className = "cloud-badge";
+      cloudStatusBadge.textContent = "جاري فحص المزامنة مع السحابة...";
+      try {
+        await setDoc(doc(db, "system_status", "last_login"), {
+          user: name,
+          role: role,
+          timestamp: serverTimestamp()
+        });
+        cloudStatusBadge.textContent = "متصل ومزامن بنجاح مع Firebase ✅";
+      } catch (err) {
+        cloudStatusBadge.className = "cloud-badge err";
+        cloudStatusBadge.textContent = "تعذر الحفظ في السحابة: " + err.code;
+      }
+    }
+
+    function showDashboard(name, role, label) {
       loginView.style.display = "none";
       dashboardView.style.display = "block";
       welcomeUser.textContent = `مرحباً ${name} — ${label}`;
+      syncLoginToCloud(name, role);
     }
 
-    // التحقق من جلسة محفوظة مسبقاً
     const savedSession = JSON.parse(localStorage.getItem("ghsh_session") || sessionStorage.getItem("ghsh_session") || "null");
-    if (savedSession) showDashboard(savedSession.name, savedSession.label);
+    if (savedSession) showDashboard(savedSession.name, savedSession.role, savedSession.label);
 
     loginForm.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -280,7 +351,7 @@
       if (remember) localStorage.setItem("ghsh_session", sessionData);
       else sessionStorage.setItem("ghsh_session", sessionData);
 
-      showDashboard(name, user.label);
+      showDashboard(name, user.role, user.label);
     });
 
     document.getElementById("logoutBtn").addEventListener("click", () => {
