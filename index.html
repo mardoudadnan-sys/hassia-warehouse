@@ -1249,7 +1249,7 @@
           <div class="form-label">النسخ الاحتياطي والبيانات:</div>
           <button type="button" id="btnExportExcel" class="btn-primary">📥 تصدير نسخة احتياطية كاملة (Excel)</button>
           <div class="admin-only">
-            <label class="form-label" style="margin-top:6px;">استيراد بيانات (صادر + وارد + تعبئة) من ملف Excel:</label>
+            <label class="form-label" style="margin-top:6px;">استيراد بيانات (صادر + وارد + تعبئة) من ملف Excel (يعتمد الباخرة من اسم الملف):</label>
             <input type="file" id="excelImportInput" accept=".xlsx, .xls" class="input-field" style="padding-top:8px;" />
           </div>
           <button type="button" id="btnClearAllMovements" class="btn-primary admin-only" style="background:#991b1b; margin-top:4px;">🗑️ حذف جميع الحركات دفعة واحدة (محلياً وسحابياً)</button>
@@ -1400,7 +1400,72 @@
       "محمود": { pass: "1234", role: "viewer", label: "مراقب (Viewer)" }
     };
 
-    const normalizeWh = (w) => (w === "العمري" ? "العمر" : w);
+    const normalizeWh = (w) => {
+      const s = String(w || "").trim().replace(/^مستودع\s+/i, "");
+      if (!s) return "الجامع";
+      if (s === "العمري") return "العمر";
+      return s;
+    };
+
+    const normalizeWorkshop = (ws) => {
+      const s = String(ws || "").trim();
+      if (!s) return "ورشة أبو صلاح";
+      if (s.includes("صلاح")) return "ورشة أبو صلاح";
+      if (s.includes("رية")) return "ورشة أبو رية";
+      if (s.includes("جاسم")) return "ورشة أبو جاسم";
+      return s;
+    };
+
+    function detectShipFromFilename(fileName, fallbackShip) {
+      const clean = String(fileName || "");
+      const m1 = clean.match(/باخرة\s*(\d+)/i);
+      if (m1 && m1[1]) return `باخرة ${m1[1]}`;
+      const m2 = clean.match(/\b([1-9][0-9]*)\b/);
+      if (m2 && m2[1]) return `باخرة ${m2[1]}`;
+      return fallbackShip || "باخرة 3";
+    }
+
+    function pickField(row, keys) {
+      for (const k of keys) {
+        if (row[k] !== undefined && row[k] !== null && String(row[k]).trim() !== "") {
+          return row[k];
+        }
+      }
+      const rowKeys = Object.keys(row || {});
+      for (const k of keys) {
+        const cleanK = k.replace(/\s+/g, "").toLowerCase();
+        const found = rowKeys.find(rk => rk.replace(/\s+/g, "").toLowerCase() === cleanK);
+        if (found !== undefined && row[found] !== undefined && row[found] !== null && String(row[found]).trim() !== "") {
+          return row[found];
+        }
+      }
+      return undefined;
+    }
+
+    function parseNum(val) {
+      if (typeof val === "number") return isFinite(val) ? val : 0;
+      if (val === undefined || val === null) return 0;
+      const clean = String(val).replace(/,/g, "").replace(/[^\d.-]/g, "").trim();
+      const n = parseFloat(clean);
+      return isFinite(n) ? n : 0;
+    }
+
+    function formatExcelDate(val) {
+      if (!val) return todayStr;
+      if (typeof val === "number" && typeof XLSX !== "undefined" && XLSX.SSF) {
+        const d = XLSX.SSF.parse_date_code(val);
+        if (d && d.y && d.m && d.d) {
+          return `${String(d.y).padStart(4, "0")}-${String(d.m).padStart(2, "0")}-${String(d.d).padStart(2, "0")}`;
+        }
+      }
+      const s = String(val).trim();
+      const isoMatch = s.match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+      if (isoMatch) {
+        return `${isoMatch[1]}-${isoMatch[2].padStart(2, "0")}-${isoMatch[3].padStart(2, "0")}`;
+      }
+      return s.slice(0, 10) || todayStr;
+    }
+
     const todayStr = new Date().toISOString().slice(0, 10);
 
     let currentUser = null;
@@ -1419,7 +1484,7 @@
         : ["الجامع", "العمر", "فرزات", "دوار الصخرة"],
       incoming: (localCache.incoming || []).map(x => ({ ...x, warehouse: normalizeWh(x.warehouse) })),
       outgoing: (localCache.outgoing || []).map(x => ({ ...x, warehouse: normalizeWh(x.warehouse) })),
-      workshops: (localCache.workshops || []).map(x => ({ ...x, warehouse: normalizeWh(x.warehouse) }))
+      workshops: (localCache.workshops || []).map(x => ({ ...x, warehouse: normalizeWh(x.warehouse), workshop: normalizeWorkshop(x.workshop) }))
     };
 
     function saveLocalBackup() {
@@ -1472,7 +1537,6 @@
       document.getElementById("workshopForm").style.display = type === "workshop" ? "block" : "none";
     };
 
-    // تحديث قوائم الإكمال التلقائي للسائقين واللوحات والأرقام
     function updateDriverAutocomplete() {
       const st = window.ghState;
       const drivers = new Set();
@@ -1493,7 +1557,6 @@
       if (plList) plList.innerHTML = Array.from(plates).map(v => `<option value="${v}"></option>`).join("");
     }
 
-    // التحقق من تكرار رقم الفاتورة وعرض تنبيه فوري
     function checkDuplicateInvoiceHint() {
       const invInput = document.getElementById("outInvoice");
       const hint = document.getElementById("outInvoiceDupHint");
@@ -1514,7 +1577,6 @@
       }
     }
 
-    // ملخص حركة اليوم
     function renderDailySummary() {
       const box = document.getElementById("dailySummaryBox");
       if (!box) return;
@@ -1548,14 +1610,12 @@
       `;
     }
 
-    // لوحة التحذيرات والمطابقة الرقمية للمراجعة والتعديل اليدوي
     function renderAuditWarnings() {
       const area = document.getElementById("auditWarningsArea");
       if (!area) return;
       const st = window.ghState;
       const warnings = [];
 
-      // 1. فحص تجاوز الأرصدة لكل باخرة ومستودع
       st.ships.forEach(ship => {
         st.warehouses.forEach(wh => {
           const wIn = st.incoming.filter(x => x.ship === ship && normalizeWh(x.warehouse) === wh).reduce((a, b) => a + (Number(b.tons) || 0), 0);
@@ -1583,7 +1643,6 @@
         });
       });
 
-      // 2. فحص تكرار أرقام الفواتير في الصادر
       const invMap = {};
       st.outgoing.forEach(o => {
         const inv = String(o.invoice || "").trim();
@@ -1600,7 +1659,6 @@
         }
       });
 
-      // 3. فحص فروقات التحويل بين الأكياس والطن في ورشات التعبئة
       st.workshops.forEach(w => {
         const bags = Number(w.bags || 0);
         const tons = Number(w.tons || 0);
@@ -1612,7 +1670,6 @@
         }
       });
 
-      // 4. فحص الحركات غير المزامنة سحابياً بعد
       const pendingCount = [...st.outgoing, ...st.incoming, ...st.workshops].filter(x => String(x.id || "").startsWith("local_")).length;
       if (pendingCount > 0) {
         warnings.push({
@@ -1728,7 +1785,7 @@
         } else if (mode === "workshops_report") {
           const wsList = ["ورشة أبو صلاح", "ورشة أبو رية", "ورشة أبو جاسم"];
           const rows = wsList.map(wn => {
-            const t = st.workshops.filter(x => x.workshop === wn).reduce((a, b) => a + (Number(b.tons) || 0), 0);
+            const t = st.workshops.filter(x => normalizeWorkshop(x.workshop) === wn).reduce((a, b) => a + (Number(b.tons) || 0), 0);
             return `<tr><td>${wn}</td><td>${fmtInt(t * 20)} كيس</td><td>${fmt(t)} طن</td></tr>`;
           }).join("");
           const totWs = st.workshops.reduce((a, b) => a + (Number(b.tons) || 0), 0);
@@ -1776,7 +1833,6 @@
       }
     };
 
-    // بناء نص رسالة الواتساب لحركة الصادر (بدون رقم الفاتورة واسم العميل)
     function formatOutgoingWhatsAppText(item) {
       const bagsCount = fmtInt(item.bags || (Number(item.tons || 0) * 20));
       const lines = [
@@ -1865,7 +1921,7 @@
               <span class="badge badge-ws">[تعبئة]</span>
               <span>${item.date || ""} | ${item.time || ""}</span>
             </div>
-            <div class="log-title">${item.workshop} — مستودع ${normalizeWh(item.warehouse)} (${item.ship || ""})</div>
+            <div class="log-title">${normalizeWorkshop(item.workshop)} — مستودع ${normalizeWh(item.warehouse)} (${item.ship || ""})</div>
             <div class="log-meta">الكمية المعبأة: <b>${fmtInt(item.bags || item.tons * 20)} كيس</b> (${fmt(item.tons)} طن)</div>
             <div class="log-audit">
               <span>بواسطة: ${createdBy}</span>
@@ -1946,7 +2002,7 @@
       }
 
       if (wsSel !== "all") {
-        list = list.filter(x => x.type === "workshop" && x.workshop === wsSel);
+        list = list.filter(x => x.type === "workshop" && normalizeWorkshop(x.workshop) === wsSel);
       }
 
       if (dFrom) {
@@ -2254,7 +2310,7 @@
       const btn = document.getElementById("btnSaveWorkshop");
       const tons = Number((bags / 20).toFixed(3));
       const data = {
-        workshop: document.getElementById("wsName").value,
+        workshop: normalizeWorkshop(document.getElementById("wsName").value),
         warehouse: normalizeWh(document.getElementById("wsWarehouse").value || st.warehouses[0] || "الجامع"),
         ship: document.getElementById("wsShip").value || st.ships[0] || "باخرة 3",
         bags,
@@ -2703,7 +2759,7 @@
         "الطن": i.tons, "السائق": i.driver, "هاتف السائق": i.driverPhone, "السيارة": i.plate, "بواسطة": i.by
       })));
       const wsWork = XLSX.utils.json_to_sheet(st.workshops.map(w => ({
-        "التاريخ": w.date, "الورشة": w.workshop, "المستودع": normalizeWh(w.warehouse), "الباخرة": w.ship,
+        "التاريخ": w.date, "الورشة": normalizeWorkshop(w.workshop), "المستودع": normalizeWh(w.warehouse), "الباخرة": w.ship,
         "الأكياس": w.bags, "الطن": w.tons, "بواسطة": w.by
       })));
       XLSX.utils.book_append_sheet(wb, wsOut, "الصادر");
@@ -2888,14 +2944,21 @@
         if (!isFullAdmin()) return alert("استيراد البيانات متاح للأدمن (عدنان) فقط.");
         const file = e.target.files[0];
         if (!file) return;
-        showFeedback("importStatusBox", "⏳ جاري قراءة الأوراق الثلاث واستيراد البيانات...", false);
+        showFeedback("importStatusBox", "⏳ جاري قراءة الملف واعتماد الباخرة من اسم الملف واستيراد البيانات...", false);
 
         const reader = new FileReader();
         reader.onload = async (evt) => {
           try {
             const wb = XLSX.read(evt.target.result, { type: "binary" });
             const st = window.ghState;
+            const defaultShip = st.ships[0] || "باخرة 3";
+            const detectedShip = detectShipFromFilename(file.name, defaultShip);
+            if (!st.ships.includes(detectedShip)) {
+              st.ships = [...st.ships, detectedShip];
+            }
+
             let countOut = 0, countIn = 0, countWs = 0;
+            const discoveredWh = new Set(st.warehouses);
 
             const findSheet = (candidates, fallbackIdx = null) => {
               for (const name of wb.SheetNames) {
@@ -2908,27 +2971,42 @@
               return null;
             };
 
+            const resolveWh = (row) => {
+              const directWh = pickField(row, ["اسم المستودع", "المستودع", "warehouse"]);
+              if (directWh !== undefined) return normalizeWh(directWh);
+              const notesVal = pickField(row, ["ملاحظات", "ملاحظات.1", "notes"]);
+              if (notesVal !== undefined) {
+                const nStr = String(notesVal).trim();
+                if (nStr) return normalizeWh(nStr);
+              }
+              return normalizeWh(st.warehouses[0] || "الجامع");
+            };
+
             const outSheet = findSheet(["الصادر", "صادر"], 0);
             if (outSheet) {
-              const rows = XLSX.utils.sheet_to_json(outSheet);
+              const rows = XLSX.utils.sheet_to_json(outSheet, { defval: "" });
               for (const r of rows) {
-                const tons = parseFloat(r["الطن"] || r["tons"] || 0);
-                if (tons > 0) {
-                  const rawPhone = String(r["هاتف السائق"] || "0000000000").replace(/[^0-9]/g, "");
+                const tons = parseNum(pickField(r, ["الوزن\n/ طن /", "الوزن / طن /", "الوزن بالطن", "الطن", "tons"]));
+                const bagsRaw = parseNum(pickField(r, ["الكمية\n/ كيس /", "الكمية / كيس /", "الأكياس", "bags"]));
+                const finalTons = tons > 0 ? tons : (bagsRaw > 0 ? Number((bagsRaw / 20).toFixed(3)) : 0);
+                if (finalTons > 0) {
+                  const rawPhone = String(pickField(r, ["هاتف السائق", "هاتف", "phone"]) || "0000000000").replace(/[^0-9]/g, "");
+                  const whName = resolveWh(r);
+                  discoveredWh.add(whName);
                   const payload = {
-                    date: r["التاريخ"] || todayStr,
-                    invoice: String(r["رقم الفاتورة"] || "-"),
-                    client: r["العميل"] || "-",
-                    dest: r["الوجهة"] || "-",
-                    ship: r["الباخرة"] || st.ships[0] || "باخرة 3",
-                    warehouse: normalizeWh(r["المستودع"] || st.warehouses[0] || "الجامع"),
-                    tons,
-                    bags: Math.round(tons * 20),
-                    driver: r["السائق"] || "-",
+                    date: formatExcelDate(pickField(r, ["تاريخ التسليم", "التاريخ", "date"])),
+                    invoice: String(pickField(r, ["رقم\nالفاتورة", "رقم الفاتورة", "الفاتورة", "invoice"]) || "-").trim() || "-",
+                    client: String(pickField(r, ["اسم العميل", "العميل", "client"]) || "-").trim() || "-",
+                    dest: String(pickField(r, ["الوجهة", "dest"]) || "-").trim() || "-",
+                    ship: detectedShip,
+                    warehouse: whName,
+                    tons: finalTons,
+                    bags: bagsRaw > 0 ? Math.round(bagsRaw) : Math.round(finalTons * 20),
+                    driver: String(pickField(r, ["اسم السائق", "السائق", "driver"]) || "-").trim() || "-",
                     driverPhone: rawPhone.length === 10 ? rawPhone : "0000000000",
-                    plate: r["السيارة"] || "-",
-                    notes: r["ملاحظات"] || "",
-                    by: r["بواسطة"] || currentUser?.name || "عدنان",
+                    plate: String(pickField(r, ["رقم المركبة", "السيارة", "رقم السيارة", "plate"]) || "-").trim() || "-",
+                    notes: String(pickField(r, ["ملاحظات", "notes"]) || "").trim(),
+                    by: String(pickField(r, ["بواسطة", "by"]) || currentUser?.name || "عدنان").trim(),
                     ts: Date.now() + Math.floor(Math.random() * 10000)
                   };
                   const tempId = "local_out_" + Math.random().toString(36).slice(2);
@@ -2947,23 +3025,27 @@
 
             const inSheet = findSheet(["الوارد", "وارد"], null);
             if (inSheet) {
-              const rows = XLSX.utils.sheet_to_json(inSheet);
+              const rows = XLSX.utils.sheet_to_json(inSheet, { defval: "" });
               for (const r of rows) {
-                const tons = parseFloat(r["الطن"] || r["tons"] || 0);
-                if (tons > 0) {
-                  const rawPhone = String(r["هاتف السائق"] || "0000000000").replace(/[^0-9]/g, "");
+                const kgVal = parseNum(pickField(r, ["الوزن\n/ كغ /", "الوزن / كغ /", "الوزن بالكيلوغرام", "الوزن"]));
+                const tonVal = parseNum(pickField(r, ["الوزن\n/ طن /", "الوزن / طن /", "الطن", "tons"]));
+                const finalTons = kgVal > 0 ? Number((kgVal / 1000).toFixed(3)) : tonVal;
+                if (finalTons > 0) {
+                  const rawPhone = String(pickField(r, ["هاتف السائق", "هاتف", "phone"]) || "0000000000").replace(/[^0-9]/g, "");
+                  const whName = resolveWh(r);
+                  discoveredWh.add(whName);
                   const payload = {
-                    date: r["التاريخ"] || todayStr,
-                    ship: r["الباخرة"] || st.ships[0] || "باخرة 3",
-                    warehouse: normalizeWh(r["المستودع"] || st.warehouses[0] || "الجامع"),
-                    origin: r["الوجهة"] || r["المصدر"] || "من طرطوس",
-                    tons,
-                    bags: Math.round(tons * 20),
-                    driver: r["السائق"] || "-",
+                    date: formatExcelDate(pickField(r, ["تاريخ الاستلام", "التاريخ", "date"])),
+                    ship: detectedShip,
+                    warehouse: whName,
+                    origin: String(pickField(r, ["الوجهة", "المصدر", "origin"]) || "من طرطوس").trim() || "من طرطوس",
+                    tons: finalTons,
+                    bags: Math.round(finalTons * 20),
+                    driver: String(pickField(r, ["اسم السائق", "السائق", "driver"]) || "-").trim() || "-",
                     driverPhone: rawPhone.length === 10 ? rawPhone : "0000000000",
-                    plate: r["السيارة"] || "-",
-                    notes: r["ملاحظات"] || "",
-                    by: r["بواسطة"] || currentUser?.name || "عدنان",
+                    plate: String(pickField(r, ["رقم المركبة", "السيارة", "رقم السيارة", "plate"]) || "-").trim() || "-",
+                    notes: String(pickField(r, ["ملاحظات", "notes"]) || "").trim(),
+                    by: String(pickField(r, ["بواسطة", "by"]) || currentUser?.name || "عدنان").trim(),
                     ts: Date.now() + Math.floor(Math.random() * 10000)
                   };
                   const tempId = "local_in_" + Math.random().toString(36).slice(2);
@@ -2982,21 +3064,23 @@
 
             const wsSheet = findSheet(["التعبئة", "تعبئة", "ورشات"], null);
             if (wsSheet) {
-              const rows = XLSX.utils.sheet_to_json(wsSheet);
+              const rows = XLSX.utils.sheet_to_json(wsSheet, { defval: "" });
               for (const r of rows) {
-                const rawBags = parseInt(r["الأكياس"] || r["bags"] || 0, 10);
-                const rawTons = parseFloat(r["الطن"] || r["tons"] || 0);
-                const bags = rawBags > 0 ? rawBags : Math.round(rawTons * 20);
+                const rawBags = parseNum(pickField(r, ["الكمية\n/ كيس /", "الكمية / كيس /", "الأكياس", "bags"]));
+                const rawTons = parseNum(pickField(r, ["الوزن\n/ طن /", "الوزن / طن /", "الطن", "tons"]));
+                const bags = rawBags > 0 ? Math.round(rawBags) : Math.round(rawTons * 20);
                 const tons = rawTons > 0 ? rawTons : Number((bags / 20).toFixed(3));
                 if (bags > 0 || tons > 0) {
+                  const whName = resolveWh(r);
+                  discoveredWh.add(whName);
                   const payload = {
-                    date: r["التاريخ"] || todayStr,
-                    workshop: r["الورشة"] || "ورشة أبو صلاح",
-                    warehouse: normalizeWh(r["المستودع"] || st.warehouses[0] || "الجامع"),
-                    ship: r["الباخرة"] || st.ships[0] || "باخرة 3",
+                    date: formatExcelDate(pickField(r, ["تاريخ التعبئة", "التاريخ", "date"])),
+                    workshop: normalizeWorkshop(pickField(r, ["الورشة", "workshop"])),
+                    warehouse: whName,
+                    ship: detectedShip,
                     bags,
                     tons,
-                    by: r["بواسطة"] || currentUser?.name || "عدنان",
+                    by: String(pickField(r, ["بواسطة", "by"]) || currentUser?.name || "عدنان").trim(),
                     ts: Date.now() + Math.floor(Math.random() * 10000)
                   };
                   const tempId = "local_ws_" + Math.random().toString(36).slice(2);
@@ -3013,12 +3097,13 @@
               }
             }
 
+            st.warehouses = Array.from(discoveredWh);
             saveLocalBackup();
             renderAllUI();
             const totalImported = countOut + countIn + countWs;
             showFeedback(
               "importStatusBox",
-              `✅ تم استيراد ${totalImported} حركة بنجاح (${countOut} صادر، ${countIn} وارد، ${countWs} تعبئة) وتحديث السجل والتقارير.`,
+              `✅ تم استيراد ${totalImported} حركة للـ (${detectedShip}) بنجاح (${countOut} صادر، ${countIn} وارد، ${countWs} تعبئة) وتحديث السجل والتقارير.`,
               false
             );
             e.target.value = "";
@@ -3056,7 +3141,10 @@
 
       const app = initializeApp(firebaseConfig);
       const db = getFirestore(app);
-      const normWh = (w) => (w === "العمري" ? "العمر" : w);
+      const normWh = (w) => {
+        const s = String(w || "").trim().replace(/^مستودع\s+/i, "");
+        return s === "العمري" ? "العمر" : (s || "الجامع");
+      };
 
       function mergeCloudDocs(localList, cloudDocs, typeName) {
         const cloudList = cloudDocs.map(d => ({
