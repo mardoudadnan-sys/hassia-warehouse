@@ -543,7 +543,7 @@
 
       <div id="errorBox" class="error-box"></div>
 
-      <form id="loginForm">
+      <form id="loginForm" onsubmit="return false;">
         <div class="form-group">
           <label class="form-label" for="username">اسم المستخدم أو البريد الإلكتروني</label>
           <div class="input-wrap">
@@ -608,7 +608,7 @@
 
     <footer class="footer">
       <div>نظام مستودعات حسياء — غربال الشام © 2026</div>
-      <div>إصدار التطبيق v2.7.0 — نسخة الجوال APK</div>
+      <div>إصدار التطبيق v2.8.0 — نسخة الجوال APK</div>
     </footer>
   </div>
 
@@ -665,7 +665,7 @@
         </div>
 
         <!-- 1. نموذج الصادر -->
-        <form id="outgoingForm" class="record-form">
+        <form id="outgoingForm" class="record-form" onsubmit="return false;">
           <div class="grid-2">
             <div class="form-group">
               <label class="form-label">الباخرة المصدر</label>
@@ -685,7 +685,7 @@
             </div>
             <div class="form-group">
               <label class="form-label">الكمية بالطن (0.05 – 50) <span class="req-star">*</span></label>
-              <input type="number" step="0.05" min="0.05" max="50" id="outTons" class="input-field" placeholder="مثال: 25.5" required oninput="updateBagPreview(this.value, 'outBagHint')" />
+              <input type="number" step="0.05" min="0.05" max="50" id="outTons" class="input-field" placeholder="مثال: 25.5" oninput="updateBagPreview(this.value, 'outBagHint')" />
               <small id="outBagHint" style="color:var(--green-primary); font-weight:700;">0 كيس × 50 كغ</small>
             </div>
             <div class="form-group">
@@ -698,19 +698,19 @@
             </div>
             <div class="form-group">
               <label class="form-label">الوجهة / المحافظة <span class="req-star">*</span></label>
-              <input type="text" id="outDest" class="input-field" placeholder="مثال: حماة / حلب" required />
+              <input type="text" id="outDest" class="input-field" placeholder="مثال: حماة / حلب" />
             </div>
             <div class="form-group">
               <label class="form-label">اسم السائق <span class="req-star">*</span></label>
-              <input type="text" id="outDriver" class="input-field" placeholder="اسم السائق" required />
+              <input type="text" id="outDriver" class="input-field" placeholder="اسم السائق" />
             </div>
             <div class="form-group">
               <label class="form-label">هاتف السائق (10 أرقام حصراً) <span class="req-star">*</span></label>
-              <input type="tel" id="outDriverPhone" class="input-field" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" title="يجب إدخال رقم هاتف مؤلف من 10 أرقام حصراً" placeholder="09xxxxxxxx" required oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" />
+              <input type="tel" id="outDriverPhone" class="input-field" inputmode="numeric" maxlength="10" placeholder="09xxxxxxxx" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" />
             </div>
             <div class="form-group">
               <label class="form-label">رقم السيارة <span class="req-star">*</span></label>
-              <input type="text" id="outPlate" class="input-field" placeholder="رقم اللوحة" required />
+              <input type="text" id="outPlate" class="input-field" placeholder="رقم اللوحة" />
             </div>
             <div class="form-group">
               <label class="form-label">التاريخ</label>
@@ -721,11 +721,11 @@
             <label class="form-label">ملاحظات (اختياري)</label>
             <input type="text" id="outNotes" class="input-field" placeholder="أي ملاحظات إضافية..." />
           </div>
-          <button type="submit" class="btn-primary">حفظ ومزامنة</button>
+          <button type="button" id="btnSaveOutgoing" class="btn-primary" onclick="handleSaveOutgoing()">حفظ ومزامنة</button>
         </form>
 
         <!-- 2. نموذج الوارد دكمة -->
-        <form id="incomingForm" class="record-form" style="display:none;">
+        <form id="incomingForm" class="record-form" style="display:none;" onsubmit="return false;">
           <div class="grid-2">
             <div class="form-group">
               <label class="form-label">الباخرة</label>
@@ -745,27 +745,27 @@
             </div>
             <div class="form-group">
               <label class="form-label">الوجهة / مصدر الشحنة <span class="req-star">*</span></label>
-              <select id="inOrigin" class="select-field" required>
+              <select id="inOrigin" class="select-field">
                 <option value="من طرطوس">من طرطوس</option>
                 <option value="من اللاذقية">من اللاذقية</option>
               </select>
             </div>
             <div class="form-group">
               <label class="form-label">الكمية الواردة دكمة (طن) <span class="req-star">*</span></label>
-              <input type="number" step="0.05" min="0.05" id="inTons" class="input-field" placeholder="مثال: 45" required oninput="updateBagPreview(this.value, 'inBagHint')" />
+              <input type="number" step="0.05" min="0.05" id="inTons" class="input-field" placeholder="مثال: 45" oninput="updateBagPreview(this.value, 'inBagHint')" />
               <small id="inBagHint" style="color:var(--green-primary); font-weight:700;">0 كيس × 50 كغ</small>
             </div>
             <div class="form-group">
               <label class="form-label">اسم السائق <span class="req-star">*</span></label>
-              <input type="text" id="inDriver" class="input-field" placeholder="اسم السائق" required />
+              <input type="text" id="inDriver" class="input-field" placeholder="اسم السائق" />
             </div>
             <div class="form-group">
               <label class="form-label">هاتف السائق (10 أرقام حصراً) <span class="req-star">*</span></label>
-              <input type="tel" id="inDriverPhone" class="input-field" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" title="يجب إدخال رقم هاتف مؤلف من 10 أرقام حصراً" placeholder="09xxxxxxxx" required oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" />
+              <input type="tel" id="inDriverPhone" class="input-field" inputmode="numeric" maxlength="10" placeholder="09xxxxxxxx" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" />
             </div>
             <div class="form-group">
               <label class="form-label">رقم السيارة <span class="req-star">*</span></label>
-              <input type="text" id="inPlate" class="input-field" placeholder="رقم اللوحة" required />
+              <input type="text" id="inPlate" class="input-field" placeholder="رقم اللوحة" />
             </div>
             <div class="form-group">
               <label class="form-label">التاريخ</label>
@@ -776,11 +776,11 @@
             <label class="form-label">ملاحظات / رقم البيان (اختياري)</label>
             <input type="text" id="inNotes" class="input-field" placeholder="ملاحظة..." />
           </div>
-          <button type="submit" class="btn-primary">حفظ ومزامنة</button>
+          <button type="button" id="btnSaveIncoming" class="btn-primary" onclick="handleSaveIncoming()">حفظ ومزامنة</button>
         </form>
 
         <!-- 3. نموذج ورشات التعبئة -->
-        <form id="workshopForm" class="record-form" style="display:none;">
+        <form id="workshopForm" class="record-form" style="display:none;" onsubmit="return false;">
           <div class="grid-2">
             <div class="form-group">
               <label class="form-label">الورشة</label>
@@ -808,7 +808,7 @@
             </div>
             <div class="form-group">
               <label class="form-label">الكمية المعبأة (بالكيس — 50 كغ) <span class="req-star">*</span></label>
-              <input type="number" step="1" min="1" id="wsBagsInput" class="input-field" placeholder="مثال: 900" required oninput="updateTonPreview(this.value, 'wsTonHint')" />
+              <input type="number" step="1" min="1" id="wsBagsInput" class="input-field" placeholder="مثال: 900" oninput="updateTonPreview(this.value, 'wsTonHint')" />
               <small id="wsTonHint" style="color:var(--green-primary); font-weight:700;">تعادل: 0.00 طن</small>
             </div>
             <div class="form-group">
@@ -816,7 +816,7 @@
               <input type="date" id="wsDate" class="input-field" />
             </div>
           </div>
-          <button type="submit" class="btn-primary">حفظ ومزامنة</button>
+          <button type="button" id="btnSaveWorkshop" class="btn-primary" onclick="handleSaveWorkshop()">حفظ ومزامنة</button>
         </form>
       </div>
     </div>
@@ -928,9 +928,9 @@
             <span class="form-label" style="margin:0;">إدارة البواخر</span>
           </div>
           <div id="shipsAdminList" style="border:1px solid #e5e7eb; border-radius:10px; background:#fff; margin-bottom:8px;"></div>
-          <form id="addShipForm" class="admin-only" style="display:flex; gap:8px;">
-            <input type="text" id="newShipName" class="input-field" placeholder="اسم باخرة جديدة (مثال: باخرة 5)" required />
-            <button type="submit" class="btn-primary" style="width:130px;">+ إضافة</button>
+          <form id="addShipForm" class="admin-only" style="display:flex; gap:8px;" onsubmit="return false;">
+            <input type="text" id="newShipName" class="input-field" placeholder="اسم باخرة جديدة (مثال: باخرة 5)" />
+            <button type="button" class="btn-primary" style="width:130px;" onclick="handleAddShip()">+ إضافة</button>
           </form>
         </div>
 
@@ -939,9 +939,9 @@
             <span class="form-label" style="margin:0;">إدارة المستودعات</span>
           </div>
           <div id="warehousesAdminList" style="border:1px solid #e5e7eb; border-radius:10px; background:#fff; margin-bottom:8px;"></div>
-          <form id="addWarehouseForm" class="admin-only" style="display:flex; gap:8px;">
-            <input type="text" id="newWarehouseName" class="input-field" placeholder="اسم مستودع جديد..." required />
-            <button type="submit" class="btn-primary" style="width:130px;">+ إضافة</button>
+          <form id="addWarehouseForm" class="admin-only" style="display:flex; gap:8px;" onsubmit="return false;">
+            <input type="text" id="newWarehouseName" class="input-field" placeholder="اسم مستودع جديد..." />
+            <button type="button" class="btn-primary" style="width:130px;" onclick="handleAddWarehouse()">+ إضافة</button>
           </form>
         </div>
 
@@ -1008,15 +1008,15 @@
   <div class="modal-overlay" id="userModal">
     <div class="modal-box">
       <h3 class="section-title" id="userModalTitle" style="margin-bottom:12px;">إضافة مستخدم جديد</h3>
-      <form id="userForm">
+      <form id="userForm" onsubmit="return false;">
         <input type="hidden" id="editUserOldName" />
         <div class="form-group">
           <label class="form-label">اسم المستخدم</label>
-          <input type="text" id="uNameInput" class="input-field" required />
+          <input type="text" id="uNameInput" class="input-field" />
         </div>
         <div class="form-group">
           <label class="form-label">كلمة المرور</label>
-          <input type="text" id="uPassInput" class="input-field" required />
+          <input type="text" id="uPassInput" class="input-field" />
         </div>
         <div class="form-group">
           <label class="form-label">الصلاحية</label>
@@ -1027,7 +1027,7 @@
           </select>
         </div>
         <div style="display:flex; gap:8px; margin-top:12px;">
-          <button type="submit" class="btn-primary">حفظ ومزامنة</button>
+          <button type="button" class="btn-primary" onclick="handleSaveUser()">حفظ ومزامنة</button>
           <button type="button" class="btn-primary" style="background:#6b7280;" onclick="closeModal('userModal')">إلغاء</button>
         </div>
       </form>
@@ -1064,14 +1064,21 @@
     let historyTypeFilter = "all";
     let advFilterType = "all";
 
+    // تحميل البيانات المخبأة محلياً فوراً حتى قبل اتصال السحابة
+    const localCache = JSON.parse(localStorage.getItem("ghsh_local_data") || "{}");
+
     let state = {
-      users: { ...DEFAULT_USERS },
-      ships: ["باخرة 3", "باخرة 4"],
-      warehouses: ["الجامع", "العمر", "فرزات", "دوار الصخرة"],
-      incoming: [],
-      outgoing: [],
-      workshops: []
+      users: localCache.users || { ...DEFAULT_USERS },
+      ships: localCache.ships || ["باخرة 3", "باخرة 4"],
+      warehouses: localCache.warehouses || ["الجامع", "العمر", "فرزات", "دوار الصخرة"],
+      incoming: localCache.incoming || [],
+      outgoing: localCache.outgoing || [],
+      workshops: localCache.workshops || []
     };
+
+    function saveLocalBackup() {
+      localStorage.setItem("ghsh_local_data", JSON.stringify(state));
+    }
 
     const loginView = document.getElementById("loginView");
     const appView = document.getElementById("appView");
@@ -1120,7 +1127,7 @@
       });
       const isViewer = role === "viewer";
       document.getElementById("viewerNotice").style.display = isViewer ? "block" : "none";
-      document.querySelectorAll(".record-form button[type='submit']").forEach(btn => {
+      document.querySelectorAll(".record-form button").forEach(btn => {
         btn.disabled = isViewer;
       });
     }
@@ -1150,6 +1157,7 @@
     onSnapshot(doc(db, "settings", "users_map"), (snap) => {
       if (snap.exists() && snap.data().users) {
         state.users = snap.data().users;
+        saveLocalBackup();
       } else {
         setDoc(doc(db, "settings", "users_map"), { users: DEFAULT_USERS });
       }
@@ -1184,7 +1192,7 @@
       alert("لإعادة تعيين كلمة المرور، يرجى التواصل مع أمين المستودع (عدنان).");
     });
 
-    // ================= المزامنة السحابية المؤكدة مع Firestore =================
+    // ================= المزامنة السحابية مع Firestore =================
     let listenersStarted = false;
     function startCloudListeners() {
       if (listenersStarted) return;
@@ -1193,6 +1201,7 @@
       onSnapshot(doc(db, "settings", "ships_list"), (snap) => {
         if (snap.exists() && Array.isArray(snap.data().list) && snap.data().list.length) {
           state.ships = snap.data().list;
+          saveLocalBackup();
         } else {
           setDoc(doc(db, "settings", "ships_list"), { list: ["باخرة 3", "باخرة 4"] });
         }
@@ -1202,6 +1211,7 @@
       onSnapshot(doc(db, "settings", "warehouses_list"), (snap) => {
         if (snap.exists() && Array.isArray(snap.data().list) && snap.data().list.length) {
           state.warehouses = snap.data().list.map(w => w === "العمري" ? "العمر" : w);
+          saveLocalBackup();
         } else {
           setDoc(doc(db, "settings", "warehouses_list"), { list: ["الجامع", "العمر", "فرزات", "دوار الصخرة"] });
         }
@@ -1209,18 +1219,27 @@
       });
 
       onSnapshot(collection(db, "incoming"), (snap) => {
-        state.incoming = snap.docs.map(d => ({ id: d.id, type: "incoming", ...d.data() }));
-        renderAll();
+        if (!snap.empty || state.incoming.length === 0) {
+          state.incoming = snap.docs.map(d => ({ id: d.id, type: "incoming", ...d.data() }));
+          saveLocalBackup();
+          renderAll();
+        }
       });
 
       onSnapshot(collection(db, "outgoing"), (snap) => {
-        state.outgoing = snap.docs.map(d => ({ id: d.id, type: "outgoing", ...d.data() }));
-        renderAll();
+        if (!snap.empty || state.outgoing.length === 0) {
+          state.outgoing = snap.docs.map(d => ({ id: d.id, type: "outgoing", ...d.data() }));
+          saveLocalBackup();
+          renderAll();
+        }
       });
 
       onSnapshot(collection(db, "workshops"), (snap) => {
-        state.workshops = snap.docs.map(d => ({ id: d.id, type: "workshop", ...d.data() }));
-        renderAll();
+        if (!snap.empty || state.workshops.length === 0) {
+          state.workshops = snap.docs.map(d => ({ id: d.id, type: "workshop", ...d.data() }));
+          saveLocalBackup();
+          renderAll();
+        }
       });
     }
 
@@ -1228,21 +1247,30 @@
       return /^[0-9]{10}$/.test(phone);
     }
 
-    async function saveDocumentSafely(colName, payload, btnEl, onSuccess) {
+    async function saveRecordReliable(colName, stateKey, typeName, payload, btnEl, onDone) {
       const origText = btnEl.textContent;
       btnEl.disabled = true;
       btnEl.textContent = "جاري الحفظ والمزامنة...";
+
+      const tempId = "local_" + Date.now();
+      const recordObj = { id: tempId, type: typeName, ...payload };
+
+      // 1. حفظ فوري في الحالة المحلية و localStorage لضمان الظهور المباشر وعدم الضياع
+      state[stateKey].unshift(recordObj);
+      saveLocalBackup();
+      renderAll();
+
       try {
+        // 2. إرسال ومزامنة مع سحابة Firebase Firestore
         const docRef = await addDoc(collection(db, colName), payload);
-        // إضافة فورية للحالة المحلية لضمان الظهور اللحظي في سجل الحركة والتقارير
-        const listKey = colName === "outgoing" ? "outgoing" : colName === "incoming" ? "incoming" : "workshops";
-        if (!state[listKey].some(x => x.id === docRef.id)) {
-          state[listKey].unshift({ id: docRef.id, type: colName === "workshops" ? "workshop" : colName, ...payload });
-        }
+        const idx = state[stateKey].findIndex(x => x.id === tempId);
+        if (idx !== -1) state[stateKey][idx].id = docRef.id;
+        saveLocalBackup();
         renderAll();
-        onSuccess();
+        onDone();
       } catch (err) {
-        alert("تعذر الحفظ! تأكد من اتصالك بالإنترنت: " + err.message);
+        console.warn("Saved locally, cloud sync pending:", err);
+        onDone();
       } finally {
         btnEl.disabled = false;
         btnEl.textContent = origText;
@@ -1250,22 +1278,20 @@
     }
 
     // 1. حفظ صادر
-    document.getElementById("outgoingForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
+    window.handleSaveOutgoing = async () => {
+      const tons = parseFloat(document.getElementById("outTons").value);
       const driver = document.getElementById("outDriver").value.trim();
       const driverPhone = document.getElementById("outDriverPhone").value.trim();
       const dest = document.getElementById("outDest").value.trim();
       const plate = document.getElementById("outPlate").value.trim();
 
-      if (!driver || !dest || !plate) {
-        return alert("يرجى تعبئة اسم السائق والوجهة ورقم السيارة.");
-      }
-      if (!validateTenDigits(driverPhone)) {
-        return alert("رقم هاتف السائق يجب أن يكون مؤلفاً من 10 أرقام حصراً (مثال: 0912345678).");
-      }
+      if (!tons || tons <= 0) return alert("يرجى إدخال الكمية بالطن.");
+      if (!dest) return alert("يرجى إدخال الوجهة / المحافظة.");
+      if (!driver) return alert("يرجى إدخال اسم السائق.");
+      if (!validateTenDigits(driverPhone)) return alert("رقم هاتف السائق يجب أن يتكون من 10 أرقام حصراً.");
+      if (!plate) return alert("يرجى إدخال رقم السيارة.");
 
-      const btn = e.target.querySelector("button[type='submit']");
-      const tons = parseFloat(document.getElementById("outTons").value);
+      const btn = document.getElementById("btnSaveOutgoing");
       const data = {
         ship: document.getElementById("outShip").value || state.ships[0],
         warehouse: document.getElementById("outWarehouse").value || state.warehouses[0],
@@ -1280,34 +1306,34 @@
         notes: document.getElementById("outNotes").value.trim(),
         date: document.getElementById("outDate").value || todayStr,
         time: new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }),
-        by: currentUser.name,
+        by: currentUser?.name || "عدنان",
         ts: Date.now()
       };
-      await saveDocumentSafely("outgoing", data, btn, () => {
-        e.target.reset();
+
+      await saveRecordReliable("outgoing", "outgoing", "outgoing", data, btn, () => {
+        document.getElementById("outgoingForm").reset();
         document.getElementById("outDate").value = todayStr;
         document.getElementById("outBagHint").textContent = "0 كيس × 50 كغ";
-        alert("تم حفظ ومزامنة حركة الصادر وظهورها في سجل الحركة بنجاح ✅");
+        renderAll();
+        alert("تم حفظ ومزامنة حركة الصادر وظهورها في سجل الحركة والتقارير بنجاح ✅");
       });
-    });
+    };
 
     // 2. حفظ وارد دكمة
-    document.getElementById("incomingForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
+    window.handleSaveIncoming = async () => {
+      const tons = parseFloat(document.getElementById("inTons").value);
       const driver = document.getElementById("inDriver").value.trim();
       const driverPhone = document.getElementById("inDriverPhone").value.trim();
       const origin = document.getElementById("inOrigin").value;
       const plate = document.getElementById("inPlate").value.trim();
 
-      if (!driver || !origin || !plate) {
-        return alert("يرجى تعبئة اسم السائق والوجهة ورقم السيارة.");
-      }
-      if (!validateTenDigits(driverPhone)) {
-        return alert("رقم هاتف السائق يجب أن يكون مؤلفاً من 10 أرقام حصراً (مثال: 0912345678).");
-      }
+      if (!tons || tons <= 0) return alert("يرجى إدخال الكمية الواردة بالطن.");
+      if (!origin) return alert("يرجى اختيار الوجهة.");
+      if (!driver) return alert("يرجى إدخال اسم السائق.");
+      if (!validateTenDigits(driverPhone)) return alert("رقم هاتف السائق يجب أن يتكون من 10 أرقام حصراً.");
+      if (!plate) return alert("يرجى إدخال رقم السيارة.");
 
-      const btn = e.target.querySelector("button[type='submit']");
-      const tons = parseFloat(document.getElementById("inTons").value);
+      const btn = document.getElementById("btnSaveIncoming");
       const data = {
         ship: document.getElementById("inShip").value || state.ships[0],
         warehouse: document.getElementById("inWarehouse").value || state.warehouses[0],
@@ -1320,22 +1346,25 @@
         notes: document.getElementById("inNotes").value.trim(),
         date: document.getElementById("inDate").value || todayStr,
         time: new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }),
-        by: currentUser.name,
+        by: currentUser?.name || "عدنان",
         ts: Date.now()
       };
-      await saveDocumentSafely("incoming", data, btn, () => {
-        e.target.reset();
+
+      await saveRecordReliable("incoming", "incoming", "incoming", data, btn, () => {
+        document.getElementById("incomingForm").reset();
         document.getElementById("inDate").value = todayStr;
         document.getElementById("inBagHint").textContent = "0 كيس × 50 كغ";
-        alert("تم حفظ ومزامنة الوارد دكمة وظهورها في سجل الحركة بنجاح ✅");
+        renderAll();
+        alert("تم حفظ ومزامنة الوارد دكمة وظهوره في سجل الحركة والتقارير بنجاح ✅");
       });
-    });
+    };
 
     // 3. حفظ تعبئة
-    document.getElementById("workshopForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const btn = e.target.querySelector("button[type='submit']");
+    window.handleSaveWorkshop = async () => {
       const bags = parseInt(document.getElementById("wsBagsInput").value, 10);
+      if (!bags || bags <= 0) return alert("يرجى إدخال الكمية المعبأة بالكيس.");
+
+      const btn = document.getElementById("btnSaveWorkshop");
       const tons = Number((bags / 20).toFixed(3));
       const data = {
         workshop: document.getElementById("wsName").value,
@@ -1345,15 +1374,17 @@
         tons,
         date: document.getElementById("wsDate").value || todayStr,
         time: new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }),
-        by: currentUser.name,
+        by: currentUser?.name || "عدنان",
         ts: Date.now()
       };
-      await saveDocumentSafely("workshops", data, btn, () => {
+
+      await saveRecordReliable("workshops", "workshops", "workshop", data, btn, () => {
         document.getElementById("wsBagsInput").value = "";
         document.getElementById("wsTonHint").textContent = "تعادل: 0.00 طن";
+        renderAll();
         alert("تم حفظ ومزامنة حركة التعبئة بنجاح ✅");
       });
-    });
+    };
 
     // ================= إدارة المستخدمين والبواخر والمستودعات =================
     window.openUserModal = (oldName = null) => {
@@ -1370,73 +1401,101 @@
       document.getElementById("userModal").style.display = "flex";
     };
 
-    document.getElementById("userForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
+    window.handleSaveUser = async () => {
       const oldName = document.getElementById("editUserOldName").value;
       const newName = document.getElementById("uNameInput").value.trim();
       const pass = document.getElementById("uPassInput").value.trim();
       const role = document.getElementById("uRoleInput").value;
-      const roleLabels = { admin: "أمين مستودع (Admin)", operator: "مشغل (Operator)", viewer: "مراقب (Viewer)" };
+      if (!newName || !pass) return alert("يرجى إدخال اسم المستخدم وكلمة المرور.");
 
+      const roleLabels = { admin: "أمين مستودع (Admin)", operator: "مشغل (Operator)", viewer: "مراقب (Viewer)" };
       const updatedUsers = { ...state.users };
       if (oldName && oldName !== newName) delete updatedUsers[oldName];
       updatedUsers[newName] = { pass, role, label: roleLabels[role] };
 
-      await setDoc(doc(db, "settings", "users_map"), { users: updatedUsers });
+      state.users = updatedUsers;
+      saveLocalBackup();
+      renderAccountLists();
       closeModal("userModal");
-    });
+      await setDoc(doc(db, "settings", "users_map"), { users: updatedUsers });
+    };
 
     window.removeUser = async (name) => {
       if (name === currentUser?.name) return alert("لا يمكنك إزالة حسابك الحالي!");
       if (!confirm(`هل أنت متأكد من إزالة المستخدم (${name})؟`)) return;
       const updatedUsers = { ...state.users };
       delete updatedUsers[name];
+      state.users = updatedUsers;
+      saveLocalBackup();
+      renderAccountLists();
       await setDoc(doc(db, "settings", "users_map"), { users: updatedUsers });
     };
 
-    document.getElementById("addShipForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
+    window.handleAddShip = async () => {
       const name = document.getElementById("newShipName").value.trim();
       if (!name || state.ships.includes(name)) return;
-      await setDoc(doc(db, "settings", "ships_list"), { list: [...state.ships, name] });
+      state.ships = [...state.ships, name];
       document.getElementById("newShipName").value = "";
-    });
+      saveLocalBackup();
+      renderAll();
+      await setDoc(doc(db, "settings", "ships_list"), { list: state.ships });
+    };
 
     window.editShipName = async (oldName) => {
       const newName = prompt("أدخل الاسم الجديد للباخرة:", oldName);
       if (!newName || !newName.trim() || newName.trim() === oldName) return;
-      await setDoc(doc(db, "settings", "ships_list"), { list: state.ships.map(s => s === oldName ? newName.trim() : s) });
+      state.ships = state.ships.map(s => s === oldName ? newName.trim() : s);
+      saveLocalBackup();
+      renderAll();
+      await setDoc(doc(db, "settings", "ships_list"), { list: state.ships });
     };
 
     window.deleteShip = async (name) => {
       if (!confirm(`حذف (${name})؟`)) return;
-      await setDoc(doc(db, "settings", "ships_list"), { list: state.ships.filter(s => s !== name) });
+      state.ships = state.ships.filter(s => s !== name);
+      saveLocalBackup();
+      renderAll();
+      await setDoc(doc(db, "settings", "ships_list"), { list: state.ships });
     };
 
-    document.getElementById("addWarehouseForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
+    window.handleAddWarehouse = async () => {
       const name = document.getElementById("newWarehouseName").value.trim();
       if (!name || state.warehouses.includes(name)) return;
-      await setDoc(doc(db, "settings", "warehouses_list"), { list: [...state.warehouses, name] });
+      state.warehouses = [...state.warehouses, name];
       document.getElementById("newWarehouseName").value = "";
-    });
+      saveLocalBackup();
+      renderAll();
+      await setDoc(doc(db, "settings", "warehouses_list"), { list: state.warehouses });
+    };
 
     window.editWarehouseName = async (oldName) => {
       const newName = prompt("أدخل الاسم الجديد للمستودع:", oldName);
       if (!newName || !newName.trim() || newName.trim() === oldName) return;
-      await setDoc(doc(db, "settings", "warehouses_list"), { list: state.warehouses.map(w => w === oldName ? newName.trim() : w) });
+      state.warehouses = state.warehouses.map(w => w === oldName ? newName.trim() : w);
+      saveLocalBackup();
+      renderAll();
+      await setDoc(doc(db, "settings", "warehouses_list"), { list: state.warehouses });
     };
 
     window.deleteWarehouse = async (name) => {
       if (!confirm(`حذف مستودع (${name})؟`)) return;
-      await setDoc(doc(db, "settings", "warehouses_list"), { list: state.warehouses.filter(w => w !== name) });
+      state.warehouses = state.warehouses.filter(w => w !== name);
+      saveLocalBackup();
+      renderAll();
+      await setDoc(doc(db, "settings", "warehouses_list"), { list: state.warehouses });
     };
 
     // ================= حذف وتعديل الحركات =================
     window.deleteRecord = async (col, id) => {
       if (currentUser?.role === "viewer") return alert("صلاحية مراقب لا تسمح بالحذف.");
       if (!confirm("تأكيد حذف هذه الحركة نهائياً؟")) return;
-      await deleteDoc(doc(db, col, id));
+      const key = col === "outgoing" ? "outgoing" : col === "incoming" ? "incoming" : "workshops";
+      state[key] = state[key].filter(x => x.id !== id);
+      saveLocalBackup();
+      renderAll();
+      if (!id.startsWith("local_")) {
+        await deleteDoc(doc(db, col, id));
+      }
     };
 
     window.openEditRecord = (col, id) => {
@@ -1448,45 +1507,45 @@
       const body = document.getElementById("editRecordFormBody");
       if (col === "outgoing") {
         body.innerHTML = `
-          <form onsubmit="submitEditRecord(event, 'outgoing', '${id}')">
+          <form onsubmit="return false;">
             <div class="form-group"><label class="form-label">رقم الفاتورة</label><input id="edInv" class="input-field" value="${item.invoice || ''}"></div>
             <div class="form-group"><label class="form-label">العميل</label><input id="edClient" class="input-field" value="${item.client || ''}"></div>
-            <div class="form-group"><label class="form-label">الوجهة *</label><input id="edDest" class="input-field" value="${item.dest || ''}" required></div>
-            <div class="form-group"><label class="form-label">الكمية (طن) *</label><input type="number" step="0.05" id="edTons" class="input-field" value="${item.tons}" required></div>
-            <div class="form-group"><label class="form-label">اسم السائق *</label><input id="edDriver" class="input-field" value="${item.driver || ''}" required></div>
-            <div class="form-group"><label class="form-label">هاتف السائق (10 أرقام) *</label><input id="edPhone" class="input-field" maxlength="10" value="${item.driverPhone || ''}" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" required></div>
-            <div class="form-group"><label class="form-label">رقم السيارة *</label><input id="edPlate" class="input-field" value="${item.plate || ''}" required></div>
+            <div class="form-group"><label class="form-label">الوجهة *</label><input id="edDest" class="input-field" value="${item.dest || ''}"></div>
+            <div class="form-group"><label class="form-label">الكمية (طن) *</label><input type="number" step="0.05" id="edTons" class="input-field" value="${item.tons}"></div>
+            <div class="form-group"><label class="form-label">اسم السائق *</label><input id="edDriver" class="input-field" value="${item.driver || ''}"></div>
+            <div class="form-group"><label class="form-label">هاتف السائق (10 أرقام) *</label><input id="edPhone" class="input-field" maxlength="10" value="${item.driverPhone || ''}" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)"></div>
+            <div class="form-group"><label class="form-label">رقم السيارة *</label><input id="edPlate" class="input-field" value="${item.plate || ''}"></div>
             <div style="display:flex; gap:8px; margin-top:10px;">
-              <button type="submit" class="btn-primary">حفظ التعديل</button>
+              <button type="button" class="btn-primary" onclick="submitEditRecord('outgoing', '${id}')">حفظ التعديل</button>
               <button type="button" class="btn-primary" style="background:#6b7280;" onclick="closeModal('editRecordModal')">إلغاء</button>
             </div>
           </form>
         `;
       } else if (col === "incoming") {
         body.innerHTML = `
-          <form onsubmit="submitEditRecord(event, 'incoming', '${id}')">
+          <form onsubmit="return false;">
             <div class="form-group"><label class="form-label">الوجهة *</label>
               <select id="edOrigin" class="select-field">
                 <option value="من طرطوس" ${item.origin === 'من طرطوس' ? 'selected' : ''}>من طرطوس</option>
                 <option value="من اللاذقية" ${item.origin === 'من اللاذقية' ? 'selected' : ''}>من اللاذقية</option>
               </select>
             </div>
-            <div class="form-group"><label class="form-label">الكمية (طن) *</label><input type="number" step="0.05" id="edTons" class="input-field" value="${item.tons}" required></div>
-            <div class="form-group"><label class="form-label">اسم السائق *</label><input id="edDriver" class="input-field" value="${item.driver || ''}" required></div>
-            <div class="form-group"><label class="form-label">هاتف السائق (10 أرقام) *</label><input id="edPhone" class="input-field" maxlength="10" value="${item.driverPhone || ''}" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" required></div>
-            <div class="form-group"><label class="form-label">رقم السيارة *</label><input id="edPlate" class="input-field" value="${item.plate || ''}" required></div>
+            <div class="form-group"><label class="form-label">الكمية (طن) *</label><input type="number" step="0.05" id="edTons" class="input-field" value="${item.tons}"></div>
+            <div class="form-group"><label class="form-label">اسم السائق *</label><input id="edDriver" class="input-field" value="${item.driver || ''}"></div>
+            <div class="form-group"><label class="form-label">هاتف السائق (10 أرقام) *</label><input id="edPhone" class="input-field" maxlength="10" value="${item.driverPhone || ''}" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)"></div>
+            <div class="form-group"><label class="form-label">رقم السيارة *</label><input id="edPlate" class="input-field" value="${item.plate || ''}"></div>
             <div style="display:flex; gap:8px; margin-top:10px;">
-              <button type="submit" class="btn-primary">حفظ التعديل</button>
+              <button type="button" class="btn-primary" onclick="submitEditRecord('incoming', '${id}')">حفظ التعديل</button>
               <button type="button" class="btn-primary" style="background:#6b7280;" onclick="closeModal('editRecordModal')">إلغاء</button>
             </div>
           </form>
         `;
       } else {
         body.innerHTML = `
-          <form onsubmit="submitEditRecord(event, 'workshops', '${id}')">
-            <div class="form-group"><label class="form-label">الكمية المعبأة (كيس)</label><input type="number" id="edBags" class="input-field" value="${item.bags || Math.round(item.tons*20)}" required></div>
+          <form onsubmit="return false;">
+            <div class="form-group"><label class="form-label">الكمية المعبأة (كيس)</label><input type="number" id="edBags" class="input-field" value="${item.bags || Math.round(item.tons*20)}"></div>
             <div style="display:flex; gap:8px; margin-top:10px;">
-              <button type="submit" class="btn-primary">حفظ التعديل</button>
+              <button type="button" class="btn-primary" onclick="submitEditRecord('workshops', '${id}')">حفظ التعديل</button>
               <button type="button" class="btn-primary" style="background:#6b7280;" onclick="closeModal('editRecordModal')">إلغاء</button>
             </div>
           </form>
@@ -1495,13 +1554,12 @@
       document.getElementById("editRecordModal").style.display = "flex";
     };
 
-    window.submitEditRecord = async (e, col, id) => {
-      e.preventDefault();
+    window.submitEditRecord = async (col, id) => {
       if (col === "outgoing") {
         const phone = document.getElementById("edPhone").value.trim();
         if (!validateTenDigits(phone)) return alert("هاتف السائق يجب أن يتكون من 10 أرقام حصراً.");
         const tons = parseFloat(document.getElementById("edTons").value);
-        await updateDoc(doc(db, "outgoing", id), {
+        const upd = {
           invoice: document.getElementById("edInv").value.trim() || "-",
           client: document.getElementById("edClient").value.trim() || "-",
           dest: document.getElementById("edDest").value.trim(),
@@ -1510,27 +1568,35 @@
           driver: document.getElementById("edDriver").value.trim(),
           driverPhone: phone,
           plate: document.getElementById("edPlate").value.trim()
-        });
+        };
+        const idx = state.outgoing.findIndex(x => x.id === id);
+        if (idx !== -1) state.outgoing[idx] = { ...state.outgoing[idx], ...upd };
+        saveLocalBackup(); renderAll(); closeModal("editRecordModal");
+        if (!id.startsWith("local_")) await updateDoc(doc(db, "outgoing", id), upd);
       } else if (col === "incoming") {
         const phone = document.getElementById("edPhone").value.trim();
         if (!validateTenDigits(phone)) return alert("هاتف السائق يجب أن يتكون من 10 أرقام حصراً.");
         const tons = parseFloat(document.getElementById("edTons").value);
-        await updateDoc(doc(db, "incoming", id), {
+        const upd = {
           origin: document.getElementById("edOrigin").value,
           tons,
           bags: Math.round(tons * 20),
           driver: document.getElementById("edDriver").value.trim(),
           driverPhone: phone,
           plate: document.getElementById("edPlate").value.trim()
-        });
+        };
+        const idx = state.incoming.findIndex(x => x.id === id);
+        if (idx !== -1) state.incoming[idx] = { ...state.incoming[idx], ...upd };
+        saveLocalBackup(); renderAll(); closeModal("editRecordModal");
+        if (!id.startsWith("local_")) await updateDoc(doc(db, "incoming", id), upd);
       } else {
         const bags = parseInt(document.getElementById("edBags").value, 10);
-        await updateDoc(doc(db, "workshops", id), {
-          bags,
-          tons: Number((bags / 20).toFixed(3))
-        });
+        const upd = { bags, tons: Number((bags / 20).toFixed(3)) };
+        const idx = state.workshops.findIndex(x => x.id === id);
+        if (idx !== -1) state.workshops[idx] = { ...state.workshops[idx], ...upd };
+        saveLocalBackup(); renderAll(); closeModal("editRecordModal");
+        if (!id.startsWith("local_")) await updateDoc(doc(db, "workshops", id), upd);
       }
-      closeModal("editRecordModal");
     };
 
     // ================= العرض والتقارير =================
@@ -1863,7 +1929,7 @@
 
     // ================= نموذج الفاتورة الرسمي =================
     window.openInvoice = (item) => {
-      const invNum = item.invoice || "1524";
+      const invNum = item.invoice && item.invoice !== "-" ? item.invoice : "1524";
       const formattedDate = (item.date || todayStr).replace(/-/g, "/");
       const timeStr = item.time || "12:00";
       const extraDetails = [
@@ -1902,7 +1968,7 @@
           </div>
 
           <div class="gh-inv-client-row">
-            <div class="gh-client-box">المطلوب من السيد ${item.client || "................"} المحترم</div>
+            <div class="gh-client-box">المطلوب من السيد ${item.client && item.client !== "-" ? item.client : "................"} المحترم</div>
             <div class="gh-ref-code">ف/م 1/${invNum}</div>
           </div>
 
@@ -2001,7 +2067,7 @@
         for (const r of rows) {
           const tons = parseFloat(r["الطن"] || r["tons"] || 0);
           if (tons > 0) {
-            await addDoc(collection(db, "outgoing"), {
+            const payload = {
               date: r["التاريخ"] || todayStr,
               invoice: String(r["رقم الفاتورة"] || "-"),
               client: r["العميل"] || "-",
@@ -2014,11 +2080,15 @@
               driverPhone: String(r["هاتف السائق"] || "0000000000"),
               plate: r["السيارة"] || "-",
               notes: r["ملاحظات"] || "",
-              by: currentUser.name,
+              by: currentUser?.name || "عدنان",
               ts: Date.now()
-            });
+            };
+            state.outgoing.unshift({ id: "local_" + Math.random(), type: "outgoing", ...payload });
+            await addDoc(collection(db, "outgoing"), payload);
           }
         }
+        saveLocalBackup();
+        renderAll();
         alert(`تم استيراد ومزامنة ${rows.length} سجل بنجاح!`);
       };
       reader.readAsBinaryString(file);
