@@ -1482,6 +1482,14 @@
       return s.slice(0, 10) || todayStr;
     }
 
+    // مقارنة الحركات حسب التاريخ الأحدث أولاً ثم الطابع الزمني كمرجّح ثانوي
+    function compareByNewestDate(a, b) {
+      const da = String(a?.date || "");
+      const db = String(b?.date || "");
+      if (db !== da) return db.localeCompare(da);
+      return (Number(b?.ts) || 0) - (Number(a?.ts) || 0);
+    }
+
     const todayStr = new Date().toISOString().slice(0, 10);
 
     let currentUser = null;
@@ -1959,7 +1967,7 @@
         const st = window.ghState;
         const q = (document.getElementById("historyQuickSearch")?.value || "").trim().toLowerCase();
         let all = [...st.outgoing, ...st.incoming, ...st.workshops];
-        all.sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+        all.sort(compareByNewestDate);
 
         if (historyTypeFilter !== "all") {
           all = all.filter(x => x.type === historyTypeFilter);
@@ -2041,7 +2049,7 @@
         );
       }
 
-      list.sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+      list.sort(compareByNewestDate);
       return list;
     }
 
