@@ -81,7 +81,16 @@
     .login-card .input-field { padding-right: 40px; }
     .input-field:focus, .select-field:focus { border-color: var(--green-primary); }
     .input-field.has-left-icon { padding-left: 40px; }
-    .select-field { border-color: var(--green-dark); padding-left: 32px; font-weight: 600; appearance: none; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%231b4d3e' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: left 10px center; }
+    .select-field {
+      border-color: var(--green-dark);
+      padding-left: 32px;
+      font-weight: 600;
+      appearance: none;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%231b4d3e' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: left 10px center;
+    }
 
     .icon-right { position: absolute; right: 12px; color: #6b7280; display: flex; pointer-events: none; }
     .icon-left-btn { position: absolute; left: 10px; background: none; border: none; color: #6b7280; cursor: pointer; display: flex; padding: 4px; }
@@ -134,7 +143,6 @@
       gap: 12px;
     }
 
-    /* الترويسة البيضاء الرسمية بالشعار الأصلي */
     .app-header-official {
       background: #fff;
       border: 1px solid var(--border-soft);
@@ -179,7 +187,6 @@
       color: var(--green-primary);
     }
 
-    /* البطاقات والأقسام */
     .section-card {
       background: #fff;
       border: 1px solid var(--border-soft);
@@ -225,7 +232,6 @@
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 480px) { .grid-2 { grid-template-columns: 1fr; } }
 
-    /* الجداول الاحترافية */
     .table-wrap { overflow-x: auto; margin-top: 8px; border-radius: 10px; border: 1px solid #e5ece8; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th {
@@ -295,7 +301,6 @@
     .btn-edit { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
     .btn-danger-sm { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
 
-    /* صفوف الإدارة */
     .manage-row {
       display: flex;
       align-items: center;
@@ -307,7 +312,6 @@
     }
     .manage-row:last-child { border-bottom: none; }
 
-    /* الفلاتر */
     .filter-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .check-pill {
       display: inline-flex;
@@ -361,34 +365,161 @@
 
     .footer { text-align: center; margin-top: 18px; font-size: 11.5px; color: #4b5563; line-height: 1.6; }
 
-    /* النوافذ المنبثقة (الطباعة والتعديل) */
+    /* النوافذ المنبثقة */
     .modal-overlay {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.55);
+      background: rgba(0,0,0,0.6);
       z-index: 999;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 12px;
     }
     .modal-box {
       background: #fff;
       width: 100%;
-      max-width: 460px;
+      max-width: 580px;
       border-radius: 14px;
-      padding: 18px;
+      padding: 16px;
       border: 2px solid var(--green-dark);
-      max-height: 90vh;
+      max-height: 92vh;
       overflow-y: auto;
     }
-    .inv-head { text-align: center; border-bottom: 2px solid var(--green-dark); padding-bottom: 10px; margin-bottom: 12px; }
-    .inv-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed #d1d5db; font-size: 13px; gap: 8px; }
+
+    /* ================= تصميم فاتورة المبيع الرسمي (مطابق للصورة) ================= */
+    .gh-invoice-paper {
+      background: #f4f7f5;
+      border: 2px solid #2e7d32;
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+      color: #111827;
+    }
+    .gh-inv-watermark {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 160px;
+      opacity: 0.1;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .gh-inv-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px 8px;
+      border-bottom: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      position: relative;
+      z-index: 1;
+      gap: 6px;
+    }
+    .gh-inv-ar { text-align: right; flex: 1.2; }
+    .gh-inv-ar h2 { font-size: 17px; font-weight: 800; color: #4c8c4a; line-height: 1.2; }
+    .gh-inv-ar .sub1 { font-size: 11.5px; font-weight: 800; color: #1f2937; }
+    .gh-inv-ar .pill-green {
+      display: inline-block;
+      background: #4c8c4a;
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 10px;
+      margin: 2px 0;
+    }
+    .gh-inv-ar .sub2 { font-size: 10px; color: #374151; font-weight: 700; }
+
+    .gh-inv-logo { text-align: center; flex: 0.7; }
+    .gh-inv-logo img { width: 54px; height: auto; margin: 0 auto; display: block; }
+
+    .gh-inv-en { text-align: left; direction: ltr; flex: 1.1; }
+    .gh-inv-en .en-title { font-size: 12px; font-weight: 800; color: #374151; border-bottom: 1.5px solid #4c8c4a; padding-bottom: 2px; display: inline-block; }
+    .gh-inv-en .en-sub { font-size: 11px; font-weight: 800; color: #1f2937; margin-top: 2px; }
+
+    .gh-inv-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      position: relative;
+      z-index: 1;
+    }
+    .gh-inv-title-main { font-size: 16px; font-weight: 800; color: #000; text-align: center; }
+
+    .gh-inv-client-row {
+      padding: 0 14px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: relative;
+      z-index: 1;
+    }
+    .gh-client-box {
+      flex: 1;
+      border: 1.5px solid #4b5563;
+      border-radius: 6px;
+      padding: 5px 10px;
+      background: rgba(255,255,255,0.85);
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+    .gh-ref-code { font-size: 12px; font-weight: 800; color: #1f2937; direction: ltr; }
+
+    .gh-inv-table {
+      width: 95%;
+      margin: 0 auto 10px;
+      border-collapse: collapse;
+      background: rgba(255,255,255,0.88);
+      position: relative;
+      z-index: 1;
+    }
+    .gh-inv-table th {
+      background: #e5e7eb;
+      color: #111827;
+      border: 1.5px solid #4b5563;
+      font-size: 11.5px;
+      padding: 6px 4px;
+      text-align: center;
+    }
+    .gh-inv-table td {
+      border: 1.5px solid #4b5563;
+      font-size: 12px;
+      padding: 8px 5px;
+      text-align: center;
+      white-space: normal;
+      font-weight: 700;
+    }
+
+    .gh-inv-bottom-info {
+      padding: 4px 14px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #1f2937;
+      line-height: 1.7;
+      position: relative;
+      z-index: 1;
+    }
+    .gh-inv-green-footer {
+      background: #4c8c4a;
+      color: #fff;
+      text-align: center;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      position: relative;
+      z-index: 1;
+    }
 
     @media print {
       body * { visibility: hidden; }
       #printArea, #printArea * { visibility: visible; }
-      #printArea { position: fixed; left: 0; top: 0; width: 100%; padding: 20px; background: #fff; }
+      #printArea { position: fixed; left: 0; top: 0; width: 100%; padding: 10px; background: #fff; }
       .no-print { display: none !important; }
     }
   </style>
@@ -476,7 +607,7 @@
 
     <footer class="footer">
       <div>نظام مستودعات حسياء — غربال الشام © 2026</div>
-      <div>إصدار التطبيق v2.5.0 — نسخة الجوال APK</div>
+      <div>إصدار التطبيق v2.6.0 — نسخة الجوال APK</div>
     </footer>
   </div>
 
@@ -494,7 +625,7 @@
           <span class="status-dot"></span>
           <span id="activeUserBadge">عدنان — أمين مستودع (Admin)</span>
         </span>
-        <span class="live-sync-pill" id="cloudLiveBadge">متصل — نظام المزامنة الفورية ✅</span>
+        <span class="live-sync-pill">متصل — نظام المزامنة الفورية ✅</span>
       </div>
     </div>
 
@@ -537,11 +668,19 @@
           <div class="grid-2">
             <div class="form-group">
               <label class="form-label">الباخرة المصدر</label>
-              <select id="outShip" class="select-field" required></select>
+              <select id="outShip" class="select-field ship-select" required>
+                <option value="باخرة 3">باخرة 3</option>
+                <option value="باخرة 4">باخرة 4</option>
+              </select>
             </div>
             <div class="form-group">
               <label class="form-label">المستودع</label>
-              <select id="outWarehouse" class="select-field wh-select" required></select>
+              <select id="outWarehouse" class="select-field wh-select" required>
+                <option value="الجامع">مستودع الجامع</option>
+                <option value="العمر">مستودع العمر</option>
+                <option value="فرزات">مستودع فرزات</option>
+                <option value="دوار الصخرة">مستودع دوار الصخرة</option>
+              </select>
             </div>
             <div class="form-group">
               <label class="form-label">الكمية بالطن (0.05 – 50)</label>
@@ -550,7 +689,7 @@
             </div>
             <div class="form-group">
               <label class="form-label">رقم الفاتورة / إذن التسليم</label>
-              <input type="text" id="outInvoice" class="input-field" placeholder="مثال: 1045" required />
+              <input type="text" id="outInvoice" class="input-field" placeholder="مثال: 1524" required />
             </div>
             <div class="form-group">
               <label class="form-label">اسم العميل / المستلم</label>
@@ -589,11 +728,19 @@
           <div class="grid-2">
             <div class="form-group">
               <label class="form-label">الباخرة</label>
-              <select id="inShip" class="select-field" required></select>
+              <select id="inShip" class="select-field ship-select" required>
+                <option value="باخرة 3">باخرة 3</option>
+                <option value="باخرة 4">باخرة 4</option>
+              </select>
             </div>
             <div class="form-group">
               <label class="form-label">المستودع المستلم</label>
-              <select id="inWarehouse" class="select-field wh-select" required></select>
+              <select id="inWarehouse" class="select-field wh-select" required>
+                <option value="الجامع">مستودع الجامع</option>
+                <option value="العمر">مستودع العمر</option>
+                <option value="فرزات">مستودع فرزات</option>
+                <option value="دوار الصخرة">مستودع دوار الصخرة</option>
+              </select>
             </div>
             <div class="form-group">
               <label class="form-label">الوجهة / مصدر الشحنة</label>
@@ -631,7 +778,7 @@
           <button type="submit" class="btn-primary">حفظ ومزامنة</button>
         </form>
 
-        <!-- 3. نموذج ورشات التعبئة (الإدخال بالكيس والتوضيح بالطن) -->
+        <!-- 3. نموذج ورشات التعبئة -->
         <form id="workshopForm" class="record-form" style="display:none;">
           <div class="grid-2">
             <div class="form-group">
@@ -644,11 +791,19 @@
             </div>
             <div class="form-group">
               <label class="form-label">المستودع</label>
-              <select id="wsWarehouse" class="select-field wh-select" required></select>
+              <select id="wsWarehouse" class="select-field wh-select" required>
+                <option value="الجامع">مستودع الجامع</option>
+                <option value="العمر">مستودع العمر</option>
+                <option value="فرزات">مستودع فرزات</option>
+                <option value="دوار الصخرة">مستودع دوار الصخرة</option>
+              </select>
             </div>
             <div class="form-group">
               <label class="form-label">الباخرة</label>
-              <select id="wsShip" class="select-field" required></select>
+              <select id="wsShip" class="select-field ship-select" required>
+                <option value="باخرة 3">باخرة 3</option>
+                <option value="باخرة 4">باخرة 4</option>
+              </select>
             </div>
             <div class="form-group">
               <label class="form-label">الكمية المعبأة (بالكيس — 50 كغ)</label>
@@ -836,13 +991,8 @@
   <!-- نافذة معاينة وطباعة الفاتورة / التقرير PDF -->
   <div class="modal-overlay" id="printModal">
     <div class="modal-box" id="printArea">
-      <div class="inv-head">
-        <img src="logo.png" alt="GH.SH" style="width:55px; margin:0 auto 4px; display:block;" onerror="this.style.display='none'" />
-        <div style="font-size:17px; font-weight:800;">شركة غربال الشام للتطوير الزراعي والأسمدة</div>
-        <div style="font-size:12.5px; font-weight:700; color:var(--green-dark);">مستودعات حسياء — قسم سماد يوريا 46%</div>
-      </div>
       <div id="printModalContent"></div>
-      <div class="no-print" style="display:flex; gap:8px; margin-top:16px;">
+      <div class="no-print" style="display:flex; gap:8px; margin-top:14px;">
         <button class="btn-primary" onclick="window.print()">طباعة / حفظ PDF</button>
         <button class="btn-primary" style="background:#6b7280;" onclick="closeModal('printModal')">إغلاق</button>
       </div>
@@ -920,7 +1070,7 @@
     let state = {
       users: { ...DEFAULT_USERS },
       ships: ["باخرة 3", "باخرة 4"],
-      warehouses: ["الجامع", "العمري", "فرزات", "دوار الصخرة"],
+      warehouses: ["الجامع", "العمر", "فرزات", "دوار الصخرة"],
       incoming: [],
       outgoing: [],
       workshops: []
@@ -932,7 +1082,6 @@
     const errorBox = document.getElementById("errorBox");
     const passwordInput = document.getElementById("password");
 
-    // تعيين تاريخ اليوم افتراضياً
     const todayStr = new Date().toISOString().slice(0, 10);
     document.getElementById("outDate").value = todayStr;
     document.getElementById("inDate").value = todayStr;
@@ -949,8 +1098,7 @@
 
     window.updateTonPreview = (val, targetId) => {
       const bags = parseFloat(val || 0);
-      const tons = bags / 20;
-      document.getElementById(targetId).textContent = `تعادل: ${tons.toFixed(2)} طن`;
+      document.getElementById(targetId).textContent = `تعادل: ${(bags / 20).toFixed(2)} طن`;
     };
 
     window.switchBottomTab = (tabId, btnEl) => {
@@ -985,8 +1133,8 @@
       bottomNav.style.display = "flex";
       document.getElementById("activeUserBadge").textContent = `${userObj.name} — ${userObj.label}`;
       applyPermissions(userObj.role);
-      startCloudListeners();
       renderAll();
+      startCloudListeners();
     }
 
     window.handleLogout = () => {
@@ -1000,7 +1148,6 @@
       window.scrollTo({ top: 0 });
     };
 
-    // تحميل المستخدمين المحفوظين مسبقاً للدخول السريع
     onSnapshot(doc(db, "settings", "users_map"), (snap) => {
       if (snap.exists() && snap.data().users) {
         state.users = snap.data().users;
@@ -1045,7 +1192,7 @@
       listenersStarted = true;
 
       onSnapshot(doc(db, "settings", "ships_list"), (snap) => {
-        if (snap.exists() && Array.isArray(snap.data().list)) {
+        if (snap.exists() && Array.isArray(snap.data().list) && snap.data().list.length) {
           state.ships = snap.data().list;
         } else {
           setDoc(doc(db, "settings", "ships_list"), { list: ["باخرة 3", "باخرة 4"] });
@@ -1054,15 +1201,14 @@
       });
 
       onSnapshot(doc(db, "settings", "warehouses_list"), (snap) => {
-        if (snap.exists() && Array.isArray(snap.data().list)) {
-          state.warehouses = snap.data().list;
+        if (snap.exists() && Array.isArray(snap.data().list) && snap.data().list.length) {
+          state.warehouses = snap.data().list.map(w => w === "العمري" ? "العمر" : w);
         } else {
-          setDoc(doc(db, "settings", "warehouses_list"), { list: ["الجامع", "العمري", "فرزات", "دوار الصخرة"] });
+          setDoc(doc(db, "settings", "warehouses_list"), { list: ["الجامع", "العمر", "فرزات", "دوار الصخرة"] });
         }
         renderAll();
       });
 
-      // الاستماع لجميع السجلات بدون orderBy لتجنب اختفاء أي مستند جديد قبل اكتمال الطابع الزمني
       onSnapshot(collection(db, "incoming"), (snap) => {
         state.incoming = snap.docs.map(d => ({ id: d.id, type: "incoming", ...d.data() }));
         renderAll();
@@ -1079,7 +1225,6 @@
       });
     }
 
-    // ================= حفظ الحركات الجديدة مع تأكيد السحابة =================
     async function saveDocumentSafely(colName, payload, btnEl, onSuccess) {
       const origText = btnEl.textContent;
       btnEl.disabled = true;
@@ -1113,7 +1258,7 @@
         plate: document.getElementById("outPlate").value.trim(),
         notes: document.getElementById("outNotes").value.trim(),
         date: document.getElementById("outDate").value || todayStr,
-        time: new Date().toLocaleTimeString("ar-SY", { hour: "2-digit", minute: "2-digit" }),
+        time: new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }),
         by: currentUser.name,
         ts: Date.now()
       };
@@ -1121,6 +1266,7 @@
         e.target.reset();
         document.getElementById("outDate").value = todayStr;
         document.getElementById("outBagHint").textContent = "0 كيس × 50 كغ";
+        renderAll();
         alert("تم حفظ ومزامنة حركة الصادر في السحابة بنجاح ✅");
       });
     });
@@ -1141,7 +1287,7 @@
         plate: document.getElementById("inPlate").value.trim(),
         notes: document.getElementById("inNotes").value.trim(),
         date: document.getElementById("inDate").value || todayStr,
-        time: new Date().toLocaleTimeString("ar-SY", { hour: "2-digit", minute: "2-digit" }),
+        time: new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }),
         by: currentUser.name,
         ts: Date.now()
       };
@@ -1149,11 +1295,12 @@
         e.target.reset();
         document.getElementById("inDate").value = todayStr;
         document.getElementById("inBagHint").textContent = "0 كيس × 50 كغ";
+        renderAll();
         alert("تم حفظ ومزامنة الوارد دكمة بنجاح ✅");
       });
     });
 
-    // 3. حفظ تعبئة (إدخال بالكيس)
+    // 3. حفظ تعبئة
     document.getElementById("workshopForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = e.target.querySelector("button[type='submit']");
@@ -1166,13 +1313,14 @@
         bags,
         tons,
         date: document.getElementById("wsDate").value || todayStr,
-        time: new Date().toLocaleTimeString("ar-SY", { hour: "2-digit", minute: "2-digit" }),
+        time: new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }),
         by: currentUser.name,
         ts: Date.now()
       };
       await saveDocumentSafely("workshops", data, btn, () => {
         document.getElementById("wsBagsInput").value = "";
         document.getElementById("wsTonHint").textContent = "تعادل: 0.00 طن";
+        renderAll();
         alert("تم حفظ ومزامنة حركة التعبئة بنجاح ✅");
       });
     });
@@ -1216,7 +1364,6 @@
       await setDoc(doc(db, "settings", "users_map"), { users: updatedUsers });
     };
 
-    // البواخر
     document.getElementById("addShipForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const name = document.getElementById("newShipName").value.trim();
@@ -1228,8 +1375,7 @@
     window.editShipName = async (oldName) => {
       const newName = prompt("أدخل الاسم الجديد للباخرة:", oldName);
       if (!newName || !newName.trim() || newName.trim() === oldName) return;
-      const updated = state.ships.map(s => s === oldName ? newName.trim() : s);
-      await setDoc(doc(db, "settings", "ships_list"), { list: updated });
+      await setDoc(doc(db, "settings", "ships_list"), { list: state.ships.map(s => s === oldName ? newName.trim() : s) });
     };
 
     window.deleteShip = async (name) => {
@@ -1237,7 +1383,6 @@
       await setDoc(doc(db, "settings", "ships_list"), { list: state.ships.filter(s => s !== name) });
     };
 
-    // المستودعات
     document.getElementById("addWarehouseForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const name = document.getElementById("newWarehouseName").value.trim();
@@ -1249,8 +1394,7 @@
     window.editWarehouseName = async (oldName) => {
       const newName = prompt("أدخل الاسم الجديد للمستودع:", oldName);
       if (!newName || !newName.trim() || newName.trim() === oldName) return;
-      const updated = state.warehouses.map(w => w === oldName ? newName.trim() : w);
-      await setDoc(doc(db, "settings", "warehouses_list"), { list: updated });
+      await setDoc(doc(db, "settings", "warehouses_list"), { list: state.warehouses.map(w => w === oldName ? newName.trim() : w) });
     };
 
     window.deleteWarehouse = async (name) => {
@@ -1258,7 +1402,7 @@
       await setDoc(doc(db, "settings", "warehouses_list"), { list: state.warehouses.filter(w => w !== name) });
     };
 
-    // ================= حذف وتعديل الحركات في سجل الحركة =================
+    // ================= حذف وتعديل الحركات =================
     window.deleteRecord = async (col, id) => {
       if (currentUser?.role === "viewer") return alert("صلاحية مراقب لا تسمح بالحذف.");
       if (!confirm("تأكيد حذف هذه الحركة نهائياً؟")) return;
@@ -1361,12 +1505,18 @@
 
     function renderAll() {
       const shipOptions = state.ships.map(s => `<option value="${s}">${s}</option>`).join("");
-      document.getElementById("outShip").innerHTML = shipOptions;
-      document.getElementById("inShip").innerHTML = shipOptions;
-      document.getElementById("wsShip").innerHTML = shipOptions;
+      document.querySelectorAll(".ship-select").forEach(sel => {
+        const cur = sel.value;
+        sel.innerHTML = shipOptions;
+        if (state.ships.includes(cur)) sel.value = cur;
+      });
 
       const whOptions = state.warehouses.map(w => `<option value="${w}">مستودع ${w}</option>`).join("");
-      document.querySelectorAll(".wh-select").forEach(sel => sel.innerHTML = whOptions);
+      document.querySelectorAll(".wh-select").forEach(sel => {
+        const cur = sel.value;
+        sel.innerHTML = whOptions;
+        if (state.warehouses.includes(cur)) sel.value = cur;
+      });
 
       document.getElementById("filterShipsBox").innerHTML = state.ships.map(s => `
         <label class="check-pill"><input type="checkbox" value="${s}" class="f-ship-cb" checked /><span>${s}</span></label>
@@ -1385,7 +1535,6 @@
     function renderAccountLists() {
       const isAdmin = currentUser?.role === "admin";
 
-      // قائمة المستخدمين
       document.getElementById("usersManageList").innerHTML = Object.entries(state.users).map(([uname, uobj]) => `
         <div class="manage-row">
           <div><b>${uname}</b> <small style="color:#6b7280;">— ${uobj.label}</small></div>
@@ -1398,7 +1547,6 @@
         </div>
       `).join("");
 
-      // قائمة البواخر
       document.getElementById("shipsAdminList").innerHTML = state.ships.map(s => `
         <div class="manage-row">
           <div><b>${s}</b></div>
@@ -1411,7 +1559,6 @@
         </div>
       `).join("");
 
-      // قائمة المستودعات
       document.getElementById("warehousesAdminList").innerHTML = state.warehouses.map(w => `
         <div class="manage-row">
           <div><b>مستودع ${w}</b></div>
@@ -1548,7 +1695,7 @@
       }
     };
 
-    // ================= سجل الحركة (إصلاح التبديل والأزرار) =================
+    // ================= سجل الحركة =================
     window.setHistoryChip = (type, btnEl) => {
       historyTypeFilter = type;
       document.querySelectorAll("#historyFilterChips .chip-btn").forEach(b => b.classList.remove("active"));
@@ -1677,23 +1824,92 @@
       applyAdvancedFilters();
     };
 
-    // ================= الفواتير والطباعة PDF و Excel =================
+    // ================= نموذج الفاتورة الرسمي (مطابق للصورة دون الختم وفاتورة آجلة) =================
     window.openInvoice = (item) => {
+      const invNum = item.invoice || "1524";
+      const formattedDate = (item.date || todayStr).replace(/-/g, "/");
+      const timeStr = item.time || "12:00";
+      const extraDetails = [
+        item.warehouse ? `مستودع ${item.warehouse}` : "",
+        item.ship || "",
+        item.dest ? `الوجهة: ${item.dest}` : "",
+        item.driver ? `السائق: ${item.driver}` : "",
+        item.plate ? `السيارة: ${item.plate}` : "",
+        item.notes || ""
+      ].filter(Boolean).join(" — ");
+
       document.getElementById("printModalContent").innerHTML = `
-        <div style="text-align:center; font-weight:800; font-size:15px; margin-bottom:10px;">إذن تسليم / فاتورة مبيعات رقم (${item.invoice || "-"})</div>
-        <div class="inv-row"><span>التاريخ:</span><b>${item.date || ""}</b></div>
-        <div class="inv-row"><span>اسم العميل:</span><b>${item.client || "-"}</b></div>
-        <div class="inv-row"><span>الوجهة:</span><b>${item.dest || "-"}</b></div>
-        <div class="inv-row"><span>المستودع / الباخرة:</span><b>${item.warehouse} — ${item.ship}</b></div>
-        <div class="inv-row"><span>المادة:</span><b>سماد يوريا 46% (معبأ 50 كغ)</b></div>
-        <div class="inv-row"><span>الوزن الصافي:</span><b>${fmt(item.tons)} طن</b></div>
-        <div class="inv-row"><span>عدد الأكياس:</span><b>${fmtInt(item.tons * 20)} كيس</b></div>
-        <div class="inv-row"><span>السائق:</span><b>${item.driver || "-"} ${item.driverPhone ? `(${item.driverPhone})` : ""}</b></div>
-        <div class="inv-row"><span>رقم السيارة:</span><b>${item.plate || "-"}</b></div>
-        <div class="inv-row"><span>ملاحظات:</span><span>${item.notes || "لا يوجد"}</span></div>
-        <div style="display:flex; justify-content:space-between; margin-top:24px; font-size:12px; font-weight:700;">
-          <span>توقيع أمين المستودع</span>
-          <span>توقيع السائق / المستلم</span>
+        <div class="gh-invoice-paper">
+          <img src="logo.png" class="gh-inv-watermark" alt="" onerror="this.style.display='none'" />
+
+          <div class="gh-inv-top">
+            <div class="gh-inv-ar">
+              <h2>شركة غربال الشام</h2>
+              <div class="sub1">للتطوير الزراعي / GH.SH</div>
+              <div class="pill-green">لتجارة المحاصيل الزراعية و الأسمدة</div>
+              <div class="sub2">قبان أرضي / خدمة 24 ساعة</div>
+            </div>
+            <div class="gh-inv-logo">
+              <img src="logo.png" alt="GH.SH" onerror="this.style.display='none'" />
+            </div>
+            <div class="gh-inv-en">
+              <div class="en-title">Ghrbal Alsham Company</div>
+              <div class="en-sub">GH.SH</div>
+            </div>
+          </div>
+
+          <div class="gh-inv-meta">
+            <div>حسياء &nbsp; ${formattedDate} &nbsp; ${timeStr}</div>
+            <div class="gh-inv-title-main">فاتورة مبيع رقم ${invNum}</div>
+            <div style="width:60px;"></div>
+          </div>
+
+          <div class="gh-inv-client-row">
+            <div class="gh-client-box">المطلوب من السيد ${item.client || "................"} المحترم</div>
+            <div class="gh-ref-code">ف/م 1/${invNum}</div>
+          </div>
+
+          <table class="gh-inv-table">
+            <thead>
+              <tr>
+                <th style="width:32px;">#</th>
+                <th>نوع البضاعة</th>
+                <th>الصنف</th>
+                <th>الكمية</th>
+                <th>السعر الإفرادي</th>
+                <th>الإجمالي</th>
+                <th>ملاحظات</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>01</td>
+                <td>سماد يوريا 46%</td>
+                <td>معبأ 50 كغ</td>
+                <td>${fmt(item.tons)} طن<br><small>(${fmtInt(item.bags || item.tons * 20)} كيس)</small></td>
+                <td></td>
+                <td></td>
+                <td style="font-size:10.5px;">${extraDetails}</td>
+              </tr>
+              <tr>
+                <td colspan="3" style="font-weight:800;">المجموع</td>
+                <td><b>${fmt(item.tons)} طن</b></td>
+                <td></td>
+                <td></td>
+                <td>دولار</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="gh-inv-bottom-info">
+            <div>ر.ض: 107030002674 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; س.ت: 2004172</div>
+            <div>صفة البيع : من مستورد إلى تاجر الجملة</div>
+            <div>أجور النقل وفق الأسعار المعتمدة لدى مكتب الدور</div>
+          </div>
+
+          <div class="gh-inv-green-footer">
+            أوتستراد إدلب / باب الهوى شمال معرة مصرين بـ 2 كم &nbsp; | &nbsp; +963 933 969 610 &nbsp; - &nbsp; +963 930 126 592
+          </div>
         </div>
       `;
       document.getElementById("printModal").style.display = "flex";
@@ -1702,7 +1918,14 @@
     window.printElementPDF = (elId) => {
       const clone = document.getElementById(elId).cloneNode(true);
       clone.querySelectorAll("button").forEach(b => b.remove());
-      document.getElementById("printModalContent").innerHTML = clone.innerHTML;
+      document.getElementById("printModalContent").innerHTML = `
+        <div style="text-align:center; border-bottom:2px solid var(--green-dark); padding-bottom:8px; margin-bottom:10px;">
+          <img src="logo.png" style="width:52px; margin:0 auto 4px; display:block;" onerror="this.style.display='none'" />
+          <div style="font-size:16px; font-weight:800;">شركة غربال الشام للتطوير الزراعي والأسمدة — GH.SH</div>
+          <div style="font-size:12px; font-weight:700; color:var(--green-dark);">مستودعات حسياء • ${todayStr}</div>
+        </div>
+        ${clone.innerHTML}
+      `;
       document.getElementById("printModal").style.display = "flex";
     };
 
