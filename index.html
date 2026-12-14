@@ -874,7 +874,7 @@
           <a href="#" id="forgotPass" class="forgot-link">نسيت كلمة المرور؟</a>
         </div>
 
-        <button type="submit" class="btn-primary">
+        <button type="submit" id="btnLoginSubmit" class="btn-primary">
           <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>
           </svg>
@@ -883,7 +883,7 @@
 
         <div class="sync-status">
           <span class="status-dot"></span>
-          <span>متصل — نظام المزامنة الفورية</span>
+          <span id="loginSyncLabel">متصل — نظام المزامنة الفورية</span>
         </div>
       </form>
     </div>
@@ -1221,6 +1221,7 @@
             <button type="button" id="btnOpenUserModal" class="btn-sm btn-inv admin-only">+ إضافة مستخدم جديد</button>
           </div>
           <div id="usersManageList" style="border:1px solid #e5e7eb; border-radius:10px; background:#fff;"></div>
+          <div id="usersSyncFeedback" class="save-feedback"></div>
         </div>
 
         <div style="margin-bottom:16px;">
@@ -1482,7 +1483,6 @@
       return s.slice(0, 10) || todayStr;
     }
 
-    // مقارنة الحركات حسب التاريخ الأحدث أولاً ثم الطابع الزمني كمرجّح ثانوي
     function compareByNewestDate(a, b) {
       const da = String(a?.date || "");
       const db = String(b?.date || "");
@@ -2367,7 +2367,7 @@
       document.getElementById("userModal").style.display = "flex";
     };
 
-    window.handleSaveUser = () => {
+    window.handleSaveUser = async () => {
       if (!isFullAdmin()) return alert("إدارة المستخدمين متاحة للأدمن (عدنان) فقط.");
       const st = window.ghState;
       const oldName = document.getElementById("editUserOldName").value;
@@ -2385,12 +2385,18 @@
       saveLocalBackup();
       renderAccountLists();
       closeModal("userModal");
+
       if (typeof window.syncSettingToCloud === "function") {
-        window.syncSettingToCloud("users_map", { users: updatedUsers }).catch(() => {});
+        try {
+          await window.syncSettingToCloud("users_map", { users: updatedUsers });
+          showFeedback("usersSyncFeedback", `✅ تم حفظ بيانات (${newName}) ومزامنة كلمة المرور سحابياً بنجاح.`, false);
+        } catch (err) {
+          showFeedback("usersSyncFeedback", `⚠️ تم الحفظ على هذا الهاتف فقط، وتعذرت المزامنة السحابية: (${err?.code || err?.message || "خطأ اتصال"})`, true);
+        }
       }
     };
 
-    window.removeUser = (name) => {
+    window.removeUser = async (name) => {
       if (!isFullAdmin()) return alert("إدارة المستخدمين متاحة للأدمن (عدنان) فقط.");
       const st = window.ghState;
       if (name === currentUser?.name) return alert("لا يمكنك إزالة حسابك الحالي!");
@@ -2401,7 +2407,12 @@
       saveLocalBackup();
       renderAccountLists();
       if (typeof window.syncSettingToCloud === "function") {
-        window.syncSettingToCloud("users_map", { users: updatedUsers }).catch(() => {});
+        try {
+          await window.syncSettingToCloud("users_map", { users: updatedUsers });
+          showFeedback("usersSyncFeedback", `✅ تم حذف المستخدم (${name}) ومزامنة التحديث سحابياً.`, false);
+        } catch (err) {
+          showFeedback("usersSyncFeedback", `⚠️ تم الحذف محلياً وتعذرت المزامنة السحابية.`, true);
+        }
       }
     };
 
@@ -2846,13 +2857,25 @@
         alert("لإعادة تعيين كلمة المرور، يرجى التواصل مع أمين المستودع (عدنان).");
       });
 
-      document.getElementById("loginForm").addEventListener("submit", (e) => {
+      document.getElementById("loginForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const errorBox = document.getElementById("errorBox");
+        const loginBtn = document.getElementById("btnLoginSubmit");
         errorBox.style.display = "none";
         const name = document.getElementById("username").value.trim();
         const pass = document.getElementById("password").value;
         const remember = document.getElementById("rememberMe").checked;
+
+        if (typeof window.refreshUsersFromCloud === "function") {
+          const origLabel = loginBtn.querySelector("span").textContent;
+          loginBtn.disabled = true;
+          loginBtn.querySelector("span").textContent = "جاري التحقق من الحساب...";
+          try {
+            await window.refreshUsersFromCloud();
+          } catch (_) {}
+          loginBtn.disabled = false;
+          loginBtn.querySelector("span").textContent = origLabel;
+        }
 
         const u = window.ghState.users[name];
         if (!u || u.pass !== pass) {
@@ -3167,7 +3190,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, setDoc, onSnapshot, getDocs
+      getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, setDoc, onSnapshot, getDocs, getDoc
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     try {
@@ -3228,18 +3251,29 @@
         }
       };
 
+      // تحديث فوري لقائمة المستخدمين وكلمات المرور من السحابة قبل تسجيل الدخول
+      window.refreshUsersFromCloud = async () => {
+        const snap = await getDoc(doc(db, "settings", "users_map"));
+        if (snap.exists() && snap.data().users) {
+          window.ghState.users = snap.data().users;
+          localStorage.setItem("ghsh_local_data", JSON.stringify(window.ghState));
+          if (typeof window.renderAccountLists === "function") window.renderAccountLists();
+        }
+      };
+
+      // الاستماع الفوري لتحديثات المستخدمين حتى على شاشة تسجيل الدخول
+      onSnapshot(doc(db, "settings", "users_map"), (snap) => {
+        if (snap.exists() && snap.data().users) {
+          window.ghState.users = snap.data().users;
+          localStorage.setItem("ghsh_local_data", JSON.stringify(window.ghState));
+          if (typeof window.renderAccountLists === "function") window.renderAccountLists();
+        }
+      }, (err) => console.warn("users_map:", err));
+
       let cloudListenersActive = false;
       window.initCloudSync = () => {
         if (cloudListenersActive) return;
         cloudListenersActive = true;
-
-        onSnapshot(doc(db, "settings", "users_map"), (snap) => {
-          if (snap.exists() && snap.data().users) {
-            window.ghState.users = snap.data().users;
-            localStorage.setItem("ghsh_local_data", JSON.stringify(window.ghState));
-            if (typeof window.renderAccountLists === "function") window.renderAccountLists();
-          }
-        }, (err) => console.warn("users_map:", err));
 
         onSnapshot(doc(db, "settings", "ships_list"), (snap) => {
           if (snap.exists() && Array.isArray(snap.data().list) && snap.data().list.length) {
