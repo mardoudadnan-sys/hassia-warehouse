@@ -3,2450 +3,297 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>مستودعات حسياء — شركة غربال الشام | سماد يوريا 46</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <title>مستودعات حسياء — شركة غربال الشام</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-
   <style>
     :root {
-      --primary: #0f766e;
-      --primary-dark: #064e3b;
-      --navy: #0f172a;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
+      --bg-top: #ffffff;
+      --bg-bottom: #edf5f0;
+      --green-dark: #1b4d3e;
+      --green-primary: #0f9d6b;
+      --green-primary-hover: #0c855a;
+      --border-soft: #d5e5dc;
+      --border-input: #cbd5d0;
+      --text-main: #111827;
+      --text-muted: #525c57;
       --danger: #dc2626;
-      --warning: #d97706;
-      --success: #059669;
-      --purple: #7c3aed;
     }
 
-    * {
-      box-sizing: border-box;
-      font-family: 'Cairo', sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
 
     body {
-      margin: 0;
-      background-color: var(--bg);
-      color: var(--text);
-      padding-bottom: 84px;
-    }
-
-    .hidden { display: none !important; }
-
-    /* ================= شاشة تسجيل الدخول الرئيسية ================= */
-    .login-screen {
       min-height: 100vh;
-      background: linear-gradient(180deg, #f3f7f4 0%, #ffffff 42%, #f4f7f5 100%);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text-main);
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: flex-start;
-      padding: 20px 16px 24px;
-    }
-    .login-brand {
-      text-align: center;
-      max-width: 420px;
-      width: 100%;
-      margin-bottom: 14px;
-    }
-    .login-brand h1 {
-      margin: 8px 0 2px;
-      font-size: 25px;
-      font-weight: 800;
-      color: #0f172a;
-      line-height: 1.25;
-    }
-    .login-brand .brand-sub1 {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: #475569;
-    }
-    .login-brand .brand-wh {
-      margin-top: 12px;
-      font-size: 18.5px;
-      font-weight: 800;
-      color: #15803d;
-    }
-    .login-brand .brand-sub2 {
-      font-size: 13px;
-      font-weight: 700;
-      color: #64748b;
-    }
-    .login-card {
-      background: #ffffff;
-      border: 1.5px solid #a7f3d0;
-      border-radius: 16px;
-      padding: 20px 18px 18px;
-      max-width: 420px;
-      width: 100%;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
-      margin: 4px 0 16px;
-    }
-    .login-card-head {
-      text-align: center;
-      margin-bottom: 16px;
-    }
-    .login-card-head h2 {
-      margin: 0 0 4px;
-      font-size: 18px;
-      font-weight: 800;
-      color: #0f172a;
-    }
-    .login-card-head p {
-      margin: 0;
-      font-size: 12.5px;
-      color: #64748b;
-      font-weight: 600;
-    }
-    .pass-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-    .pass-wrap input {
-      padding-left: 42px;
-    }
-    .pass-toggle {
-      position: absolute;
-      left: 10px;
-      background: none;
-      border: none;
-      cursor: pointer;
-      font-size: 16px;
-      color: #475569;
-      padding: 4px;
-    }
-    .login-options-row {
-      display: flex;
       justify-content: space-between;
-      align-items: center;
-      margin: 12px 0 16px;
-      font-size: 12.5px;
-      font-weight: 700;
+      padding: 24px 16px 20px;
     }
-    .remember-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      margin: 0;
-      color: #1e293b;
-    }
-    .remember-label input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-      margin: 0;
-      accent-color: #15803d;
-    }
-    .forgot-link {
-      color: #15803d;
-      text-decoration: none;
-      cursor: pointer;
-    }
-    .login-submit-btn {
-      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
-      color: #ffffff;
+
+    .container { width: 100%; max-width: 400px; display: flex; flex-direction: column; align-items: center; }
+
+    .header { text-align: center; margin-bottom: 20px; }
+    .logo-img { width: 78px; height: auto; object-fit: contain; margin: 0 auto 8px; display: block; }
+    .company-name { font-size: 26px; font-weight: 800; color: #000; line-height: 1.25; }
+    .company-sub { font-size: 13.5px; font-weight: 700; color: #111; margin-top: 2px; }
+    .warehouse-title { font-size: 20px; font-weight: 800; color: var(--green-dark); margin-top: 10px; }
+    .warehouse-sub { font-size: 13px; font-weight: 600; color: var(--text-muted); margin-top: 2px; }
+
+    .login-card {
       width: 100%;
-      box-shadow: 0 4px 12px rgba(21, 128, 61, 0.25);
+      background: #fff;
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 22px 18px 18px;
+      box-shadow: 0 8px 24px rgba(27, 77, 62, 0.06);
     }
-    .login-status-line {
-      text-align: center;
-      margin-top: 12px;
-      font-size: 12px;
+
+    .card-title { text-align: center; font-size: 18px; font-weight: 800; color: #000; }
+    .card-subtitle { text-align: center; font-size: 12.5px; color: var(--text-muted); margin: 2px 0 18px; }
+
+    .form-group { margin-bottom: 14px; }
+    .form-label { display: block; font-size: 13px; font-weight: 700; color: #111827; margin-bottom: 6px; }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+
+    .input-field, .select-field {
+      width: 100%;
+      height: 44px;
+      border: 1.5px solid var(--border-input);
+      border-radius: 10px;
+      padding: 0 40px 0 12px;
+      font-size: 13.5px;
+      color: var(--text-main);
+      background: #fff;
+      outline: none;
+    }
+
+    .input-field:focus { border-color: var(--green-primary); }
+    .input-field.has-left-icon { padding-left: 40px; }
+    .select-field { border-color: var(--green-dark); padding: 0 12px 0 34px; font-weight: 600; appearance: none; cursor: pointer; }
+
+    .icon-right { position: absolute; right: 12px; color: #6b7280; display: flex; pointer-events: none; }
+    .icon-left-btn { position: absolute; left: 10px; background: none; border: none; color: #6b7280; cursor: pointer; display: flex; padding: 4px; }
+    .select-arrow { position: absolute; left: 12px; color: var(--green-dark); pointer-events: none; display: flex; }
+
+    .options-row { display: flex; align-items: center; justify-content: space-between; margin: 12px 0 16px; font-size: 12.5px; }
+    .remember-label { display: flex; align-items: center; gap: 7px; cursor: pointer; font-weight: 600; color: #1f2937; }
+    .remember-label input { width: 16px; height: 16px; accent-color: var(--green-primary); cursor: pointer; }
+    .forgot-link { color: var(--green-dark); text-decoration: none; font-weight: 600; }
+
+    .btn-login {
+      width: 100%;
+      height: 46px;
+      background: var(--green-primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
       font-weight: 700;
-      color: #64748b;
+      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 8px;
     }
-    .login-status-line .status-dot {
-      background: #22c55e;
-    }
-    .login-footer {
+
+    .btn-login:hover { background: var(--green-primary-hover); }
+
+    .error-box {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: var(--danger);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 12px;
       text-align: center;
-      font-size: 12px;
-      color: #64748b;
-      font-weight: 700;
-      line-height: 1.65;
-      margin-top: auto;
-      padding-top: 8px;
     }
 
-    /* ================= الهيدر والواجهة الداخلية ================= */
-    .app-header {
-      background: linear-gradient(135deg, var(--navy) 0%, var(--primary-dark) 100%);
-      color: #ffffff; padding: 14px 16px; position: sticky; top: 0; z-index: 40;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-    }
-    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .header-title h1 { margin: 0; font-size: 16.5px; font-weight: 800; }
-    .header-title .subtitle { font-size: 11.5px; color: #cbd5e1; display: flex; align-items: center; gap: 6px; margin-top: 2px; }
-    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; display: inline-block; flex-shrink: 0; }
-    .header-right-group { display: flex; align-items: center; gap: 8px; }
-    .user-pill {
-      background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.22);
-      padding: 5px 10px; border-radius: 10px; font-size: 11.5px; text-align: left; line-height: 1.35; flex-shrink: 0;
-    }
-    .logout-btn {
-      background: rgba(239, 68, 68, 0.22); border: 1px solid rgba(254, 202, 202, 0.4);
-      color: #ffffff; padding: 6px 9px; border-radius: 9px; font-size: 11.5px; font-weight: 700; cursor: pointer;
-    }
+    .sync-status { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 14px; font-size: 12px; font-weight: 600; color: var(--text-muted); }
+    .status-dot { width: 9px; height: 9px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px rgba(34, 197, 94, 0.7); }
 
-    .container { max-width: 760px; margin: 0 auto; padding: 14px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
-    .kpi-card {
-      background: var(--card); border-radius: 14px; padding: 12px; border: 1px solid var(--border);
-      border-right: 4px solid #94a3b8; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-    }
-    .kpi-card.c-in { border-right-color: #0284c7; }
-    .kpi-card.c-pack { border-right-color: var(--purple); }
-    .kpi-card.c-rem-bulk { border-right-color: var(--warning); }
-    .kpi-card.c-out { border-right-color: var(--danger); }
-    .kpi-card.c-ready-bags { border-right-color: var(--primary); }
-    .kpi-card.c-total-rem { border-right-color: var(--success); background: #ecfdf5; border-color: #a7f3d0; }
-    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 700; }
-    .kpi-val { font-size: 18px; font-weight: 800; color: var(--navy); margin: 2px 0; }
-    .kpi-card.c-total-rem .kpi-val { color: var(--primary-dark); }
-    .kpi-bags { font-size: 11.5px; color: #475569; font-weight: 600; }
+    .footer { text-align: center; margin-top: 22px; font-size: 12px; color: #374151; line-height: 1.7; }
+    .footer .version { color: #6b7280; font-size: 11.5px; }
 
-    .section-card {
-      background: var(--card); border-radius: 16px; padding: 16px; border: 1px solid var(--border);
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); margin-bottom: 14px;
-    }
-    .section-title {
-      margin: 0 0 14px; font-size: 15.5px; font-weight: 800; color: var(--navy);
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
-    }
-    .form-group { margin-bottom: 12px; }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .form-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    label { display: block; font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 5px; }
-    input, select, textarea {
-      width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px;
-      font-size: 14px; background: #ffffff; color: var(--text); outline: none; transition: border-color 0.2s;
-    }
-    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
-    .calc-hint {
-      font-size: 12px; color: var(--primary-dark); background: #f0fdf4; border: 1px solid #bbf7d0;
-      padding: 5px 10px; border-radius: 8px; margin-top: 6px; font-weight: 700; display: inline-block;
-    }
-
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 11px 16px; border: none; border-radius: 11px; font-size: 14px; font-weight: 700; cursor: pointer;
-    }
-    .btn:active { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
-    .btn-navy { background: var(--navy); color: #fff; }
-    .btn-outline { background: #f8fafc; color: var(--navy); border: 1.5px solid #cbd5e1; }
-    .btn-danger { background: #fee2e2; color: var(--danger); border: 1px solid #fecaca; }
-    .btn-pdf { background: #b91c1c; color: #fff; }
-    .btn-excel { background: #15803d; color: #fff; }
-    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
-
-    .report-pills {
-      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; scrollbar-width: none;
-    }
-    .report-pills::-webkit-scrollbar { display: none; }
-    .rep-pill {
-      white-space: nowrap; padding: 8px 14px; border-radius: 20px; border: 1.5px solid #cbd5e1;
-      background: #ffffff; color: var(--navy); font-size: 12.5px; font-weight: 700; cursor: pointer;
-    }
-    .rep-pill.active {
-      background: var(--primary); color: #ffffff; border-color: var(--primary);
-      box-shadow: 0 3px 8px rgba(15, 118, 110, 0.25);
-    }
-
-    .month-year-filter-box {
-      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px;
-    }
-
-    .workshop-cards-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px; margin-top: 12px;
-    }
-    .ws-mini-card {
-      background: #f8fafc; border: 1px solid var(--border); border-right: 4px solid var(--purple);
-      border-radius: 12px; padding: 10px 12px;
-    }
-    .ws-mini-title { font-size: 13.5px; font-weight: 800; color: var(--navy); margin-bottom: 3px; }
-    .ws-mini-val { font-size: 14px; font-weight: 800; color: var(--primary-dark); }
-    .ws-mini-sub { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-top: 2px; }
-
-    .report-summary-banner {
-      background: #ecfdf5; border: 1px solid #a7f3d0; color: var(--primary-dark);
-      border-radius: 10px; padding: 9px 12px; margin-top: 12px; font-size: 13px; font-weight: 800; text-align: center;
-    }
-
-    .log-item {
-      background: #ffffff; border: 1px solid var(--border); border-radius: 14px;
-      padding: 13px; margin-bottom: 10px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
-    }
-    .log-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-    .badge { padding: 3px 10px; border-radius: 20px; font-size: 11.5px; font-weight: 800; }
-    .badge-in { background: #e0f2fe; color: #0369a1; }
-    .badge-pack { background: #f3e8ff; color: #6d28d9; }
-    .badge-out { background: #fee2e2; color: #b91c1c; }
-    .log-main { font-size: 15px; font-weight: 800; color: var(--navy); margin-bottom: 4px; }
-    .log-meta { font-size: 12.5px; color: #475569; line-height: 1.65; }
-    .log-audit { font-size: 11.5px; color: #0f766e; font-weight: 700; margin-top: 5px; }
-    .log-actions { display: flex; gap: 8px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border); flex-wrap: wrap; }
-
-    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
-    table.data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; background: #fff; }
-    table.data-table th { background: var(--navy); color: #fff; padding: 10px 8px; text-align: center; white-space: nowrap; }
-    table.data-table td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: center; white-space: nowrap; }
-    table.data-table tr:nth-child(even) { background: #f8fafc; }
-
-    .manage-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
-    .manage-item {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      background: #f8fafc; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); font-weight: 700; font-size: 13.5px;
-    }
-    .user-card-info { display: flex; flex-direction: column; gap: 2px; }
-    .user-card-sub { font-size: 11.5px; color: var(--muted); font-weight: 600; }
-    .role-tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 6px; background: #e2e8f0; color: var(--navy); margin-right: 4px; }
-    .role-tag.admin { background: #dcfce7; color: #166534; }
-    .role-tag.operator { background: #dbeafe; color: #1e40af; }
-    .add-inline { display: flex; gap: 8px; }
-    .user-form-box { background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 12px; margin-top: 10px; }
-
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; background: #ffffff; border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 2px; z-index: 50; box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.05);
-    }
-    .nav-btn {
-      background: none; border: none; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 3px; color: var(--muted); font-size: 10.5px; font-weight: 700; padding: 4px 0; cursor: pointer;
-    }
-    .nav-btn.active { color: var(--primary); }
-    .nav-icon { font-size: 17px; line-height: 1; }
-
-    /* ================= الفاتورة الرسمية المعتمدة (مطابقة للشعار المرسل) ================= */
-    .modal-overlay {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.78); z-index: 100;
-      display: flex; flex-direction: column; align-items: center; justify-content: flex-start; overflow-y: auto; padding: 14px;
-    }
-    .modal-toolbar {
-      width: 100%; max-width: 820px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      background: #ffffff; padding: 10px 14px; border-radius: 12px; margin-bottom: 12px;
-    }
-    .invoice-scroll { width: 100%; max-width: 820px; overflow-x: auto; background: #fff; border-radius: 8px; box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35); }
-
-    .invoice-paper {
-      width: 800px; min-height: 560px; background: #f6f7f2; position: relative;
-      padding: 24px 34px 56px 28px; color: #111827; border-left: 18px solid #558b2f; overflow: hidden;
-    }
-    .invoice-paper::before { content: ""; position: absolute; top: 0; right: 18px; width: 48%; height: 5px; background: #558b2f; }
-    .inv-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1.5px solid #cbd5e1; padding-bottom: 12px; margin-bottom: 14px; }
-    .inv-company-ar { text-align: right; }
-    .inv-company-ar h2 { margin: 0; font-size: 26px; font-weight: 800; color: #7c8b3c; line-height: 1.1; }
-    .inv-company-ar .sub1 { font-size: 15px; font-weight: 800; color: #374151; margin-top: 2px; }
-    .inv-company-ar .pill-dark { display: inline-block; background: #5c6b2d; color: #fff; font-size: 11px; padding: 2px 12px; border-radius: 12px; margin-top: 4px; font-weight: 700; }
-    .inv-company-ar .sub2 { font-size: 12px; color: #4b5563; margin-top: 3px; font-weight: 700; }
-    .inv-center-logo { text-align: center; }
-    .inv-company-en { text-align: left; direction: ltr; }
-    .inv-company-en h3 { margin: 0; font-size: 20px; font-weight: 800; color: #4b5563; border-bottom: 2px solid #8c9b48; padding-bottom: 3px; }
-    .inv-company-en div { text-align: center; font-weight: 800; color: #4b5563; font-size: 15px; margin-top: 3px; }
-    .inv-meta-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .inv-date-loc { display: flex; gap: 18px; font-size: 14px; font-weight: 800; color: #1f2937; }
-    .inv-title-num { font-size: 21px; font-weight: 800; color: #111827; }
-    .inv-ref-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .inv-client-box { border: 1.5px solid #9ca3af; border-radius: 8px; padding: 6px 14px; min-width: 340px; font-size: 14px; font-weight: 800; background: rgba(255, 255, 255, 0.7); }
-    .inv-ref-code { font-size: 14px; font-weight: 800; color: #1f2937; padding-left: 24px; }
-    .inv-table { width: 100%; border-collapse: collapse; background: rgba(255, 255, 255, 0.85); margin-bottom: 18px; }
-    .inv-table th, .inv-table td { border: 1.5px solid #4b5563; padding: 8px 6px; text-align: center; font-size: 14px; font-weight: 700; }
-    .inv-table th { background: #e5e7eb; font-weight: 800; font-size: 14.5px; }
-    .inv-footer-area { display: flex; justify-content: space-between; align-items: flex-start; margin-top: 8px; }
-    .inv-legal { font-size: 13px; font-weight: 700; line-height: 1.8; color: #1f2937; }
-    .inv-stamp {
-      border: 2.5px solid #1d4ed8; border-radius: 10px; padding: 8px 14px; color: #1d4ed8;
-      text-align: center; transform: rotate(-2deg); background: rgba(239, 246, 255, 0.45); min-width: 235px;
-    }
-    .inv-stamp .st-head { display: flex; align-items: center; justify-content: center; gap: 6px; }
-    .inv-stamp .st-title { font-size: 15px; font-weight: 800; }
-    .inv-stamp .st-en { font-size: 10.5px; font-weight: 700; }
-    .inv-stamp .st-sub { font-size: 11px; font-weight: 700; }
-    .inv-bottom-bar {
-      position: absolute; bottom: 0; left: 0; right: 0; height: 36px;
-      background: linear-gradient(90deg, #558b2f 0%, #558b2f 30%, #e5e7eb 30%, #e5e7eb 100%);
-      display: flex; align-items: center; justify-content: space-between; padding: 0 24px; font-size: 13px; font-weight: 800;
-    }
-    .inv-bottom-address { color: #558b2f; }
-    .inv-bottom-phones { color: #1f2937; direction: ltr; }
-
-    #pdfExportHost {
-      position: fixed; left: -9999px; top: 0; width: 820px; background: #ffffff;
-      padding: 26px 28px; color: #0f172a; direction: rtl;
-    }
-    .pdf-doc-header {
-      display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 3px solid #0f766e; padding-bottom: 12px; margin-bottom: 16px;
-    }
-    .pdf-doc-header h2 { margin: 0; font-size: 20px; color: #064e3b; font-weight: 800; }
-    .pdf-doc-header p { margin: 3px 0 0; font-size: 12.5px; color: #475569; font-weight: 700; }
-
-    .toast {
-      position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff;
-      padding: 10px 18px; border-radius: 12px; font-size: 13.5px; font-weight: 700; z-index: 200;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25); max-width: 92vw; text-align: center;
-    }
-
-    @media print {
-      body * { visibility: hidden; }
-      #invoiceCaptureArea, #invoiceCaptureArea * { visibility: visible; }
-      #invoiceCaptureArea { position: fixed; left: 0; top: 0; width: 100%; }
+    #dashboardView {
+      display: none;
+      width: 100%;
+      max-width: 400px;
+      background: #fff;
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(27, 77, 62, 0.06);
     }
   </style>
 </head>
 <body>
 
-  <div id="toast" class="toast hidden"></div>
-  <div id="pdfExportHost"></div>
-
-  <!-- ================= شاشة تسجيل الدخول الرئيسية (تظهر عند كل فتح للتطبيق) ================= -->
-  <div id="loginScreen" class="login-screen">
-    <div class="login-brand">
-      <!-- شعار شركة غربال الشام المعتمد -->
-      <div style="display:flex; justify-content:center;">
-        <svg width="80" height="94" viewBox="0 0 100 118" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M47 44 C32 42 22 31 22 18 C35 22 45 32 47 44 Z" fill="#a69638"/>
-          <path d="M47 65 C32 63 22 53 22 40 C35 44 45 54 47 65 Z" fill="#a69638"/>
-          <path d="M53 49 C54 30 66 16 79 11 C78 28 67 42 53 49 Z" fill="#a69638"/>
-          <path d="M53 67 C53 46 66 32 79 27 C79 51 68 63 53 67 Z" fill="#686646"/>
-          <path d="M18 76 C21 73.5 24 78.5 27 76 C30 73.5 33 78.5 36 76 C39 73.5 42 78.5 45 76 C48 73.5 51 78.5 54 76 C57 73.5 60 78.5 63 76 C66 73.5 69 78.5 72 76 C75 73.5 78 78.5 81 76 C82.5 74.8 84 76.8 85 76" stroke="#686646" stroke-width="2.6" stroke-linecap="round"/>
-          <circle cx="29" cy="85.5" r="2.6" fill="#a69638"/>
-          <circle cx="51" cy="84.5" r="2.6" fill="#a69638"/>
-          <circle cx="73" cy="85.5" r="2.6" fill="#a69638"/>
-          <circle cx="40" cy="95.5" r="2.5" fill="#686646"/>
-          <circle cx="62" cy="95.5" r="2.5" fill="#686646"/>
-          <circle cx="51" cy="106.5" r="2.6" fill="#a69638"/>
-        </svg>
-      </div>
-      <h1>شركة غربال الشام</h1>
-      <div class="brand-sub1">للتطوير الزراعي والأسمدة — GH.SH</div>
-      <div class="brand-wh">مستودعات حسياء</div>
-      <div class="brand-sub2">نظام إدارة وجرد سماد يوريا 46</div>
+  <div class="container" id="loginView">
+    <div class="header">
+      <img src="logo.png" alt="شعار شركة غربال الشام" class="logo-img" onerror="this.style.display='none'" />
+      <h1 class="company-name">شركة غربال الشام</h1>
+      <div class="company-sub">للتطوير الزراعي والأسمدة — GH.SH</div>
+      <div class="warehouse-title">مستودعات حسياء</div>
+      <div class="warehouse-sub">نظام إدارة وجرد سماد يوريا 46</div>
     </div>
 
-    <form class="login-card" id="loginForm">
-      <div class="login-card-head">
-        <h2>تسجيل الدخول للنظام</h2>
-        <p>مرحباً بك، الرجاء إدخال بيانات الحساب للمتابعة</p>
-      </div>
+    <div class="login-card">
+      <h2 class="card-title">تسجيل الدخول للنظام</h2>
+      <p class="card-subtitle">مرحباً بك، الرجاء إدخال بيانات الحساب للمتابعة</p>
 
-      <div class="form-group">
-        <label>اسم المستخدم أو البريد الإلكتروني</label>
-        <input type="text" id="loginUserInput" placeholder="أدخل اسم المستخدم (مثال: عدنان)" required />
-      </div>
+      <div id="errorBox" class="error-box"></div>
 
-      <div class="form-group">
-        <label>كلمة المرور</label>
-        <div class="pass-wrap">
-          <input type="password" id="loginPassInput" placeholder="••••••••" required />
-          <button type="button" class="pass-toggle" onclick="toggleLoginPassword()" title="إظهار أو إخفاء كلمة المرور">👁️</button>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>اختيار صلاحية الحساب</label>
-        <select id="loginRoleSelect" onchange="syncLoginRolePreset()">
-          <option value="admin">أمين مستودع — عدنان (Admin)</option>
-          <option value="operator">مشغّل — عبد الرحمن (Operator)</option>
-          <option value="viewer">مراقب — أبو عدنان / محمود (Viewer)</option>
-        </select>
-      </div>
-
-      <div class="login-options-row">
-        <label class="remember-label">
-          <input type="checkbox" id="rememberMeCheck" checked />
-          <span>تذكرني على هذا الهاتف</span>
-        </label>
-        <a class="forgot-link" onclick="handleForgotPassword()">نسيت كلمة المرور؟</a>
-      </div>
-
-      <button type="submit" class="btn login-submit-btn">تسجيل الدخول</button>
-
-      <div class="login-status-line">
-        <span class="status-dot"></span>
-        <span>متصل — نظام المزامنة الفورية</span>
-      </div>
-    </form>
-
-    <div class="login-footer">
-      نظام مستودعات حسياء — غربال الشام © 2026<br/>
-      إصدار التطبيق v2.4.0 — نسخة الجوال APK
-    </div>
-  </div>
-
-  <!-- ================= التطبيق الرئيسي ================= -->
-  <div id="appView" class="hidden">
-    <header class="app-header">
-      <div class="header-top">
-        <div class="header-title">
-          <h1>مستودعات حسياء — غربال الشام</h1>
-          <div class="subtitle">
-            <span class="status-dot" id="syncDot"></span>
-            <span id="syncText">سماد يوريا 46 • متصل</span>
-          </div>
-        </div>
-        <div class="header-right-group">
-          <div class="user-pill">
-            <strong id="headerUserName">عدنان</strong><br/>
-            <span id="headerUserRole">صلاحية كاملة (Admin)</span>
-          </div>
-          <button type="button" class="logout-btn" onclick="logoutToLoginScreen()">خروج</button>
-        </div>
-      </div>
-    </header>
-
-    <main class="container">
-      <!-- ================= تبويب 1: تسجيل حركة والبطاقات ================= -->
-      <section id="tab-entry" class="tab-section">
-        <div class="kpi-grid">
-          <div class="kpi-card c-in">
-            <div class="kpi-label">إجمالي الوارد (دكمة)</div>
-            <div class="kpi-val" id="kpiInTons">0 طن</div>
-            <div class="kpi-bags" id="kpiInBags">0 كيس (50 كغ)</div>
-          </div>
-          <div class="kpi-card c-pack">
-            <div class="kpi-label">إجمالي التعبئة</div>
-            <div class="kpi-val" id="kpiPackTons">0 طن</div>
-            <div class="kpi-bags" id="kpiPackBags">0 كيس (50 كغ)</div>
-          </div>
-          <div class="kpi-card c-rem-bulk">
-            <div class="kpi-label">الدكمة المتبقية</div>
-            <div class="kpi-val" id="kpiRemBulkTons">0 طن</div>
-            <div class="kpi-bags" id="kpiRemBulkBags">0 كيس</div>
-          </div>
-          <div class="kpi-card c-out">
-            <div class="kpi-label">إجمالي الصادر</div>
-            <div class="kpi-val" id="kpiOutTons">0 طن</div>
-            <div class="kpi-bags" id="kpiOutBags">0 كيس</div>
-          </div>
-          <div class="kpi-card c-ready-bags">
-            <div class="kpi-label">الأكياس الجاهزة بالمستودع</div>
-            <div class="kpi-val" id="kpiReadyBagsTons">0 طن</div>
-            <div class="kpi-bags" id="kpiReadyBagsCount">0 كيس</div>
-          </div>
-          <div class="kpi-card c-total-rem">
-            <div class="kpi-label">الإجمالي المتبقي الكلي</div>
-            <div class="kpi-val" id="kpiTotalRemTons">0 طن</div>
-            <div class="kpi-bags" id="kpiTotalRemBags">0 كيس</div>
+      <form id="loginForm">
+        <div class="form-group">
+          <label class="form-label" for="username">اسم المستخدم أو البريد الإلكتروني</label>
+          <div class="input-wrap">
+            <span class="icon-right">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+              </svg>
+            </span>
+            <input type="text" id="username" class="input-field" placeholder="أدخل اسم المستخدم (مثال: عدنان)" required />
           </div>
         </div>
 
-        <div class="section-card" id="movementFormCard">
-          <div class="section-title">
-            <span id="formHeaderTitle">تسجيل حركة جديدة</span>
-            <button type="button" id="cancelEditBtn" class="btn btn-outline btn-sm hidden">إلغاء التعديل</button>
-          </div>
-
-          <form id="movementForm">
-            <input type="hidden" id="editMoveId" value="" />
-
-            <div class="form-group">
-              <label>نوع العملية</label>
-              <select id="moveType" required>
-                <option value="in">وارد (دكمة)</option>
-                <option value="pack">تعبئة بالأكياس (50 كغ)</option>
-                <option value="out">صادر شاحنات وكميات (0.05 – 50 طن)</option>
-              </select>
-            </div>
-
-            <div class="form-row">
-              <div class="form-group">
-                <label>الباخرة</label>
-                <select id="moveVessel" required></select>
-              </div>
-              <div class="form-group">
-                <label>المستودع</label>
-                <select id="moveWarehouse" required></select>
-              </div>
-            </div>
-
-            <div class="form-row">
-              <div class="form-group">
-                <label>الكمية / الوزن (بالطن)</label>
-                <input type="number" id="moveTons" step="0.0001" min="0.05" required placeholder="مثال: 24.5" />
-                <div class="calc-hint" id="liveBagsPreview">0 كيس (50 كغ)</div>
-              </div>
-              <div class="form-group">
-                <label>التاريخ</label>
-                <input type="date" id="moveDate" required />
-              </div>
-            </div>
-
-            <div id="incomingFields">
-              <div class="form-row-3">
-                <div class="form-group">
-                  <label>اسم السائق</label>
-                  <input type="text" id="inDriver" placeholder="اسم السائق" />
-                </div>
-                <div class="form-group">
-                  <label>رقم السائق</label>
-                  <input type="tel" id="inDriverPhone" placeholder="09xxxxxxxx" dir="ltr" />
-                </div>
-                <div class="form-group">
-                  <label>رقم السيارة</label>
-                  <input type="text" id="inPlate" inputmode="numeric" pattern="[0-9]*" placeholder="رقم فقط" dir="ltr" />
-                </div>
-              </div>
-            </div>
-
-            <div id="packingFields" class="hidden">
-              <div class="form-group">
-                <label>الورشة</label>
-                <select id="moveWorkshop"></select>
-              </div>
-            </div>
-
-            <div id="outgoingFields" class="hidden">
-              <div class="form-row-3">
-                <div class="form-group">
-                  <label>اسم السائق</label>
-                  <input type="text" id="outDriver" placeholder="اسم السائق" />
-                </div>
-                <div class="form-group">
-                  <label>رقم السائق</label>
-                  <input type="tel" id="outDriverPhone" placeholder="09xxxxxxxx" dir="ltr" />
-                </div>
-                <div class="form-group">
-                  <label>رقم السيارة</label>
-                  <input type="text" id="outPlate" inputmode="numeric" pattern="[0-9]*" placeholder="رقم فقط" dir="ltr" />
-                </div>
-              </div>
-              <div class="form-row">
-                <div class="form-group">
-                  <label>اسم العميل</label>
-                  <input type="text" id="outClient" placeholder="اسم العميل" />
-                </div>
-                <div class="form-group">
-                  <label>الوجهة</label>
-                  <input type="text" id="outDestination" placeholder="المنطقة / الوجهة" />
-                </div>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label>ملاحظات (اختياري)</label>
-              <input type="text" id="moveNotes" value="" />
-            </div>
-
-            <button type="submit" class="btn btn-primary" id="saveMoveBtn">حفظ الحركة</button>
-          </form>
-        </div>
-      </section>
-
-      <!-- ================= تبويب 2: الفلاتر فقط ================= -->
-      <section id="tab-filters" class="tab-section hidden">
-        <div class="section-card">
-          <div class="section-title">صفحة الفلترة والبحث المتقدم</div>
-          <div class="form-row">
-            <div class="form-group">
-              <label>نوع العملية</label>
-              <select id="fltType">
-                <option value="ALL">الكل</option>
-                <option value="in">وارد (دكمة)</option>
-                <option value="pack">تعبئة</option>
-                <option value="out">صادر</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>الباخرة</label>
-              <select id="fltVessel"><option value="ALL">الكل</option></select>
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label>المستودع</label>
-              <select id="fltWarehouse"><option value="ALL">الكل</option></select>
-            </div>
-            <div class="form-group">
-              <label>الورشة</label>
-              <select id="fltWorkshop"><option value="ALL">الكل</option></select>
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label>من تاريخ</label>
-              <input type="date" id="fltFrom" />
-            </div>
-            <div class="form-group">
-              <label>إلى تاريخ</label>
-              <input type="date" id="fltTo" />
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label>السائق أو رقمه أو رقم السيارة</label>
-              <input type="text" id="fltDriverPlate" placeholder="بحث بالسائق / الرقم / السيارة..." />
-            </div>
-            <div class="form-group">
-              <label>اسم العميل أو الوجهة أو المستخدم</label>
-              <input type="text" id="fltClientDest" placeholder="بحث بالعميل / الوجهة / المستخدم..." />
-            </div>
-          </div>
-
-          <div style="display:flex; gap:8px;">
-            <button type="button" class="btn btn-navy" style="flex:1;" onclick="applyFiltersPage()">تطبيق الفلتر</button>
-            <button type="button" class="btn btn-outline" onclick="resetFiltersPage()">إعادة ضبط</button>
-            <button type="button" class="btn btn-excel" onclick="exportFilteredExcel()">Excel</button>
+        <div class="form-group">
+          <label class="form-label" for="password">كلمة المرور</label>
+          <div class="input-wrap">
+            <span class="icon-right">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+            </span>
+            <input type="password" id="password" class="input-field has-left-icon" placeholder="••••••••" required />
+            <button type="button" id="togglePass" class="icon-left-btn">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+              </svg>
+            </button>
           </div>
         </div>
 
-        <div id="filterSummaryBanner" class="report-summary-banner" style="margin-bottom:12px;"></div>
-        <div id="filterResultsContainer"></div>
-      </section>
-
-      <!-- ================= تبويب 3: تقارير (تصدير PDF) ================= -->
-      <section id="tab-reports" class="tab-section hidden">
-        <div class="report-pills">
-          <button type="button" class="rep-pill active" data-rep="rep-all-vessels-wh" onclick="selectReportView('rep-all-vessels-wh')">جرد المستودعات والبواخر كامل</button>
-          <button type="button" class="rep-pill" data-rep="rep-per-vessel" onclick="selectReportView('rep-per-vessel')">جرد كل باخرة ومستودعاتها</button>
-          <button type="button" class="rep-pill" data-rep="rep-packing" onclick="selectReportView('rep-packing')">جرد التعبئة (كامل / لكل ورشة)</button>
-          <button type="button" class="rep-pill" data-rep="rep-warehouses-only" onclick="selectReportView('rep-warehouses-only')">جرد المستودعات</button>
-        </div>
-
-        <div id="rep-all-vessels-wh" class="report-pane">
-          <div class="section-card" id="card-rep-all">
-            <div class="section-title">
-              <span>تقرير جرد المستودعات والبواخر كامل</span>
-              <button type="button" class="btn btn-pdf btn-sm" onclick="exportReportPdf('card-rep-all', 'جرد_المستودعات_والبواخر_كامل')">📄 تصدير PDF</button>
-            </div>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>المستودع / الباخرة</th>
-                    <th>وارد دكمة</th>
-                    <th>تعبئة</th>
-                    <th>متبقي دكمة</th>
-                    <th>صادر</th>
-                    <th>أكياس جاهزة</th>
-                    <th>المتبقي الكلي</th>
-                  </tr>
-                </thead>
-                <tbody id="tbodyRepAll"></tbody>
-              </table>
-            </div>
-            <div class="report-summary-banner" id="bannerRepAll"></div>
+        <div class="form-group">
+          <label class="form-label" for="role">اختيار صلاحية الحساب</label>
+          <div class="input-wrap">
+            <select id="role" class="select-field">
+              <option value="admin">أمين مستودع — عدنان (Admin)</option>
+              <option value="operator">مشغل — عبد الرحمن (Operator)</option>
+              <option value="viewer">مراقب — أبو عدنان / محمود (Viewer)</option>
+            </select>
+            <span class="select-arrow">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </span>
           </div>
         </div>
 
-        <div id="rep-per-vessel" class="report-pane hidden">
-          <div id="perVesselReportsContainer"></div>
+        <div class="options-row">
+          <label class="remember-label">
+            <input type="checkbox" id="rememberMe" checked />
+            <span>تذكرني على هذا الهاتف</span>
+          </label>
+          <a href="#" id="forgotPass" class="forgot-link">نسيت كلمة المرور؟</a>
         </div>
 
-        <div id="rep-packing" class="report-pane hidden">
-          <div class="section-card" id="card-rep-packing">
-            <div class="section-title">
-              <span id="packingReportHeading">تقرير جرد التعبئة — كامل ولكل ورشة</span>
-              <button type="button" class="btn btn-pdf btn-sm" onclick="exportReportPdf('card-rep-packing', 'تقرير_جرد_التعبئة_والورشات')">📄 تصدير PDF</button>
-            </div>
+        <button type="submit" class="btn-login">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>
+          </svg>
+          <span>تسجيل الدخول</span>
+        </button>
 
-            <div class="month-year-filter-box">
-              <div class="form-row" style="margin-bottom:0;">
-                <div class="form-group" style="margin-bottom:0;">
-                  <label>السنة</label>
-                  <select id="packFilterYear" onchange="renderPackingReport()"></select>
-                </div>
-                <div class="form-group" style="margin-bottom:0;">
-                  <label>الشهر</label>
-                  <select id="packFilterMonth" onchange="renderPackingReport()">
-                    <option value="ALL">كل الأشهر</option>
-                    <option value="01">يناير (01)</option>
-                    <option value="02">فبراير (02)</option>
-                    <option value="03">مارس (03)</option>
-                    <option value="04">أبريل (04)</option>
-                    <option value="05">مايو (05)</option>
-                    <option value="06">يونيو (06)</option>
-                    <option value="07">يوليو (07)</option>
-                    <option value="08">أغسطس (08)</option>
-                    <option value="09">سبتمبر (09)</option>
-                    <option value="10">أكتوبر (10)</option>
-                    <option value="11">نوفمبر (11)</option>
-                    <option value="12">ديسمبر (12)</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>الورشة</th>
-                    <th>الباخرة</th>
-                    <th>المستودع</th>
-                    <th>الوزن (طن)</th>
-                    <th>عدد الأكياس (50 كغ)</th>
-                  </tr>
-                </thead>
-                <tbody id="tbodyRepPacking"></tbody>
-              </table>
-            </div>
-            <div class="workshop-cards-grid" id="workshopSummaryCards"></div>
-            <div class="report-summary-banner" id="bannerRepPacking"></div>
-          </div>
+        <div class="sync-status">
+          <span class="status-dot"></span>
+          <span>متصل سحابياً — نظام المزامنة الفورية</span>
         </div>
-
-        <div id="rep-warehouses-only" class="report-pane hidden">
-          <div class="section-card" id="card-rep-warehouses">
-            <div class="section-title">
-              <span>تقرير جرد المستودعات (مجمّع)</span>
-              <button type="button" class="btn btn-pdf btn-sm" onclick="exportReportPdf('card-rep-warehouses', 'تقرير_جرد_المستودعات')">📄 تصدير PDF</button>
-            </div>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>المستودع</th>
-                    <th>وارد دكمة</th>
-                    <th>تعبئة</th>
-                    <th>متبقي دكمة</th>
-                    <th>صادر</th>
-                    <th>أكياس جاهزة</th>
-                    <th>المتبقي الكلي</th>
-                  </tr>
-                </thead>
-                <tbody id="tbodyRepWarehouses"></tbody>
-              </table>
-            </div>
-            <div class="report-summary-banner" id="bannerRepWarehouses"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ================= تبويب 4: سجل الحركة ================= -->
-      <section id="tab-logs" class="tab-section hidden">
-        <div class="section-card">
-          <div class="section-title">
-            <span>سجل الحركة اليومية</span>
-            <button type="button" class="btn btn-excel btn-sm" onclick="exportLogsExcel()">تصدير Excel</button>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label>من تاريخ</label>
-              <input type="date" id="logFromDate" />
-            </div>
-            <div class="form-group">
-              <label>إلى تاريخ</label>
-              <input type="date" id="logToDate" />
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label>اسم السائق / رقمه</label>
-              <input type="text" id="logDriverSearch" placeholder="بحث بالسائق أو رقمه..." />
-            </div>
-            <div class="form-group">
-              <label>رقم السيارة</label>
-              <input type="text" id="logPlateSearch" placeholder="بحث برقم السيارة..." />
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label>العميل / الوجهة</label>
-              <input type="text" id="logDestSearch" placeholder="بحث بالعميل أو الوجهة..." />
-            </div>
-            <div class="form-group">
-              <label>نوع العملية</label>
-              <select id="logTypeFilter">
-                <option value="ALL">الكل</option>
-                <option value="in">وارد (دكمة)</option>
-                <option value="pack">تعبئة</option>
-                <option value="out">صادر</option>
-              </select>
-            </div>
-          </div>
-
-          <div style="display:flex; gap:8px;">
-            <button type="button" class="btn btn-navy" style="flex:1;" onclick="renderLogs()">بحث وتصفية</button>
-            <button type="button" class="btn btn-outline" onclick="resetLogFilters()">تفريغ الفلاتر</button>
-          </div>
-        </div>
-
-        <div id="logsCountLabel" style="font-size:13px; font-weight:800; color:#334155; margin-bottom:8px;"></div>
-        <div id="logsContainer"></div>
-      </section>
-
-      <!-- ================= تبويب 5: الإدارة والحساب ================= -->
-      <section id="tab-admin" class="tab-section hidden">
-        <div class="section-card">
-          <div class="section-title">الحساب النشط</div>
-          <p style="margin:0 0 6px; font-size:14px;"><strong>المستخدم:</strong> <span id="profileName">عدنان</span></p>
-          <p style="margin:0; font-size:13.5px;"><strong>الصلاحية:</strong> <span id="profileRole">صلاحية كاملة (Admin)</span></p>
-        </div>
-
-        <div id="adminOnlyPanels">
-          <div class="section-card">
-            <div class="section-title">
-              <span>إدارة حسابات المستخدمين والصلاحيات</span>
-              <button type="button" class="btn btn-primary btn-sm" style="width:auto;" onclick="openNewUserForm()">+ مستخدم جديد</button>
-            </div>
-
-            <div class="manage-list" id="usersManageList"></div>
-
-            <div id="userEditorBox" class="user-form-box hidden">
-              <div style="font-weight:800; font-size:14px; margin-bottom:10px; color:var(--navy);" id="userEditorTitle">إضافة مستخدم جديد</div>
-              <input type="hidden" id="editUserId" value="" />
-
-              <div class="form-row">
-                <div class="form-group">
-                  <label>اسم المستخدم</label>
-                  <input type="text" id="uNameInput" placeholder="مثال: عبد الرحمن" />
-                </div>
-                <div class="form-group">
-                  <label>الصلاحية</label>
-                  <select id="uRoleInput">
-                    <option value="admin">Admin (أمين مستودع - كامل)</option>
-                    <option value="operator">Operator (مشغّل إدخال)</option>
-                    <option value="viewer">Viewer (عرض ومتابعة)</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="form-row">
-                <div class="form-group">
-                  <label>البريد أو اسم الحساب</label>
-                  <input type="text" id="uEmailInput" placeholder="user@domain.com" dir="ltr" />
-                </div>
-                <div class="form-group">
-                  <label id="uPassLabel">كلمة المرور</label>
-                  <input type="text" id="uPassInput" placeholder="كلمة المرور" dir="ltr" />
-                </div>
-              </div>
-
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button type="button" class="btn btn-primary btn-sm" style="flex:1;" id="saveUserBtn" onclick="saveManagedUser()">حفظ المستخدم</button>
-                <button type="button" class="btn btn-outline btn-sm" onclick="closeUserEditor()">إلغاء</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="section-card">
-            <div class="section-title">استيراد البيانات السابقة من Excel (صلاحية الأدمن عدنان)</div>
-            <p style="margin:0 0 10px; font-size:12.5px; color:#475569; font-weight:600; line-height:1.6;">
-              اختر ملف إكسل (مثل <strong>بيانات باخرة 3</strong> أو <strong>بيانات باخرة 4</strong>) ليتم قراءة شيتات الوارد والتعبئة والصادر تلقائياً وتوحيد أسماء المستودعات (<strong>الجامع، العمري، فرزات، دوار الصخرة</strong>) والورشات.
-            </p>
-            <input type="file" id="excelImportFileInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleExcelImportFile(this)" />
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-excel" style="flex:1;" onclick="document.getElementById('excelImportFileInput').click()">📥 استيراد بيانات من Excel</button>
-              <button type="button" class="btn btn-danger btn-sm" onclick="clearAllMovementsConfirm()">تفريغ السجل</button>
-            </div>
-            <div id="excelImportStatus" style="margin-top:8px; font-size:12px; font-weight:700; color:#0f766e;"></div>
-          </div>
-
-          <div class="section-card">
-            <div class="section-title">إدارة البواخر (صلاحية الأدمن عدنان)</div>
-            <div class="manage-list" id="vesselsList"></div>
-            <div class="add-inline">
-              <input type="text" id="newVesselName" placeholder="اسم باخرة جديدة (مثال: باخرة 5)" />
-              <button type="button" class="btn btn-primary" style="width:auto;" onclick="addEntity('vessels', 'newVesselName')">+ إضافة</button>
-            </div>
-          </div>
-
-          <div class="section-card">
-            <div class="section-title">إدارة المستودعات (صلاحية الأدمن عدنان)</div>
-            <div class="manage-list" id="warehousesList"></div>
-            <div class="add-inline">
-              <input type="text" id="newWarehouseName" placeholder="اسم مستودع جديد" />
-              <button type="button" class="btn btn-primary" style="width:auto;" onclick="addEntity('warehouses', 'newWarehouseName')">+ إضافة</button>
-            </div>
-          </div>
-
-          <div class="section-card">
-            <div class="section-title">إدارة ورشات التعبئة (صلاحية الأدمن عدنان)</div>
-            <div class="manage-list" id="workshopsList"></div>
-            <div class="add-inline">
-              <input type="text" id="newWorkshopName" placeholder="اسم ورشة جديدة" />
-              <button type="button" class="btn btn-primary" style="width:auto;" onclick="addEntity('workshops', 'newWorkshopName')">+ إضافة</button>
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <nav class="bottom-nav">
-      <button type="button" class="nav-btn active" data-target="tab-entry" onclick="switchTab('tab-entry')">
-        <span class="nav-icon">➕</span>
-        <span>تسجيل حركة</span>
-      </button>
-      <button type="button" class="nav-btn" data-target="tab-filters" onclick="switchTab('tab-filters')">
-        <span class="nav-icon">🔍</span>
-        <span>الفلاتر</span>
-      </button>
-      <button type="button" class="nav-btn" data-target="tab-reports" onclick="switchTab('tab-reports')">
-        <span class="nav-icon">📊</span>
-        <span>تقارير</span>
-      </button>
-      <button type="button" class="nav-btn" data-target="tab-logs" onclick="switchTab('tab-logs')">
-        <span class="nav-icon">📋</span>
-        <span>سجل الحركة</span>
-      </button>
-      <button type="button" class="nav-btn" data-target="tab-admin" onclick="switchTab('tab-admin')">
-        <span class="nav-icon">⚙️</span>
-        <span>الإدارة والحساب</span>
-      </button>
-    </nav>
-  </div>
-
-  <!-- ================= الفاتورة الرسمية المعتمدة (شعار مطابق تماماً) ================= -->
-  <div id="invoiceModal" class="modal-overlay hidden">
-    <div class="modal-toolbar">
-      <div style="display:flex; gap:8px;">
-        <button type="button" class="btn btn-primary btn-sm" onclick="downloadInvoiceImage()">حفظ كصورة (PNG)</button>
-        <button type="button" class="btn btn-navy btn-sm" onclick="window.print()">طباعة</button>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="closeInvoiceModal()">إغلاق ✕</button>
-    </div>
-
-    <div class="invoice-scroll">
-      <div id="invoiceCaptureArea" class="invoice-paper">
-        <div class="inv-header">
-          <div class="inv-company-ar">
-            <h2>شركة غربال الشام</h2>
-            <div class="sub1">للتطوير الزراعي / GH.SH</div>
-            <div class="pill-dark">لتجارة المحاصيل الزراعية و الأسمدة</div>
-            <div class="sub2">قبان أرضي / خدمة 24 ساعة</div>
-          </div>
-          <div class="inv-center-logo">
-            <svg width="80" height="94" viewBox="0 0 100 118" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M47 44 C32 42 22 31 22 18 C35 22 45 32 47 44 Z" fill="#a69638"/>
-              <path d="M47 65 C32 63 22 53 22 40 C35 44 45 54 47 65 Z" fill="#a69638"/>
-              <path d="M53 49 C54 30 66 16 79 11 C78 28 67 42 53 49 Z" fill="#a69638"/>
-              <path d="M53 67 C53 46 66 32 79 27 C79 51 68 63 53 67 Z" fill="#686646"/>
-              <path d="M18 76 C21 73.5 24 78.5 27 76 C30 73.5 33 78.5 36 76 C39 73.5 42 78.5 45 76 C48 73.5 51 78.5 54 76 C57 73.5 60 78.5 63 76 C66 73.5 69 78.5 72 76 C75 73.5 78 78.5 81 76 C82.5 74.8 84 76.8 85 76" stroke="#686646" stroke-width="2.6" stroke-linecap="round"/>
-              <circle cx="29" cy="85.5" r="2.6" fill="#a69638"/>
-              <circle cx="51" cy="84.5" r="2.6" fill="#a69638"/>
-              <circle cx="73" cy="85.5" r="2.6" fill="#a69638"/>
-              <circle cx="40" cy="95.5" r="2.5" fill="#686646"/>
-              <circle cx="62" cy="95.5" r="2.5" fill="#686646"/>
-              <circle cx="51" cy="106.5" r="2.6" fill="#a69638"/>
-            </svg>
-          </div>
-          <div class="inv-company-en">
-            <h3>Ghrbal Alsham Company</h3>
-            <div>GH.SH</div>
-          </div>
-        </div>
-
-        <div class="inv-meta-row">
-          <div class="inv-date-loc">
-            <span id="invDateVal">2026/12/13</span>
-            <span id="invTimeVal">10:30</span>
-            <span>حسياء</span>
-          </div>
-          <div class="inv-title-num">فاتورة مبيع رقم <span id="invNumberVal">1542</span></div>
-          <div style="width:120px;"></div>
-        </div>
-
-        <div class="inv-ref-row">
-          <div class="inv-client-box">المطلوب من السيد: <span id="invClientVal">—</span> المحترم</div>
-          <div class="inv-ref-code" id="invRefCodeVal">ف/م ١/١٥٤٢</div>
-        </div>
-
-        <table class="inv-table">
-          <thead>
-            <tr>
-              <th style="width:55px;">الرقم</th>
-              <th style="width:185px;">نوع البضاعة</th>
-              <th style="width:105px;">الوزن</th>
-              <th style="width:105px;">الكمية</th>
-              <th style="width:105px;">السعر الافرادي</th>
-              <th style="width:105px;">الاجمالي</th>
-              <th>ملاحظات</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>٠١</td>
-              <td>سماد يوريا 46</td>
-              <td id="invWeightVal">0 طن</td>
-              <td id="invQtyBagsVal">0 كيس</td>
-              <td>—</td>
-              <td>—</td>
-              <td id="invNotesVal" style="font-size:12px; line-height:1.45;">—</td>
-            </tr>
-            <tr>
-              <td colspan="2" style="font-weight:800;">المجموع</td>
-              <td id="invTotalWeightVal">0 طن</td>
-              <td id="invTotalQtyBagsVal">0 كيس</td>
-              <td>—</td>
-              <td>—</td>
-              <td style="font-weight:800;">دولار</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <div class="inv-footer-area">
-          <div class="inv-legal">
-            <div>ر.ض : ١٠٧٠٣٠٠٠٢٦٧٤ &nbsp;&nbsp;&nbsp;&nbsp; س.ت : ٢٠٠٤١٧٢</div>
-            <div>صفة البيع : من مستورد الى تاجر الجملة</div>
-            <div>أجور النقل وفق الأسعار المعتمدة لدى مكتب الدور</div>
-          </div>
-        </div>
-
-        <div class="inv-bottom-bar">
-          <div class="inv-bottom-address">أوتستراد إدلب / باب الهوى &nbsp; شمال معرة مصرين بـ 2 كم</div>
-          <div class="inv-bottom-phones">+963 933 969 610 &nbsp; | &nbsp; +963 930 126 592</div>
-        </div>
-      </div>
+      </form>
     </div>
   </div>
+
+  <div id="dashboardView">
+    <h2 style="color: var(--green-dark); margin-bottom: 10px;">تم تسجيل الدخول بنجاح</h2>
+    <p id="welcomeUser" style="margin-bottom: 18px; font-weight: 600;"></p>
+    <button id="logoutBtn" class="btn-login" style="background: #dc2626;">تسجيل الخروج</button>
+  </div>
+
+  <footer class="footer">
+    <div>نظام مستودعات حسياء — غربال الشام © 2026</div>
+    <div class="version">إصدار التطبيق v2.4.0 — نسخة الجوال APK</div>
+  </footer>
 
   <script>
-    (function() {
-      const STORAGE_KEYS = {
-        movements: "hassia_movements_v3",
-        settings: "hassia_settings_v3",
-        users: "hassia_users_v3",
-        remember: "hassia_remember_creds_v3"
-      };
+    // الحسابات الجاهزة للتجربة المباشرة (كلمة المرور الافتراضية 1234)
+    const USERS = {
+      "عدنان": { pass: "1234", role: "admin", label: "أمين مستودع (Admin)" },
+      "عبد الرحمن": { pass: "1234", role: "operator", label: "مشغل (Operator)" },
+      "أبو عدنان": { pass: "1234", role: "viewer", label: "مراقب (Viewer)" },
+      "محمود": { pass: "1234", role: "viewer", label: "مراقب (Viewer)" }
+    };
 
-      const DEFAULT_SETTINGS = {
-        vessels: ["باخرة 3", "باخرة 4"],
-        warehouses: ["الجامع", "العمري", "فرزات", "دوار الصخرة"],
-        workshops: ["ورشة ابو صلاح", "ورشة ابو رية", "ورشة ابو جاسم"]
-      };
+    const loginForm = document.getElementById("loginForm");
+    const errorBox = document.getElementById("errorBox");
+    const passwordInput = document.getElementById("password");
+    const loginView = document.getElementById("loginView");
+    const dashboardView = document.getElementById("dashboardView");
+    const welcomeUser = document.getElementById("welcomeUser");
 
-      const DEFAULT_USERS = [
-        { id: "u_adnan", name: "عدنان", email: "adnan@ghrbal-alsham.com", role: "admin", pass: "123456" },
-        { id: "u_abdelrahman", name: "عبد الرحمن", email: "abdelrahman@ghrbal-alsham.com", role: "operator", pass: "123456" },
-        { id: "u_abuadnan", name: "أبو عدنان", email: "abuadnan@ghrbal-alsham.com", role: "viewer", pass: "123456" },
-        { id: "u_mahmoud", name: "محمود", email: "mahmoud@ghrbal-alsham.com", role: "viewer", pass: "123456" }
-      ];
+    document.getElementById("togglePass").addEventListener("click", () => {
+      passwordInput.type = passwordInput.type === "password" ? "text" : "password";
+    });
 
-      // تُحقن هنا مصفوفة البيانات المستوردة لباخرة 3 وباخرة 4 (956 حركة)
-      const INITIAL_IMPORTED_MOVEMENTS = [];
+    function showDashboard(name, label) {
+      loginView.style.display = "none";
+      dashboardView.style.display = "block";
+      welcomeUser.textContent = `مرحباً ${name} — ${label}`;
+    }
 
-      const MONTH_NAMES = {
-        "01": "يناير", "02": "فبراير", "03": "مارس", "04": "أبريل",
-        "05": "مايو", "06": "يونيو", "07": "يوليو", "08": "أغسطس",
-        "09": "سبتمبر", "10": "أكتوبر", "11": "نوفمبر", "12": "ديسمبر"
-      };
+    // التحقق من جلسة محفوظة مسبقاً
+    const savedSession = JSON.parse(localStorage.getItem("ghsh_session") || sessionStorage.getItem("ghsh_session") || "null");
+    if (savedSession) showDashboard(savedSession.name, savedSession.label);
 
-      function loadJson(key, fallback) {
-        try {
-          const raw = localStorage.getItem(key);
-          const parsed = raw ? JSON.parse(raw) : null;
-          return parsed !== null ? parsed : JSON.parse(JSON.stringify(fallback));
-        } catch (_) {
-          return JSON.parse(JSON.stringify(fallback));
-        }
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      errorBox.style.display = "none";
+
+      const name = document.getElementById("username").value.trim();
+      const pass = passwordInput.value;
+      const remember = document.getElementById("rememberMe").checked;
+
+      const user = USERS[name];
+      if (!user || user.pass !== pass) {
+        errorBox.textContent = "اسم المستخدم أو كلمة المرور غير صحيحة.";
+        errorBox.style.display = "block";
+        return;
       }
 
-      function saveJson(key, val) {
-        try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
-      }
-
-      let currentUser = { name: "عدنان", role: "admin" };
-      let settingsData = loadJson(STORAGE_KEYS.settings, DEFAULT_SETTINGS);
-      if (!Array.isArray(settingsData.vessels) || !settingsData.vessels.length) settingsData.vessels = [...DEFAULT_SETTINGS.vessels];
-      if (!Array.isArray(settingsData.warehouses) || !settingsData.warehouses.length) settingsData.warehouses = [...DEFAULT_SETTINGS.warehouses];
-      if (!Array.isArray(settingsData.workshops) || !settingsData.workshops.length) settingsData.workshops = [...DEFAULT_SETTINGS.workshops];
-
-      let allMovements = loadJson(STORAGE_KEYS.movements, null);
-      if (!Array.isArray(allMovements) || allMovements.length === 0) {
-        allMovements = JSON.parse(JSON.stringify(INITIAL_IMPORTED_MOVEMENTS));
-        saveJson(STORAGE_KEYS.movements, allMovements);
-      }
-
-      let managedUsers = loadJson(STORAGE_KEYS.users, DEFAULT_USERS);
-      if (!Array.isArray(managedUsers) || !managedUsers.length) managedUsers = [...DEFAULT_USERS];
-
-      window.showToast = function(msg) {
-        const toastEl = document.getElementById("toast");
-        if (!toastEl) return;
-        toastEl.textContent = msg;
-        toastEl.classList.remove("hidden");
-        clearTimeout(window._toastTimer);
-        window._toastTimer = setTimeout(() => toastEl.classList.add("hidden"), 3200);
-      };
-
-      function tonsToBags(tons) {
-        return Math.round((Number(tons) || 0) * 20);
-      }
-
-      function fmtNum(n) {
-        const val = Number(n) || 0;
-        return Number.isInteger(val) ? val.toLocaleString("en-US") : val.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      }
-
-      function digitsOnly(val) {
-        return (val || "").replace(/[^0-9٠-٩]/g, "").replace(/[٠-٩]/g, d => "0123456789"["٠١٢٣٤٥٦٧٨٩".indexOf(d)]);
-      }
-
-      ["inPlate", "outPlate"].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) {
-          el.addEventListener("input", () => {
-            const clean = digitsOnly(el.value);
-            if (el.value !== clean) el.value = clean;
-          });
-        }
-      });
-
-      window.toggleLoginPassword = function() {
-        const pEl = document.getElementById("loginPassInput");
-        pEl.type = pEl.type === "password" ? "text" : "password";
-      };
-
-      window.syncLoginRolePreset = function() {
-        const role = document.getElementById("loginRoleSelect").value;
-        const uEl = document.getElementById("loginUserInput");
-        if (!uEl.value.trim()) {
-          if (role === "admin") uEl.value = "عدنان";
-          else if (role === "operator") uEl.value = "عبد الرحمن";
-          else if (role === "viewer") uEl.value = "أبو عدنان";
-        }
-      };
-
-      window.handleForgotPassword = function() {
-        showToast("لإعادة تعيين كلمة المرور تواصل مع الأدمن عدنان");
-      };
-
-      function initRememberedCredentials() {
-        const saved = loadJson(STORAGE_KEYS.remember, null);
-        if (saved && saved.username) {
-          document.getElementById("loginUserInput").value = saved.username;
-          document.getElementById("loginPassInput").value = saved.password || "";
-          document.getElementById("loginRoleSelect").value = saved.role || "admin";
-          document.getElementById("rememberMeCheck").checked = true;
-        } else {
-          document.getElementById("loginUserInput").value = "عدنان";
-          document.getElementById("loginPassInput").value = "123456";
-          document.getElementById("loginRoleSelect").value = "admin";
-          document.getElementById("rememberMeCheck").checked = true;
-        }
-      }
-
-      document.getElementById("loginForm").addEventListener("submit", function(e) {
-        e.preventDefault();
-        const uInput = document.getElementById("loginUserInput").value.trim();
-        const pInput = document.getElementById("loginPassInput").value.trim();
-        const rSel = document.getElementById("loginRoleSelect").value;
-        const rem = document.getElementById("rememberMeCheck").checked;
-
-        if (!uInput || !pInput) return showToast("يرجى إدخال اسم المستخدم وكلمة المرور");
-
-        const matched = managedUsers.find(u =>
-          (u.name === uInput || (u.email && u.email.toLowerCase() === uInput.toLowerCase())) &&
-          u.pass === pInput
-        );
-
-        currentUser = matched ? { name: matched.name, role: matched.role || rSel } : { na
-me: uInput, role: rSel };
-
-        if (rem) {
-          saveJson(STORAGE_KEYS.remember, { username: uInput, password: pInput, role: currentUser.role });
-        } else {
-          try { localStorage.removeItem(STORAGE_KEYS.remember); } catch (_) {}
-        }
-
-        applyCurrentUserToHeader();
-        document.getElementById("loginScreen").classList.add("hidden");
-        document.getElementById("appView").classList.remove("hidden");
-        refreshAllViews();
-        showToast(`مرحباً بك يا ${currentUser.name}`);
-      });
-
-      window.logoutToLoginScreen = function() {
-        document.getElementById("appView").classList.add("hidden");
-        document.getElementById("loginScreen").classList.remove("hidden");
-        initRememberedCredentials();
-      };
-
-      function applyCurrentUserToHeader() {
-        const roleLabels = {
-          admin: "صلاحية كاملة (Admin)",
-          operator: "مشغّل إدخال (Operator)",
-          viewer: "مراقب وعرض (Viewer)"
-        };
-        document.getElementById("headerUserName").textContent = currentUser.name;
-        document.getElementById("headerUserRole").textContent = roleLabels[currentUser.role] || currentUser.role;
-        document.getElementById("profileName").textContent = currentUser.name;
-        document.getElementById("profileRole").textContent = roleLabels[currentUser.role] || currentUser.role;
-        document.getElementById("adminOnlyPanels").classList.toggle("hidden", currentUser.role !== "admin");
-      }
-
-      window.switchTab = function(targetId) {
-        document.querySelectorAll(".tab-section").forEach(s => s.classList.add("hidden"));
-        const target = document.getElementById(targetId);
-        if (target) target.classList.remove("hidden");
-        document.querySelectorAll(".nav-btn").forEach(b => {
-          b.classList.toggle("active", b.dataset.target === targetId);
-        });
-        if (targetId === "tab-reports") renderAllReports();
-        if (targetId === "tab-filters") applyFiltersPage();
-        if (targetId === "tab-logs") renderLogs();
-        if (targetId === "tab-admin") { renderManagedUsers(); renderAdminLists(); }
-      };
-
-      function fillSelect(id, items, includeAll = false) {
-        const sel = document.getElementById(id);
-        if (!sel) return;
-        const prev = sel.value;
-        sel.innerHTML = includeAll ? `<option value="ALL">الكل</option>` : "";
-        items.forEach(item => {
-          const opt = document.createElement("option");
-          opt.value = item;
-          opt.textContent = item;
-          sel.appendChild(opt);
-        });
-        if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
-      }
-
-      function populateDropdowns() {
-        fillSelect("moveVessel", settingsData.vessels);
-        fillSelect("moveWarehouse", settingsData.warehouses);
-        fillSelect("moveWorkshop", settingsData.workshops);
-        fillSelect("fltVessel", settingsData.vessels, true);
-        fillSelect("fltWarehouse", settingsData.warehouses, true);
-        fillSelect("fltWorkshop", settingsData.workshops, true);
-      }
-
-      const moveTypeEl = document.getElementById("moveType");
-      const moveTonsEl = document.getElementById("moveTons");
-
-      function updateFormFieldsVisibility() {
-        const type = moveTypeEl.value;
-        document.getElementById("incomingFields").classList.toggle("hidden", type !== "in");
-        document.getElementById("packingFields").classList.toggle("hidden", type !== "pack");
-        document.getElementById("outgoingFields").classList.toggle("hidden", type !== "out");
-
-        if (type === "out") {
-          moveTonsEl.min = "0.05";
-          moveTonsEl.max = "50";
-        } else {
-          moveTonsEl.min = "0.05";
-          moveTonsEl.removeAttribute("max");
-        }
-      }
-
-      moveTypeEl.addEventListener("change", updateFormFieldsVisibility);
-      moveTonsEl.addEventListener("input", () => {
-        const bags = tonsToBags(moveTonsEl.value);
-        document.getElementById("liveBagsPreview").textContent = `${bags.toLocaleString("en-US")} كيس (50 كغ)`;
-      });
-
-      function computeStockForPair(vessel, warehouse, excludeId = "") {
-        let inT = 0, packT = 0, outT = 0;
-        allMovements.forEach(m => {
-          if (excludeId && m.id === excludeId) return;
-          if (m.vessel === vessel && m.warehouse === warehouse) {
-            if (m.type === "in") inT += Number(m.tons) || 0;
-            if (m.type === "pack") packT += Number(m.tons) || 0;
-            if (m.type === "out") outT += Number(m.tons) || 0;
-          }
-        });
-        const remBulk = inT - packT;
-        const readyBagsTons = packT - outT;
-        return { inT, packT, outT, remBulk, readyBagsTons, totalRem: remBulk + readyBagsTons };
-      }
-
-      document.getElementById("movementForm").addEventListener("submit", function(e) {
-        e.preventDefault();
-        if (currentUser.role === "viewer") return showToast("حساب المراقب (Viewer) للعرض فقط");
-
-        const editId = document.getElementById("editMoveId").value;
-        const existingMove = editId ? allMovements.find(x => x.id === editId) : null;
-        const type = moveTypeEl.value;
-        const vessel = document.getElementById("moveVessel").value;
-        const warehouse = document.getElementById("moveWarehouse").value;
-        const tons = parseFloat(moveTonsEl.value);
-        const date = document.getElementById("moveDate").value;
-        const notes = document.getElementById("moveNotes").value.trim();
-
-        if (isNaN(tons) || tons < 0.05) return showToast("الحد الأدنى للكمية هو 0.05 طن (كيس واحد)");
-        if (type === "out" && tons > 50) return showToast("الحد الأقصى لحمولة الصادر هو 50 طن");
-
-        const stock = computeStockForPair(vessel, warehouse, editId);
-        if (type === "pack" && tons > stock.remBulk + 0.001) {
-          if (!confirm(`تنبيه: كمية التعبئة (${tons} طن) تتجاوز رصيد الدكمة المتبقي في ${warehouse} - ${vessel} (${fmtNum(stock.remBulk)} طن). هل تريد المتابعة؟`)) return;
-        }
-        if (type === "out" && tons > stock.readyBagsTons + 0.001) {
-          if (!confirm(`تنبيه: كمية الصادر (${tons} طن) تتجاوز الأكياس الجاهزة في ${warehouse} - ${vessel} (${fmtNum(stock.readyBagsTons)} طن). هل تريد المتابعة؟`)) return;
-        }
-
-        const payload = {
-          id: editId || ("mv_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
-          type, vessel, warehouse, tons, bags: tonsToBags(tons), date, notes,
-          createdBy: existingMove ? (existingMove.createdBy || currentUser.name) : currentUser.name,
-          updatedBy: editId ? currentUser.name : "",
-          createdAt: existingMove ? (existingMove.createdAt || new Date().toISOString()) : new Date().toISOString(),
-          updatedAt: new Date().toISOString()
-        };
-
-        if (type === "in") {
-          payload.driver = document.getElementById("inDriver").value.trim();
-          payload.driverPhone = document.getElementById("inDriverPhone").value.trim();
-          payload.plate = digitsOnly(document.getElementById("inPlate").value.trim());
-        } else if (type === "pack") {
-          payload.workshop = document.getElementById("moveWorkshop").value;
-        } else if (type === "out") {
-          payload.driver = document.getElementById("outDriver").value.trim();
-          payload.driverPhone = document.getElementById("outDriverPhone").value.trim();
-          payload.plate = digitsOnly(document.getElementById("outPlate").value.trim());
-          payload.client = document.getElementById("outClient").value.trim();
-          payload.destination = document.getElementById("outDestination").value.trim();
-          payload.invoiceSeq = existingMove && existingMove.invoiceSeq
-            ? existingMove.invoiceSeq
-            : (1500 + allMovements.filter(m => m.type === "out").length + 1);
-        }
-
-        if (editId) {
-          allMovements = allMovements.map(m => m.id === editId ? { ...m, ...payload } : m);
-          showToast(`تم تحديث الحركة بواسطة ${currentUser.name}`);
-        } else {
-          allMovements.unshift(payload);
-          showToast(`تم حفظ الحركة بواسطة ${currentUser.name}`);
-        }
-
-        saveJson(STORAGE_KEYS.movements, allMovements);
-        refreshAllViews();
-        resetMovementForm();
-      });
-
-      function resetMovementForm() {
-        document.getElementById("editMoveId").value = "";
-        document.getElementById("formHeaderTitle").textContent = "تسجيل حركة جديدة";
-        document.getElementById("saveMoveBtn").textContent = "حفظ الحركة";
-        document.getElementById("cancelEditBtn").classList.add("hidden");
-        moveTonsEl.value = "";
-        document.getElementById("liveBagsPreview").textContent = "0 كيس (50 كغ)";
-        document.getElementById("inDriver").value = "";
-        document.getElementById("inDriverPhone").value = "";
-        document.getElementById("inPlate").value = "";
-        document.getElementById("outDriver").value = "";
-        document.getElementById("outDriverPhone").value = "";
-        document.getElementById("outPlate").value = "";
-        document.getElementById("outClient").value = "";
-        document.getElementById("outDestination").value = "";
-        document.getElementById("moveNotes").value = "";
-        document.getElementById("moveDate").valueAsDate = new Date();
-      }
-
-      document.getElementById("cancelEditBtn").addEventListener("click", resetMovementForm);
-
-      function updateKPIs() {
-        let inT = 0, packT = 0, outT = 0;
-        allMovements.forEach(m => {
-          const t = Number(m.tons) || 0;
-          if (m.type === "in") inT += t;
-          else if (m.type === "pack") packT += t;
-          else if (m.type === "out") outT += t;
-        });
-
-        const remBulk = inT - packT;
-        const readyBagsTons = packT - outT;
-        const totalRem = remBulk + readyBagsTons;
-
-        document.getElementById("kpiInTons").textContent = `${fmtNum(inT)} طن`;
-        document.getElementById("kpiInBags").textContent = `${tonsToBags(inT).toLocaleString("en-US")} كيس (50 كغ)`;
-        document.getElementById("kpiPackTons").textContent = `${fmtNum(packT)} طن`;
-        document.getElementById("kpiPackBags").textContent = `${tonsToBags(packT).toLocaleString("en-US")} كيس (50 كغ)`;
-        document.getElementById("kpiRemBulkTons").textContent = `${fmtNum(remBulk)} طن`;
-        document.getElementById("kpiRemBulkBags").textContent = `${tonsToBags(remBulk).toLocaleString("en-US")} كيس`;
-        document.getElementById("kpiOutTons").textContent = `${fmtNum(outT)} طن`;
-        document.getElementById("kpiOutBags").textContent = `${tonsToBags(outT).toLocaleString("en-US")} كيس`;
-        document.getElementById("kpiReadyBagsTons").textContent = `${fmtNum(readyBagsTons)} طن`;
-        document.getElementById("kpiReadyBagsCount").textContent = `${tonsToBags(readyBagsTons).toLocaleString("en-US")} كيس`;
-        document.getElementById("kpiTotalRemTons").textContent = `${fmtNum(totalRem)} طن`;
-        document.getElementById("kpiTotalRemBags").textContent = `${tonsToBags(totalRem).toLocaleString("en-US")} كيس`;
-      }
-
-      function getPageFilteredMovements() {
-        const tF = document.getElementById("fltType").value;
-        const vF = document.getElementById("fltVessel").value;
-        const wF = document.getElementById("fltWarehouse").value;
-        const wsF = document.getElementById("fltWorkshop").value;
-        const dFrom = document.getElementById("fltFrom").value;
-        const dTo = document.getElementById("fltTo").value;
-        const dpQ = document.getElementById("fltDriverPlate").value.trim().toLowerCase();
-        const cdQ = document.getElementById("fltClientDest").value.trim().toLowerCase();
-
-        return allMovements.filter(m => {
-          if (tF !== "ALL" && m.type !== tF) return false;
-          if (vF !== "ALL" && m.vessel !== vF) return false;
-          if (wF !== "ALL" && m.warehouse !== wF) return false;
-          if (wsF !== "ALL" && m.workshop !== wsF) return false;
-          if (dFrom && m.date < dFrom) return false;
-          if (dTo && m.date > dTo) return false;
-          const dpStr = `${m.driver || ""} ${m.driverPhone || ""} ${digitsOnly(m.plate || "")}`.toLowerCase();
-          if (dpQ && !dpStr.includes(dpQ)) return false;
-          const cdStr = `${m.client || ""} ${m.destination || ""} ${m.createdBy || ""} ${m.updatedBy || ""}`.toLowerCase();
-          if (cdQ && !cdStr.includes(cdQ)) return false;
-          return true;
-        });
-      }
-
-      window.applyFiltersPage = function() {
-        const list = getPageFilteredMovements();
-        const totalTons = list.reduce((s, m) => s + (Number(m.tons) || 0), 0);
-        document.getElementById("filterSummaryBanner").textContent =
-          `عدد الحركات المطابقة: ${list.length} حركة • إجمالي الأوزان: ${fmtNum(totalTons)} طن (${tonsToBags(totalTons).toLocaleString("en-US")} كيس)`;
-
-        const box = document.getElementById("filterResultsContainer");
-        box.innerHTML = "";
-        if (!list.length) {
-          box.innerHTML = `<div class="section-card" style="text-align:center; color:#64748b;">لا توجد نتائج مطابقة لشروط الفلتر</div>`;
-          return;
-        }
-
-        list.slice(0, 120).forEach(m => {
-          const badgeClass = m.type === "in" ? "badge-in" : m.type === "pack" ? "badge-pack" : "badge-out";
-          const badgeText = m.type === "in" ? "وارد دكمة" : m.type === "pack" ? "تعبئة أكياس" : "صادر شاحنات";
-          const plateNum = digitsOnly(m.plate || "");
-          let details = `الباخرة: <strong>${m.vessel}</strong> • المستودع: <strong>${m.warehouse}</strong>`;
-          if (m.type === "in" && (m.driver || plateNum)) {
-            details += `<br/>السائق: <strong>${m.driver || "—"}</strong> ${m.driverPhone ? `(${m.driverPhone})` : ""} • رقم السيارة: <strong>${plateNum || "—"}</strong>`;
-          } else if (m.type === "pack") {
-            details += `<br/>الورشة: <strong>${m.workshop || "—"}</strong>`;
-          } else if (m.type === "out") {
-            details += `<br/>السائق: <strong>${m.driver || "—"}</strong> • الوجهة: <strong>${m.destination || "—"}</strong> ${plateNum ? `• رقم السيارة: <strong>${plateNum}</strong>` : ""}`;
-          }
-
-          const card = document.createElement("div");
-          card.className = "log-item";
-          card.innerHTML = `
-            <div class="log-top">
-              <span class="badge ${badgeClass}">${badgeText}</span>
-              <span style="font-size:12px; font-weight:700; color:#64748b;">${m.date}</span>
-            </div>
-            <div class="log-main">${fmtNum(m.tons)} طن (${tonsToBags(m.tons).toLocaleString("en-US")} كيس)</div>
-            <div class="log-meta">${details}</div>
-          `;
-          box.appendChild(card);
-        });
-      };
-
-      window.resetFiltersPage = function() {
-        document.getElementById("fltType").value = "ALL";
-        document.getElementById("fltVessel").value = "ALL";
-        document.getElementById("fltWarehouse").value = "ALL";
-        document.getElementById("fltWorkshop").value = "ALL";
-        document.getElementById("fltFrom").value = "";
-        document.getElementById("fltTo").value = "";
-        document.getElementById("fltDriverPlate").value = "";
-        document.getElementById("fltClientDest").value = "";
-        applyFiltersPage();
-      };
-
-      window.exportFilteredExcel = function() {
-        const list = getPageFilteredMovements().map(m => ({
-          "التاريخ": m.date,
-          "العملية": m.type === "in" ? "وارد دكمة" : m.type === "pack" ? "تعبئة" : "صادر",
-          "الباخرة": m.vessel,
-          "المستودع": m.warehouse,
-          "الوزن (طن)": Number(m.tons) || 0,
-          "الكمية (كيس)": tonsToBags(m.tons),
-          "الورشة": m.workshop || "",
-          "السائق": m.driver || "",
-          "رقم السائق": m.driverPhone || "",
-          "رقم السيارة": digitsOnly(m.plate || ""),
-          "العميل": m.client || "",
-          "الوجهة": m.destination || "",
-          "سجّله": m.createdBy || "",
-          "عدّله": m.updatedBy || ""
-        }));
-        const ws = XLSX.utils.json_to_sheet(list);
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, "نتائج الفلتر");
-        XLSX.writeFile(wb, `فلترة_مستودعات_حسياء_${new Date().toISOString().slice(0,10)}.xlsx`);
-      };
-
-      window.selectReportView = function(paneId) {
-        document.querySelectorAll(".report-pane").forEach(p => p.classList.add("hidden"));
-        document.getElementById(paneId).classList.remove("hidden");
-        document.querySelectorAll(".rep-pill").forEach(btn => {
-          btn.classList.toggle("active", btn.dataset.rep === paneId);
-        });
-      };
-
-      function populatePackingYearOptions() {
-        const yearSel = document.getElementById("packFilterYear");
-        if (!yearSel) return;
-        const prev = yearSel.value;
-        const yearsSet = new Set(["2026", "2027"]);
-        allMovements.filter(m => m.type === "pack" && m.date).forEach(m => {
-          const y = String(m.date).slice(0, 4);
-          if (/^\d{4}$/.test(y)) yearsSet.add(y);
-        });
-        const sortedYears = [...yearsSet].sort();
-        yearSel.innerHTML = `<option value="ALL">كل السنوات</option>`;
-        sortedYears.forEach(y => {
-          const opt = document.createElement("option");
-          opt.value = y;
-          opt.textContent = y;
-          yearSel.appendChild(opt);
-        });
-        yearSel.value = (prev && [...yearSel.options].some(o => o.value === prev)) ? prev : "ALL";
-      }
-
-      window.renderPackingReport = function() {
-        const yearSel = document.getElementById("packFilterYear");
-        const monthSel = document.getElementById("packFilterMonth");
-        const selYear = yearSel ? yearSel.value : "ALL";
-        const selMonth = monthSel ? monthSel.value : "ALL";
-
-        const packMoves = allMovements.filter(m => {
-          if (m.type !== "pack") return false;
-          const dStr = String(m.date || "");
-          const y = dStr.slice(0, 4);
-          const mo = dStr.slice(5, 7);
-          if (selYear !== "ALL" && y !== selYear) return false;
-          if (selMonth !== "ALL" && mo !== selMonth) return false;
-          return true;
-        });
-
-        const headingEl = document.getElementById("packingReportHeading");
-        let periodLabel = "";
-        if (selMonth !== "ALL" && selYear !== "ALL") periodLabel = ` (${MONTH_NAMES[selMonth] || selMonth} ${selYear})`;
-        else if (selMonth !== "ALL") periodLabel = ` (${MONTH_NAMES[selMonth] || selMonth} — كل السنوات)`;
-        else if (selYear !== "ALL") periodLabel = ` (سنة ${selYear})`;
-        if (headingEl) headingEl.textContent = `تقرير جرد التعبئة — كامل ولكل ورشة${periodLabel}`;
-
-        const tbodyPack = document.getElementById("tbodyRepPacking");
-        tbodyPack.innerHTML = "";
-        let totalPackTons = 0;
-
-        const wsTotals = new Map();
-        settingsData.workshops.forEach(ws => wsTotals.set(ws, 0));
-
-        packMoves.forEach(m => {
-          const t = Number(m.tons) || 0;
-          totalPackTons += t;
-          const wsName = m.workshop || "غير محدد";
-          wsTotals.set(wsName, (wsTotals.get(wsName) || 0) + t);
-
-          const tr = document.createElement("tr");
-          tr.innerHTML = `
-            <td style="font-weight:800;">${wsName}</td>
-            <td>${m.vessel}</td>
-            <td>${m.warehouse}</td>
-            <td>${fmtNum(t)} طن</td>
-            <td>${tonsToBags(t).toLocaleString("en-US")} كيس</td>
-          `;
-          tbodyPack.appendChild(tr);
-        });
-
-        if (packMoves.length > 0) {
-          const trTot = document.createElement("tr");
-          trTot.style.background = "#ecfdf5";
-          trTot.style.fontWeight = "800";
-          trTot.innerHTML = `
-            <td colspan="3">الإجمالي الكلي للتعبئة${periodLabel}</td>
-            <td>${fmtNum(totalPackTons)} طن</td>
-            <td>${tonsToBags(totalPackTons).toLocaleString("en-US")} كيس</td>
-          `;
-          tbodyPack.appendChild(trTot);
-        } else {
-          tbodyPack.innerHTML = `<tr><td colspan="5" style="padding:18px; color:#64748b;">لا توجد عمليات تعبئة ضمن الشهر/السنة المحددة</td></tr>`;
-        }
-
-        const wsCardsBox = document.getElementById("workshopSummaryCards");
-        wsCardsBox.innerHTML = "";
-        wsTotals.forEach((tonsVal, wsName) => {
-          const div = document.createElement("div");
-          div.className = "ws-mini-card";
-          div.innerHTML = `
-            <div class="ws-mini-title">${wsName}</div>
-            <div class="ws-mini-val">${fmtNum(tonsVal)} طن (${tonsToBags(tonsVal).toLocaleString("en-US")} كيس)</div>
-            <div class="ws-mini-sub">إنتاج الورشة${periodLabel}</div>
-          `;
-          wsCardsBox.appendChild(div);
-        });
-
-        document.getElementById("bannerRepPacking").textContent =
-          `إجمالي الأكياس المعبأة${periodLabel}: ${tonsToBags(totalPackTons).toLocaleString("en-US")} كيس (${fmtNum(totalPackTons)} طن)`;
-      };
-
-      function buildRowsHtml(rowsMap, tbodyEl, bannerEl, emptyText) {
-        tbodyEl.innerHTML = "";
-        let sumIn = 0, sumPack = 0, sumOut = 0;
-
-        rowsMap.forEach(r => {
-          const remBulk = r.inT - r.packT;
-          const readyBags = r.packT - r.outT;
-          const totalRem = remBulk + readyBags;
-          sumIn += r.inT; sumPack += r.packT; sumOut += r.outT;
-
-          const tr = document.createElement("tr");
-          tr.innerHTML = `
-            <td style="font-weight:800;">${r.label}</td>
-            <td>${fmtNum(r.inT)} طن</td>
-            <td>${fmtNum(r.packT)} طن</td>
-            <td>${fmtNum(remBulk)} طن</td>
-            <td>${fmtNum(r.outT)} طن</td>
-            <td>${fmtNum(readyBags)} طن<br/><small>(${tonsToBags(readyBags)} كيس)</small></td>
-            <td style="font-weight:800; color:#065f46;">${fmtNum(totalRem)} طن<br/><small>(${tonsToBags(totalRem)} كيس)</small></td>
-          `;
-          tbodyEl.appendChild(tr);
-        });
-
-        if (rowsMap.size > 0) {
-          const totRemBulk = sumIn - sumPack;
-          const totReady = sumPack - sumOut;
-          const totAll = totRemBulk + totReady;
-          const trTot = document.createElement("tr");
-          trTot.style.background = "#ecfdf5";
-          trTot.style.fontWeight = "800";
-          trTot.innerHTML = `
-            <td>الإجمالي</td>
-            <td>${fmtNum(sumIn)} طن</td>
-            <td>${fmtNum(sumPack)} طن</td>
-            <td>${fmtNum(totRemBulk)} طن</td>
-            <td>${fmtNum(sumOut)} طن</td>
-            <td>${fmtNum(totReady)} طن (${tonsToBags(totReady)} كيس)</td>
-            <td>${fmtNum(totAll)} طن (${tonsToBags(totAll)} كيس)</td>
-          `;
-          tbodyEl.appendChild(trTot);
-          if (bannerEl) {
-            bannerEl.textContent = `إجمالي الرصيد المتبقي: ${fmtNum(totAll)} طن (${tonsToBags(totAll).toLocaleString("en-US")} كيس 50 كغ)`;
-          }
-        } else {
-          tbodyEl.innerHTML = `<tr><td colspan="7" style="padding:18px; color:#64748b;">${emptyText}</td></tr>`;
-          if (bannerEl) bannerEl.textContent = "إجمالي الرصيد المتبقي: 0 طن (0 كيس)";
-        }
-      }
-
-      function renderAllReports() {
-        const allMap = new Map();
-        allMovements.forEach(m => {
-          const key = `${m.warehouse} — ${m.vessel}`;
-          if (!allMap.has(key)) allMap.set(key, { label: key, inT: 0, packT: 0, outT: 0 });
-          const r = allMap.get(key);
-          const t = Number(m.tons) || 0;
-          if (m.type === "in") r.inT += t;
-          else if (m.type === "pack") r.packT += t;
-          else if (m.type === "out") r.outT += t;
-        });
-        buildRowsHtml(allMap, document.getElementById("tbodyRepAll"), document.getElementById("bannerRepAll"), "لا توجد حركات مسجلة بعد");
-
-        const perVesselBox = document.getElementById("perVesselReportsContainer");
-        perVesselBox.innerHTML = "";
-        settingsData.vessels.forEach((vesselName, idx) => {
-          const vMap = new Map();
-          settingsData.warehouses.forEach(wh => {
-            vMap.set(wh, { label: `${wh} — ${vesselName}`, inT: 0, packT: 0, outT: 0 });
-          });
-          allMovements.filter(m => m.vessel === vesselName).forEach(m => {
-            if (!vMap.has(m.warehouse)) vMap.set(m.warehouse, { label: `${m.warehouse} — ${vesselName}`, inT: 0, packT: 0, outT: 0 });
-            const r = vMap.get(m.warehouse);
-            const t = Number(m.tons) || 0;
-            if (m.type === "in") r.inT += t;
-            else if (m.type === "pack") r.packT += t;
-            else if (m.type === "out") r.outT += t;
-          });
-
-          const cardId = `card-vessel-${idx}`;
-          const card = document.createElement("div");
-          card.className = "section-card";
-          card.id = cardId;
-          card.innerHTML = `
-            <div class="section-title">
-              <span>${vesselName} — تفصيل حركة المستودعات</span>
-              <button type="button" class="btn btn-pdf btn-sm" onclick="exportReportPdf('${cardId}', 'تقرير_${vesselName.replace(/\s+/g, "_")}')">📄 تصدير PDF</button>
-            </div>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>المستودع / الباخرة</th>
-                    <th>وارد دكمة</th>
-                    <th>تعبئة</th>
-                    <th>متبقي دكمة</th>
-                    <th>صادر</th>
-                    <th>أكياس جاهزة</th>
-                    <th>المتبقي الكلي</th>
-                  </tr>
-                </thead>
-                <tbody></tbody>
-              </table>
-            </div>
-            <div class="report-summary-banner"></div>
-          `;
-          buildRowsHtml(vMap, card.querySelector("tbody"), card.querySelector(".report-summary-banner"), "لا توجد حركات لهذه الباخرة");
-          perVesselBox.appendChild(card);
-        });
-
-        populatePackingYearOptions();
-        renderPackingReport();
-
-        const whMap = new Map();
-        settingsData.warehouses.forEach(wh => {
-          whMap.set(wh, { label: wh, inT: 0, packT: 0, outT: 0 });
-        });
-        allMovements.forEach(m => {
-          if (!whMap.has(m.warehouse)) whMap.set(m.warehouse, { label: m.warehouse, inT: 0, packT: 0, outT: 0 });
-          const r = whMap.get(m.warehouse);
-          const t = Number(m.tons) || 0;
-          if (m.type === "in") r.inT += t;
-          else if (m.type === "pack") r.packT += t;
-          else if (m.type === "out") r.outT += t;
-        });
-        buildRowsHtml(whMap, document.getElementById("tbodyRepWarehouses"), document.getElementById("bannerRepWarehouses"), "لا توجد بيانات للمستودعات");
-      }
-
-      window.exportReportPdf = async function(cardElementId, fileBaseName) {
-        const sourceCard = document.getElementById(cardElementId);
-        if (!sourceCard) return;
-
-        showToast("جاري تجهيز ملف PDF...");
-        const host = document.getElementById("pdfExportHost");
-        const todayStr = new Date().toLocaleDateString("en-GB");
-
-        const clone = sourceCard.cloneNode(true);
-        clone.querySelectorAll("button").forEach(b => b.remove());
-        clone.querySelectorAll(".month-year-filter-box").forEach(f => f.remove());
-        clone.style.boxShadow = "none";
-        clone.style.border = "none";
-        clone.style.padding = "0";
-        clone.style.margin = "0";
-
-        host.innerHTML = `
-          <div class="pdf-doc-header">
-            <div>
-              <h2>مستودعات حسياء — شركة غربال الشام</h2>
-              <p>نظام إدارة وجرد سماد يوريا 46 | تاريخ التقرير: ${todayStr}</p>
-            </div>
-            <div style="text-align:left; font-weight:800; color:#0f766e; font-size:14px;">Ghrbal Alsham Co.</div>
-          </div>
-        `;
-        host.appendChild(clone);
-
-        try {
-          const canvas = await html2canvas(host, { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
-          const imgData = canvas.toDataURL("image/png");
-          const { jsPDF } = window.jspdf;
-          const pdf = new jsPDF("p", "mm", "a4");
-          const pdfWidth = pdf.internal.pageSize.getWidth() - 16;
-          const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-          pdf.addImage(imgData, "PNG", 8, 8, pdfWidth, pdfHeight);
-          pdf.save(`${fileBaseName}_${new Date().toISOString().slice(0, 10)}.pdf`);
-          showToast("تم تنزيل ملف PDF بنجاح");
-        } catch (err) {
-          console.error(err);
-          showToast("تعذر إنشاء ملف PDF");
-        } finally {
-          host.innerHTML = "";
-        }
-      };
-
-      function getFilteredLogs() {
-        const fromD = document.getElementById("logFromDate").value;
-        const toD = document.getElementById("logToDate").value;
-        const driverQ = document.getElementById("logDriverSearch").value.trim().toLowerCase();
-        const plateQ = document.getElementById("logPlateSearch").value.trim().toLowerCase();
-        const destQ = document.getElementById("logDestSearch").value.trim().toLowerCase();
-        const typeF = document.getElementById("logTypeFilter").value;
-
-        return allMovements.filter(m => {
-          if (fromD && m.date < fromD) return false;
-          if (toD && m.date > toD) return false;
-          if (typeF !== "ALL" && m.type !== typeF) return false;
-          const driverCombined = `${m.driver || ""} ${m.driverPhone || ""}`.toLowerCase();
-          if (driverQ && !driverCombined.includes(driverQ)) return false;
-          if (plateQ && !digitsOnly(m.plate || "").toLowerCase().includes(plateQ)) return false;
-          const clientDestCombined = `${m.client || ""} ${m.destination || ""}`.toLowerCase();
-          if (destQ && !clientDestCombined.includes(destQ)) return false;
-          return true;
-        });
-      }
-
-      window.renderLogs = function() {
-        const list = getFilteredLogs();
-        document.getElementById("logsCountLabel").textContent = `نتائج السجل: ${list.length} حركة`;
-        const container = document.getElementById("logsContainer");
-        container.innerHTML = "";
-
-        if (!list.length) {
-          container.innerHTML = `<div class="section-card" style="text-align:center; color:#64748b;">لا توجد حركات مطابقة</div>`;
-          return;
-        }
-
-        list.slice(0, 150).forEach(m => {
-          const badgeClass = m.type === "in" ? "badge-in" : m.type === "pack" ? "badge-pack" : "badge-out";
-          const badgeText = m.type === "in" ? "وارد دكمة" : m.type === "pack" ? "تعبئة أكياس" : "صادر شاحنات";
-          const bags = tonsToBags(m.tons);
-          const plateNum = digitsOnly(m.plate || "");
-
-          let extraHtml = "";
-          if (m.type === "in") {
-            const dParts = [];
-            if (m.driver) dParts.push(`السائق: <strong>${m.driver}</strong>`);
-            if (m.driverPhone) dParts.push(`رقم السائق: <strong>${m.driverPhone}</strong>`);
-            if (plateNum) dParts.push(`رقم السيارة: <strong>${plateNum}</strong>`);
-            if (dParts.length) extraHtml += `<div>${dParts.join(" | ")}</div>`;
-          } else if (m.type === "pack") {
-            extraHtml = `<div>الورشة: <strong>${m.workshop || "—"}</strong></div>`;
-          } else if (m.type === "out") {
-            const dParts = [];
-            if (m.driver) dParts.push(`السائق: <strong>${m.driver}</strong>`);
-            if (m.driverPhone) dParts.push(`رقم السائق: <strong>${m.driverPhone}</strong>`);
-            if (plateNum) dParts.push(`رقم السيارة: <strong>${plateNum}</strong>`);
-            if (dParts.length) extraHtml += `<div>${dParts.join(" | ")}</div>`;
-            const cParts = [];
-            if (m.client) cParts.push(`العميل: <strong>${m.client}</strong>`);
-            if (m.destination) cParts.push(`الوجهة: <strong>${m.destination}</strong>`);
-            if (cParts.length) extraHtml += `<div>${cParts.join(" | ")}</div>`;
-          }
-          if (m.notes) extraHtml += `<div>ملاحظات: ${m.notes}</div>`;
-
-          const creatorName = m.createdBy || "عدنان";
-          const auditLine = m.updatedBy ? `سجّله: ${creatorName} • عدّله: ${m.updatedBy}` : `سجّله: ${creatorName}`;
-
-          const item = document.createElement("div");
-          item.className = "log-item";
-          item.innerHTML = `
-            <div class="log-top">
-              <span class="badge ${badgeClass}">${badgeText}</span>
-              <span style="font-size:12.5px; font-weight:700; color:#64748b;">${m.date}</span>
-            </div>
-            <div class="log-main">${fmtNum(m.tons)} طن (${bags.toLocaleString("en-US")} كيس 50 كغ)</div>
-            <div class="log-meta">
-              <div>الباخرة: <strong>${m.vessel}</strong> • المستودع: <strong>${m.warehouse}</strong></div>
-              ${extraHtml}
-            </div>
-            <div class="log-audit">${auditLine}</div>
-            <div class="log-actions"></div>
-          `;
-
-          const actionsBox = item.querySelector(".log-actions");
-
-          if (m.type === "out") {
-            const invBtn = document.createElement("button");
-            invBtn.type = "button";
-            invBtn.className = "btn btn-primary btn-sm";
-            invBtn.textContent = "🧾 استخراج فاتورة";
-            invBtn.onclick = () => openInvoiceModal(m);
-            actionsBox.appendChild(invBtn);
-          }
-
-          if (currentUser.role !== "viewer") {
-            const editBtn = document.createElement("button");
-            editBtn.type = "button";
-            editBtn.className = "btn btn-outline btn-sm";
-            editBtn.textContent = "تعديل";
-            editBtn.onclick = () => startEditMovement(m);
-            actionsBox.appendChild(editBtn);
-
-            const delBtn = document.createElement("button");
-            delBtn.type = "button";
-            delBtn.className = "btn btn-danger btn-sm";
-            delBtn.textContent = "حذف";
-            delBtn.onclick = () => deleteMovement(m.id);
-            actionsBox.appendChild(delBtn);
-          }
-
-          container.appendChild(item);
-        });
-      };
-
-      window.resetLogFilters = function() {
-        document.getElementById("logFromDate").value = "";
-        document.getElementById("logToDate").value = "";
-        document.getElementById("logDriverSearch").value = "";
-        document.getElementById("logPlateSearch").value = "";
-        document.getElementById("logDestSearch").value = "";
-        document.getElementById("logTypeFilter").value = "ALL";
-        renderLogs();
-      };
-
-      window.exportLogsExcel = function() {
-        const list = getFilteredLogs().map(m => ({
-          "التاريخ": m.date,
-          "العملية": m.type === "in" ? "وارد دكمة" : m.type === "pack" ? "تعبئة" : "صادر",
-          "الباخرة": m.vessel,
-          "المستودع": m.warehouse,
-          "الوزن (طن)": Number(m.tons) || 0,
-          "الكمية (كيس 50 كغ)": tonsToBags(m.tons),
-          "الورشة": m.workshop || "",
-          "اسم السائق": m.driver || "",
-          "رقم السائق": m.driverPhone || "",
-          "رقم السيارة": digitsOnly(m.plate || ""),
-          "اسم العميل": m.client || "",
-          "الوجهة": m.destination || "",
-          "ملاحظات": m.notes || "",
-          "سجّله": m.createdBy || "",
-          "عدّله": m.updatedBy || ""
-        }));
-        const ws = XLSX.utils.json_to_sheet(list);
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, "سجل الحركة");
-        XLSX.writeFile(wb, `سجل_حركة_حسياء_${new Date().toISOString().slice(0,10)}.xlsx`);
-      };
-
-      function startEditMovement(m) {
-        document.getElementById("editMoveId").value = m.id;
-        document.getElementById("formHeaderTitle").textContent = "تعديل حركة مسجلة";
-        document.getElementById("saveMoveBtn").textContent = "تحديث الحركة";
-        document.getElementById("cancelEditBtn").classList.remove("hidden");
-
-        moveTypeEl.value = m.type;
-        updateFormFieldsVisibility();
-        document.getElementById("moveVessel").value = m.vessel;
-        document.getElementById("moveWarehouse").value = m.warehouse;
-        moveTonsEl.value = m.tons;
-        document.getElementById("liveBagsPreview").textContent = `${tonsToBags(m.tons).toLocaleString("en-US")} كيس (50 كغ)`;
-        document.getElementById("moveDate").value = m.date;
-        document.getElementById("moveNotes").value = m.notes || "";
-
-        if (m.type === "in") {
-          document.getElementById("inDriver").value = m.driver || "";
-          document.getElementById("inDriverPhone").value = m.driverPhone || "";
-          document.getElementById("inPlate").value = digitsOnly(m.plate || "");
-        } else if (m.type === "pack") {
-          document.getElementById("moveWorkshop").value = m.workshop || settingsData.workshops[0];
-        } else if (m.type === "out") {
-          document.getElementById("outDriver").value = m.driver || "";
-          document.getElementById("outDriverPhone").value = m.driverPhone || "";
-          document.getElementById("outPlate").value = digitsOnly(m.plate || "");
-          document.getElementById("outClient").value = m.client || "";
-          document.getElementById("outDestination").value = m.destination || "";
-        }
-
-        switchTab("tab-entry");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-
-      function deleteMovement(id) {
-        if (!confirm("هل أنت متأكد من حذف هذه الحركة نهائياً؟")) return;
-        allMovements = allMovements.filter(m => m.id !== id);
-        saveJson(STORAGE_KEYS.movements, allMovements);
-        refreshAllViews();
-        showToast("تم حذف الحركة");
-      }
-
-      function renderManagedUsers() {
-        const box = document.getElementById("usersManageList");
-        if (!box) return;
-        box.innerHTML = "";
-        const roleText = { admin: "Admin", operator: "Operator", viewer: "Viewer" };
-
-        managedUsers.forEach(u => {
-          const div = document.createElement("div");
-          div.className = "manage-item";
-          div.innerHTML = `
-            <div class="user-card-info">
-              <div>
-                <span>${u.name || "مستخدم"}</span>
-                <span class="role-tag ${u.role || 'viewer'}">${roleText[u.role] || "Viewer"}</span>
-              </div>
-              <div class="user-card-sub" dir="ltr" style="text-align:right;">${u.email || ""}</div>
-            </div>
-            <div style="display:flex; gap:6px;">
-              <button type="button" class="btn btn-outline btn-sm">تعديل</button>
-              ${u.id === "u_adnan" ? "" : `<button type="button" class="btn btn-danger btn-sm">حذف</button>`}
-            </div>
-          `;
-          const btns = div.querySelectorAll("button");
-          btns[0].onclick = () => openEditUserForm(u);
-          if (u.id !== "u_adnan" && btns[1]) btns[1].onclick = () => deleteManagedUser(u);
-          box.appendChild(div);
-        });
-      }
-
-      window.openNewUserForm = function() {
-        document.getElementById("userEditorBox").classList.remove("hidden");
-        document.getElementById("userEditorTitle").textContent = "إضافة مستخدم جديد";
-        document.getElementById("editUserId").value = "";
-        document.getElementById("uNameInput").value = "";
-        document.getElementById("uRoleInput").value = "operator";
-        document.getElementById("uEmailInput").value = "";
-        document.getElementById("uPassInput").value = "";
-      };
-
-      function openEditUserForm(u) {
-        document.getElementById("userEditorBox").classList.remove("hidden");
-        document.getElementById("userEditorTitle").textContent = `تعديل حساب: ${u.name || ""}`;
-        document.getElementById("editUserId").value = u.id;
-        document.getElementById("uNameInput").value = u.name || "";
-        document.getElementById("uRoleInput").value = u.role || "viewer";
-        document.getElementById("uEmailInput").value = u.email || "";
-        document.getElementById("uPassInput").value = u.pass || "";
-      }
-
-      window.closeUserEditor = function() {
-        document.getElementById("userEditorBox").classList.add("hidden");
-      };
-
-      window.saveManagedUser = function() {
-        const id = document.getElementById("editUserId").value;
-        const name = document.getElementById("uNameInput").value.trim();
-        const role = document.getElementById("uRoleInput").value;
-        const email = document.getElementById("uEmailInput").value.trim();
-        const pass = document.getElementById("uPassInput").value.trim();
-
-        if (!name) return showToast("يرجى إدخال اسم المستخدم");
-
-        if (!id) {
-          managedUsers.push({
-            id: "u_" + Date.now(),
-            name,
-            email: email || `${name.replace(/\s+/g, ".")}@ghrbal-alsham.com`,
-            role,
-            pass: pass || "123456"
-          });
-          showToast(`تمت إضافة "${name}" بنجاح`);
-        } else {
-          managedUsers = managedUsers.map(u => u.id === id ? { ...u, name, email: email || u.email, role, pass: pass || u.pass } : u);
-          showToast(`تم تحديث بيانات وكلمة مرور "${name}" بنجاح`);
-        }
-
-        saveJson(STORAGE_KEYS.users, managedUsers);
-        renderManagedUsers();
-        closeUserEditor();
-      };
-
-      function deleteManagedUser(u) {
-        if (!confirm(`هل أنت متأكد من حذف "${u.name}"؟`)) return;
-        managedUsers = managedUsers.filter(x => x.id !== u.id);
-        saveJson(STORAGE_KEYS.users, managedUsers);
-        renderManagedUsers();
-        showToast(`تم حذف "${u.name}"`);
-      }
-
-      function renderAdminLists() {
-        renderEntityList("vesselsList", "vessels", settingsData.vessels);
-        renderEntityList("warehousesList", "warehouses", settingsData.warehouses);
-        renderEntityList("workshopsList", "workshops", settingsData.workshops);
-      }
-
-      function renderEntityList(containerId, key, list) {
-        const box = document.getElementById(containerId);
-        if (!box) return;
-        box.innerHTML = "";
-        list.forEach(name => {
-          const div = document.createElement("div");
-          div.className = "manage-item";
-          div.innerHTML = `
-            <span>${name}</span>
-            <button type="button" class="btn btn-danger btn-sm">حذف</button>
-          `;
-          div.querySelector("button").addEventListener("click", () => removeEntity(key, name));
-          box.appendChild(div);
-        });
-      }
-
-      window.addEntity = function(key, inputId) {
-        const input = document.getElementById(inputId);
-        const val = input.value.trim();
-        if (!val) return showToast("يرجى إدخال الاسم أولاً");
-        if (settingsData[key].includes(val)) return showToast("هذا الاسم موجود مسبقاً");
-
-        settingsData[key] = [...settingsData[key], val];
-        saveJson(STORAGE_KEYS.settings, settingsData);
-        input.value = "";
-        populateDropdowns();
-        renderAdminLists();
-        renderAllReports();
-        showToast("تمت الإضافة بنجاح");
-      };
-
-      function removeEntity(key, name) {
-        if (settingsData[key].length <= 1) return showToast("يجب الإبقاء على عنصر واحد على الأقل");
-        if (!confirm(`هل أنت متأكد من حذف "${name}"؟`)) return;
-
-        settingsData[key] = settingsData[key].filter(x => x !== name);
-        saveJson(STORAGE_KEYS.settings, settingsData);
-        populateDropdowns();
-        renderAdminLists();
-        renderAllReports();
-        showToast("تم الحذف بنجاح");
-      }
-
-      function openInvoiceModal(m) {
-        const invNum = m.invoiceSeq || 1542;
-        const bags = tonsToBags(m.tons);
-        const timeStr = m.createdAt ? new Date(m.createdAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "10:30";
-        const plateNum = digitsOnly(m.plate || "");
-
-        document.getElementById("invDateVal").textContent = (m.date || "").replace(/-/g, "/");
-        document.getElementById("invTimeVal").textContent = timeStr;
-        document.getElementById("invNumberVal").textContent = invNum;
-        document.getElementById("invRefCodeVal").textContent = `ف/م 1/${invNum}`;
-        document.getElementById("invClientVal").textContent = m.client || m.destination || "—";
-
-        document.getElementById("invWeightVal").textContent = `${fmtNum(m.tons)} طن`;
-        document.getElementById("invQtyBagsVal").textContent = `${bags.toLocaleString("en-US")} كيس`;
-        document.getElementById("invTotalWeightVal").textContent = `${fmtNum(m.tons)} طن`;
-        document.getElementById("invTotalQtyBagsVal").textContent = `${bags.toLocaleString("en-US")} كيس`;
-
-        let noteLines = [];
-        if (m.driver) noteLines.push(`السائق: ${m.driver}`);
-        if (m.driverPhone) noteLines.push(`هاتف: ${m.driverPhone}`);
-        if (plateNum) noteLines.push(`رقم السيارة: ${plateNum}`);
-        if (m.destination) noteLines.push(`الوجهة: ${m.destination}`);
-        if (m.notes) noteLines.push(m.notes);
-        document.getElementById("invNotesVal").innerHTML = noteLines.length ? noteLines.join("<br/>") : "—";
-
-        document.getElementById("invoiceModal").classList.remove("hidden");
-      }
-
-      window.closeInvoiceModal = function() {
-        document.getElementById("invoiceModal").classList.add("hidden");
-      };
-
-      window.downloadInvoiceImage = async function() {
-        const area = document.getElementById("invoiceCaptureArea");
-        showToast("جاري تجهيز صورة الفاتورة...");
-        const canvas = await html2canvas(area, { scale: 2, useCORS: true, backgroundColor: "#f6f7f2" });
-        const link = document.createElement("a");
-        link.download = `فاتورة_غربال_الشام_${document.getElementById("invNumberVal").textContent}.png`;
-        link.href = canvas.toDataURL("image/png");
-        link.click();
-      };
-
-      function normalizeWhName(rawWh) {
-        const s = String(rawWh || "").trim();
-        if (!s) return "الجامع";
-        if (s === "الجامع" || s === "مستودع الجامع" || s === "جامع") return "الجامع";
-        if (s === "العمر" || s === "مستودع العمر" || s === "العمري" || s === "مستودع العمري" || s === "عمر") return "العمري";
-        if (s === "فرزات" || s === "مستودع فرزات") return "فرزات";
-        if (s === "دوار الصخرة" || s === "مستودع دوار الصخرة" || s === "دوار الصخره") return "دوار الصخرة";
-        if (s === "قرميد" || s === "مستودع قرميد") return "قرميد";
-        return s;
-      }
-
-      function normalizeWsName(rawWs) {
-        const s = String(rawWs || "").trim();
-        if (!s) return "ورشة ابو صلاح";
-        if (s.includes("صلاح")) return "ورشة ابو صلاح";
-        if (s.includes("رية") || s.includes("ريه")) return "ورشة ابو رية";
-        if (s.includes("جاسم")) return "ورشة ابو جاسم";
-        return s;
-      }
-
-      function parseExcelDateVal(val) {
-        if (!val && val !== 0) return new Date().toISOString().slice(0, 10);
-        if (val instanceof Date && !isNaN(val.getTime())) {
-          return val.toISOString().slice(0, 10);
-        }
-        if (typeof val === "number" && val > 40000 && val < 60000) {
-          const utcDays = Math.floor(val - 25569);
-          const d = new Date(utcDays * 86400 * 1000);
-          if (!isNaN(d.getTime())) return d.toISOString().slice(0, 10);
-        }
-        const str = String(val).trim();
-        const m = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-        if (m) return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
-        return str || new Date().toISOString().slice(0, 10);
-      }
-
-      function detectVesselFromFileName(fname) {
-        const clean = String(fname || "");
-        const m = clean.match(/باخرة\s*(\d+)/i) || clean.match(/vessel\s*(\d+)/i) || clean.match(/(\d+)/);
-        if (m) return `باخرة ${m[1]}`;
-        return settingsData.vessels[0] || "باخرة 3";
-      }
-
-      window.handleExcelImportFile = async function(inputEl) {
-        const file = inputEl && inputEl.files && inputEl.files[0];
-        if (!file) return;
-        const statusEl = document.getElementById("excelImportStatus");
-        if (statusEl) statusEl.textContent = `جاري قراءة الملف: ${file.name}...`;
-
-        try {
-          const buffer = await file.arrayBuffer();
-          const wb = XLSX.read(buffer, { type: "array" });
-          const vesselName = detectVesselFromFileName(file.name);
-
-          if (vesselName && !settingsData.vessels.includes(vesselName)) {
-            settingsData.vessels = [...settingsData.vessels, vesselName];
-            saveJson(STORAGE_KEYS.settings, settingsData);
-            populateDropdowns();
-          }
-
-          const importedList = [];
-          let seqBase = 1500 + allMovements.filter(x => x.type === "out").length;
-
-          wb.SheetNames.forEach((sheetName) => {
-            const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: "" });
-            if (!rows || rows.length < 2) return;
-
-            const headers = rows[0].map(h => String(h || "").replace(/\s+/g, " ").trim());
-            const sNorm = sheetName.replace(/\s+/g, "").trim();
-
-            let mode = "in";
-            if (sNorm.includes("تعبئة") || sNorm.includes("pack")) mode = "pack";
-            else if (sNorm.includes("صادر") || sNorm.includes("out")) mode = "out";
-            else if (sNorm.includes("وارد") || sNorm.includes("in")) mode = "in";
-
-            const findCol = (keywords, fallbackIdx = -1) => {
-              for (const kw of keywords) {
-                const idx = headers.findIndex(h => h.includes(kw));
-                if (idx !== -1) return idx;
-              }
-              return fallbackIdx;
-            };
-
-            for (let r = 1; r < rows.length; r++) {
-              const row = rows[r];
-              if (!row || row.every(c => String(c || "").trim() === "")) continue;
-
-              if (mode === "in") {
-                const kgIdx = findCol(["الوزن / كغ", "كغ", "الوزن"], 4);
-                const driverIdx = findCol(["اسم السائق", "السائق"], 2);
-                const plateIdx = findCol(["رقم المركبة", "رقم السيارة", "المركبة"], 3);
-                const phoneIdx = findCol(["هاتف السائق", "رقم السائق", "هاتف"], 5);
-                const dateIdx = findCol(["تاريخ الاستلام", "التاريخ"], 6);
-                const whIdx = findCol(["اسم المستودع", "المستودع"], 7);
-                const notesIdx = findCol(["ملاحظات"], 8);
-
-                const rawKg = parseFloat(String(row[kgIdx] || "0").replace(/[^0-9.-]/g, "")) || 0;
-                const tons = Number((rawKg / 1000).toFixed(4));
-                if (!tons && !String(row[driverIdx] || "").trim()) continue;
-
-                const dStr = parseExcelDateVal(row[dateIdx]);
-                importedList.push({
-                  id: `xl_${Date.now()}_${sheetName}_${r}_${Math.random().toString(36).slice(2, 5)}`,
-                  type: "in",
-                  vessel: vesselName,
-                  warehouse: normalizeWhName(row[whIdx]),
-                  tons,
-                  bags: tonsToBags(tons),
-                  date: dStr,
-                  driver: String(row[driverIdx] || "").trim(),
-                  driverPhone: digitsOnly(String(row[phoneIdx] || "")),
-                  plate: digitsOnly(String(row[plateIdx] || "")),
-                  notes: String(row[notesIdx] || "").trim(),
-                  createdBy: currentUser.name || "عدنان",
-                  updatedBy: "",
-                  createdAt: `${dStr}T08:00:00.000Z`
-                });
-              } else if (mode === "pack") {
-                const bagsIdx = findCol(["الكمية / كيس", "كيس", "الكمية"], 2);
-                const tonsIdx = findCol(["الوزن / طن", "الوزن", "طن"], 3);
-                const dateIdx = findCol(["تاريخ التعبئة", "التاريخ"], 4);
-                const wsIdx = findCol(["الورشة", "ورشة"], 5);
-                let whIdx = findCol(["اسم المستودع", "المستودع"], -1);
-                if (whIdx === -1) whIdx = headers.findIndex((h, i) => i > wsIdx && h.includes("ملاحظات"));
-                if (whIdx === -1) whIdx = 6;
-
-                const tons = Number((parseFloat(String(row[tonsIdx] || "0").replace(/[^0-9.-]/g, "")) || 0).toFixed(4));
-                const bagsRaw = parseFloat(String(row[bagsIdx] || "0").replace(/[^0-9.-]/g, "")) || 0;
-                if (!tons && !bagsRaw) continue;
-
-                const dStr = parseExcelDateVal(row[dateIdx]);
-                importedList.push({
-                  id: `xl_${Date.now()}_${sheetName}_${r}_${Math.random().toString(36).slice(2, 5)}`,
-                  type: "pack",
-                  vessel: vesselName,
-                  warehouse: normalizeWhName(row[whIdx]),
-                  tons,
-                  bags: bagsRaw > 0 ? Math.round(bagsRaw) : tonsToBags(tons),
-                  date: dStr,
-                  workshop: normalizeWsName(row[wsIdx]),
-                  notes: "",
-                  createdBy: currentUser.name || "عدنان",
-                  updatedBy: "",
-                  createdAt: `${dStr}T10:00:00.000Z`
-                });
-              } else if (mode === "out") {
-                const invIdx = findCol(["رقم الفاتورة", "فاتورة"], 1);
-                const driverIdx = findCol(["اسم السائق", "السائق"], 3);
-                const plateIdx = findCol(["رقم المركبة", "رقم السيارة", "المركبة"], 4);
-                const tonsIdx = findCol(["الوزن / طن", "الوزن", "طن"], 5);
-                const bagsIdx = findCol(["الكمية / كيس", "كيس", "الكمية"], 6);
-                const destIdx = findCol(["الوجهة", "وجهة"], 7);
-                const phoneIdx = findCol(["هاتف السائق", "رقم السائق", "هاتف"], 8);
-                const dateIdx = findCol(["تاريخ التسليم", "التاريخ"], 9);
-                let whIdx = findCol(["اسم المستودع", "المستودع"], -1);
-                if (whIdx === -1) whIdx = headers.findIndex((h, i) => i > dateIdx && h.includes("ملاحظات"));
-                if (whIdx === -1) whIdx = 10;
-
-                const tons = Number((parseFloat(String(row[tonsIdx] || "0").replace(/[^0-9.-]/g, "")) || 0).toFixed(4));
-                const bagsRaw = parseFloat(String(row[bagsIdx] || "0").replace(/[^0-9.-]/g, "")) || 0;
-                if (!tons && !bagsRaw) continue;
-
-                const dStr = parseExcelDateVal(row[dateIdx]);
-                const invRaw = parseInt(String(row[invIdx] || "").replace(/[^0-9]/g, ""), 10);
-                seqBase += 1;
-                importedList.push({
-                  id: `xl_${Date.now()}_${sheetName}_${r}_${Math.random().toString(36).slice(2, 5)}`,
-                  type: "out",
-                  vessel: vesselName,
-                  warehouse: normalizeWhName(row[whIdx]),
-                  tons,
-                  bags: bagsRaw > 0 ? Math.round(bagsRaw) : tonsToBags(tons),
-                  date: dStr,
-                  driver: String(row[driverIdx] || "").trim(),
-                  driverPhone: digitsOnly(String(row[phoneIdx] || "")),
-                  plate: digitsOnly(String(row[plateIdx] || "")),
-                  client: "",
-                  destination: String(row[destIdx] || "").trim(),
-                  notes: "",
-                  invoiceSeq: !isNaN(invRaw) && invRaw > 0 ? invRaw : seqBase,
-                  createdBy: currentUser.name || "عدنان",
-                  updatedBy: "",
-                  createdAt: `${dStr}T12:00:00.000Z`
-                });
-              }
-            }
-          });
-
-          if (!importedList.length) {
-            if (statusEl) statusEl.textContent = "لم يتم العثور على حركات صالحة في الملف.";
-            return showToast("لم يتم العثور على بيانات صالحة في الملف");
-          }
-
-          allMovements = [...importedList, ...allMovements];
-          saveJson(STORAGE_KEYS.movements, allMovements);
-          refreshAllViews();
-
-          const msg = `تم استيراد ${importedList.length} حركة لـ (${vesselName}) من الملف (${file.name})`;
-          if (statusEl) statusEl.textContent = msg;
-          showToast(msg);
-        } catch (err) {
-          console.error(err);
-          if (statusEl) statusEl.textContent = "حدث خطأ أثناء قراءة ملف الإكسل.";
-          showToast("تعذر قراءة ملف الإكسل");
-        } finally {
-          inputEl.value = "";
-        }
-      };
-
-      window.clearAllMovementsConfirm = function() {
-        if (!confirm("هل أنت متأكد من تفريغ جميع الحركات الحالية؟")) return;
-        allMovements = [];
-        saveJson(STORAGE_KEYS.movements, allMovements);
-        refreshAllViews();
-        const statusEl = document.getElementById("excelImportStatus");
-        if (statusEl) statusEl.textContent = "تم تفريغ سجل الحركات.";
-        showToast("تم تفريغ السجل");
-      };
-
-      function refreshAllViews() {
-        updateKPIs();
-        applyFiltersPage();
-        renderAllReports();
-        renderLogs();
-      }
-
-      document.getElementById("moveDate").valueAsDate = new Date();
-      populateDropdowns();
-      updateFormFieldsVisibility();
-      initRememberedCredentials();
-    })();
+      const sessionData = JSON.stringify({ name, role: user.role, label: user.label });
+      if (remember) localStorage.setItem("ghsh_session", sessionData);
+      else sessionStorage.setItem("ghsh_session", sessionData);
+
+      showDashboard(name, user.label);
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem("ghsh_session");
+      sessionStorage.removeItem("ghsh_session");
+      dashboardView.style.display = "none";
+      loginView.style.display = "flex";
+    });
+
+    document.getElementById("forgotPass").addEventListener("click", (e) => {
+      e.preventDefault();
+      alert("لإعادة تعيين كلمة المرور، يرجى التواصل مع مدير النظام (عدنان).");
+    });
   </script>
 </body>
 </html>
