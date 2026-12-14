@@ -132,6 +132,29 @@
       text-align: center;
     }
 
+    .save-feedback {
+      display: none;
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.5;
+      text-align: center;
+    }
+    .save-feedback.ok {
+      display: block;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+    }
+    .save-feedback.warn {
+      display: block;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+    }
+
     .sync-status { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 14px; font-size: 12px; font-weight: 600; color: var(--text-muted); }
     .status-dot { width: 9px; height: 9px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px rgba(34, 197, 94, 0.7); }
 
@@ -608,7 +631,7 @@
 
     <footer class="footer">
       <div>نظام مستودعات حسياء — غربال الشام © 2026</div>
-      <div>إصدار التطبيق v2.8.0 — نسخة الجوال APK</div>
+      <div>إصدار التطبيق v2.8.1 — نسخة الجوال APK</div>
     </footer>
   </div>
 
@@ -722,6 +745,7 @@
             <input type="text" id="outNotes" class="input-field" placeholder="أي ملاحظات إضافية..." />
           </div>
           <button type="button" id="btnSaveOutgoing" class="btn-primary" onclick="handleSaveOutgoing()">حفظ ومزامنة</button>
+          <div id="outSaveFeedback" class="save-feedback"></div>
         </form>
 
         <!-- 2. نموذج الوارد دكمة -->
@@ -777,6 +801,7 @@
             <input type="text" id="inNotes" class="input-field" placeholder="ملاحظة..." />
           </div>
           <button type="button" id="btnSaveIncoming" class="btn-primary" onclick="handleSaveIncoming()">حفظ ومزامنة</button>
+          <div id="inSaveFeedback" class="save-feedback"></div>
         </form>
 
         <!-- 3. نموذج ورشات التعبئة -->
@@ -817,6 +842,7 @@
             </div>
           </div>
           <button type="button" id="btnSaveWorkshop" class="btn-primary" onclick="handleSaveWorkshop()">حفظ ومزامنة</button>
+          <div id="wsSaveFeedback" class="save-feedback"></div>
         </form>
       </div>
     </div>
@@ -1083,6 +1109,13 @@
       localStorage.setItem("ghsh_local_data", JSON.stringify(state));
     }
 
+    function showFeedback(elId, msg, isWarn = false) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.className = "save-feedback " + (isWarn ? "warn" : "ok");
+      el.textContent = msg;
+    }
+
     function mergeCloudDocs(localList, cloudDocs, typeName) {
       const cloudList = cloudDocs.map(d => ({
         id: d.id,
@@ -1179,7 +1212,7 @@
         state.users = snap.data().users;
         saveLocalBackup();
       } else {
-        setDoc(doc(db, "settings", "users_map"), { users: DEFAULT_USERS });
+        setDoc(doc(db, "settings", "users_map"), { users: DEFAULT_USERS }).catch(() => {});
       }
       if (currentUser) renderAccountLists();
     });
@@ -1223,7 +1256,7 @@
           state.ships = snap.data().list;
           saveLocalBackup();
         } else {
-          setDoc(doc(db, "settings", "ships_list"), { list: ["باخرة 3", "باخرة 4"] });
+          setDoc(doc(db, "settings", "ships_list"), { list: ["باخرة 3", "باخرة 4"] }).catch(() => {});
         }
         renderAll();
       });
@@ -1233,7 +1266,7 @@
           state.warehouses = snap.data().list.map(normalizeWh);
           saveLocalBackup();
         } else {
-          setDoc(doc(db, "settings", "warehouses_list"), { list: ["الجامع", "العمر", "فرزات", "دوار الصخرة"] });
+          setDoc(doc(db, "settings", "warehouses_list"), { list: ["الجامع", "العمر", "فرزات", "دوار الصخرة"] }).catch(() => {});
         }
         renderAll();
       });
@@ -1267,7 +1300,7 @@
       return /^[0-9]{10}$/.test(phone);
     }
 
-    async function saveRecordReliable(colName, stateKey, typeName, payload, btnEl, onDone) {
+    async function saveRecordReliable(colName, stateKey, typeName, payload, btnEl, feedbackId, onDone) {
       const origText = btnEl.textContent;
       btnEl.disabled = true;
       btnEl.textContent = "جاري الحفظ والمزامنة...";
@@ -1286,9 +1319,11 @@
         saveLocalBackup();
         renderAll();
         onDone();
+        showFeedback(feedbackId, "✅ تم حفظ الحركة وتحديث السجل والتقارير ومزامنتها سحابياً بنجاح.", false);
       } catch (err) {
-        console.warn("Saved locally, cloud sync pending:", err);
+        console.warn("Firestore addDoc error:", err);
         onDone();
+        showFeedback(feedbackId, `⚠️ تم حفظ الحركة محلياً وظهورها في السجل والتقارير، لكن السحابة أعادت: (${err?.code || err?.message || "تعذر الاتصال"})`, true);
       } finally {
         btnEl.disabled = false;
         btnEl.textContent = origText;
@@ -1303,16 +1338,16 @@
       const dest = document.getElementById("outDest").value.trim();
       const plate = document.getElementById("outPlate").value.trim();
 
-      if (!tons || tons <= 0) return alert("يرجى إدخال الكمية بالطن.");
-      if (!dest) return alert("يرجى إدخال الوجهة / المحافظة.");
-      if (!driver) return alert("يرجى إدخال اسم السائق.");
-      if (!validateTenDigits(driverPhone)) return alert("رقم هاتف السائق يجب أن يتكون من 10 أرقام حصراً.");
-      if (!plate) return alert("يرجى إدخال رقم السيارة.");
+      if (!tons || tons <= 0) return showFeedback("outSaveFeedback", "⚠️ يرجى إدخال الكمية بالطن.", true);
+      if (!dest) return showFeedback("outSaveFeedback", "⚠️ يرجى إدخال الوجهة / المحافظة.", true);
+      if (!driver) return showFeedback("outSaveFeedback", "⚠️ يرجى إدخال اسم السائق.", true);
+      if (!validateTenDigits(driverPhone)) return showFeedback("outSaveFeedback", "⚠️ رقم هاتف السائق يجب أن يتكون من 10 أرقام حصراً.", true);
+      if (!plate) return showFeedback("outSaveFeedback", "⚠️ يرجى إدخال رقم السيارة.", true);
 
       const btn = document.getElementById("btnSaveOutgoing");
       const data = {
-        ship: document.getElementById("outShip").value || state.ships[0],
-        warehouse: normalizeWh(document.getElementById("outWarehouse").value || state.warehouses[0]),
+        ship: document.getElementById("outShip").value || state.ships[0] || "باخرة 3",
+        warehouse: normalizeWh(document.getElementById("outWarehouse").value || state.warehouses[0] || "الجامع"),
         tons,
         bags: Math.round(tons * 20),
         invoice: document.getElementById("outInvoice").value.trim() || "-",
@@ -1328,12 +1363,14 @@
         ts: Date.now()
       };
 
-      await saveRecordReliable("outgoing", "outgoing", "outgoing", data, btn, () => {
+      await saveRecordReliable("outgoing", "outgoing", "outgoing", data, btn, "outSaveFeedback", () => {
+        const keepShip = data.ship;
+        const keepWh = data.warehouse;
         document.getElementById("outgoingForm").reset();
+        document.getElementById("outShip").value = keepShip;
+        document.getElementById("outWarehouse").value = keepWh;
         document.getElementById("outDate").value = todayStr;
         document.getElementById("outBagHint").textContent = "0 كيس × 50 كغ";
-        renderAll();
-        alert("تم حفظ ومزامنة حركة الصادر وظهورها في سجل الحركة والتقارير بنجاح ✅");
       });
     };
 
@@ -1345,16 +1382,16 @@
       const origin = document.getElementById("inOrigin").value;
       const plate = document.getElementById("inPlate").value.trim();
 
-      if (!tons || tons <= 0) return alert("يرجى إدخال الكمية الواردة بالطن.");
-      if (!origin) return alert("يرجى اختيار الوجهة.");
-      if (!driver) return alert("يرجى إدخال اسم السائق.");
-      if (!validateTenDigits(driverPhone)) return alert("رقم هاتف السائق يجب أن يتكون من 10 أرقام حصراً.");
-      if (!plate) return alert("يرجى إدخال رقم السيارة.");
+      if (!tons || tons <= 0) return showFeedback("inSaveFeedback", "⚠️ يرجى إدخال الكمية الواردة بالطن.", true);
+      if (!origin) return showFeedback("inSaveFeedback", "⚠️ يرجى اختيار الوجهة.", true);
+      if (!driver) return showFeedback("inSaveFeedback", "⚠️ يرجى إدخال اسم السائق.", true);
+      if (!validateTenDigits(driverPhone)) return showFeedback("inSaveFeedback", "⚠️ رقم هاتف السائق يجب أن يتكون من 10 أرقام حصراً.", true);
+      if (!plate) return showFeedback("inSaveFeedback", "⚠️ يرجى إدخال رقم السيارة.", true);
 
       const btn = document.getElementById("btnSaveIncoming");
       const data = {
-        ship: document.getElementById("inShip").value || state.ships[0],
-        warehouse: normalizeWh(document.getElementById("inWarehouse").value || state.warehouses[0]),
+        ship: document.getElementById("inShip").value || state.ships[0] || "باخرة 3",
+        warehouse: normalizeWh(document.getElementById("inWarehouse").value || state.warehouses[0] || "الجامع"),
         origin,
         tons,
         bags: Math.round(tons * 20),
@@ -1368,26 +1405,28 @@
         ts: Date.now()
       };
 
-      await saveRecordReliable("incoming", "incoming", "incoming", data, btn, () => {
+      await saveRecordReliable("incoming", "incoming", "incoming", data, btn, "inSaveFeedback", () => {
+        const keepShip = data.ship;
+        const keepWh = data.warehouse;
         document.getElementById("incomingForm").reset();
+        document.getElementById("inShip").value = keepShip;
+        document.getElementById("inWarehouse").value = keepWh;
         document.getElementById("inDate").value = todayStr;
         document.getElementById("inBagHint").textContent = "0 كيس × 50 كغ";
-        renderAll();
-        alert("تم حفظ ومزامنة الوارد دكمة وظهوره في سجل الحركة والتقارير بنجاح ✅");
       });
     };
 
     // 3. حفظ تعبئة
     window.handleSaveWorkshop = async () => {
       const bags = parseInt(document.getElementById("wsBagsInput").value, 10);
-      if (!bags || bags <= 0) return alert("يرجى إدخال الكمية المعبأة بالكيس.");
+      if (!bags || bags <= 0) return showFeedback("wsSaveFeedback", "⚠️ يرجى إدخال الكمية المعبأة بالكيس.", true);
 
       const btn = document.getElementById("btnSaveWorkshop");
       const tons = Number((bags / 20).toFixed(3));
       const data = {
         workshop: document.getElementById("wsName").value,
-        warehouse: normalizeWh(document.getElementById("wsWarehouse").value || state.warehouses[0]),
-        ship: document.getElementById("wsShip").value || state.ships[0],
+        warehouse: normalizeWh(document.getElementById("wsWarehouse").value || state.warehouses[0] || "الجامع"),
+        ship: document.getElementById("wsShip").value || state.ships[0] || "باخرة 3",
         bags,
         tons,
         date: document.getElementById("wsDate").value || todayStr,
@@ -1396,11 +1435,9 @@
         ts: Date.now()
       };
 
-      await saveRecordReliable("workshops", "workshops", "workshop", data, btn, () => {
+      await saveRecordReliable("workshops", "workshops", "workshop", data, btn, "wsSaveFeedback", () => {
         document.getElementById("wsBagsInput").value = "";
         document.getElementById("wsTonHint").textContent = "تعادل: 0.00 طن";
-        renderAll();
-        alert("تم حفظ ومزامنة حركة التعبئة بنجاح ✅");
       });
     };
 
@@ -1435,7 +1472,7 @@
       saveLocalBackup();
       renderAccountLists();
       closeModal("userModal");
-      await setDoc(doc(db, "settings", "users_map"), { users: updatedUsers });
+      await setDoc(doc(db, "settings", "users_map"), { users: updatedUsers }).catch(() => {});
     };
 
     window.removeUser = async (name) => {
@@ -1446,7 +1483,7 @@
       state.users = updatedUsers;
       saveLocalBackup();
       renderAccountLists();
-      await setDoc(doc(db, "settings", "users_map"), { users: updatedUsers });
+      await setDoc(doc(db, "settings", "users_map"), { users: updatedUsers }).catch(() => {});
     };
 
     window.handleAddShip = async () => {
@@ -1456,7 +1493,7 @@
       document.getElementById("newShipName").value = "";
       saveLocalBackup();
       renderAll();
-      await setDoc(doc(db, "settings", "ships_list"), { list: state.ships });
+      await setDoc(doc(db, "settings", "ships_list"), { list: state.ships }).catch(() => {});
     };
 
     window.editShipName = async (oldName) => {
@@ -1465,7 +1502,7 @@
       state.ships = state.ships.map(s => s === oldName ? newName.trim() : s);
       saveLocalBackup();
       renderAll();
-      await setDoc(doc(db, "settings", "ships_list"), { list: state.ships });
+      await setDoc(doc(db, "settings", "ships_list"), { list: state.ships }).catch(() => {});
     };
 
     window.deleteShip = async (name) => {
@@ -1473,7 +1510,7 @@
       state.ships = state.ships.filter(s => s !== name);
       saveLocalBackup();
       renderAll();
-      await setDoc(doc(db, "settings", "ships_list"), { list: state.ships });
+      await setDoc(doc(db, "settings", "ships_list"), { list: state.ships }).catch(() => {});
     };
 
     window.handleAddWarehouse = async () => {
@@ -1483,7 +1520,7 @@
       document.getElementById("newWarehouseName").value = "";
       saveLocalBackup();
       renderAll();
-      await setDoc(doc(db, "settings", "warehouses_list"), { list: state.warehouses });
+      await setDoc(doc(db, "settings", "warehouses_list"), { list: state.warehouses }).catch(() => {});
     };
 
     window.editWarehouseName = async (oldName) => {
@@ -1494,7 +1531,7 @@
       state.warehouses = state.warehouses.map(w => w === oldName ? cleanName : w);
       saveLocalBackup();
       renderAll();
-      await setDoc(doc(db, "settings", "warehouses_list"), { list: state.warehouses });
+      await setDoc(doc(db, "settings", "warehouses_list"), { list: state.warehouses }).catch(() => {});
     };
 
     window.deleteWarehouse = async (name) => {
@@ -1502,7 +1539,7 @@
       state.warehouses = state.warehouses.filter(w => w !== name);
       saveLocalBackup();
       renderAll();
-      await setDoc(doc(db, "settings", "warehouses_list"), { list: state.warehouses });
+      await setDoc(doc(db, "settings", "warehouses_list"), { list: state.warehouses }).catch(() => {});
     };
 
     // ================= حذف وتعديل الحركات =================
@@ -1514,7 +1551,7 @@
       saveLocalBackup();
       renderAll();
       if (!id.startsWith("local_")) {
-        await deleteDoc(doc(db, col, id));
+        await deleteDoc(doc(db, col, id)).catch(() => {});
       }
     };
 
@@ -1592,7 +1629,7 @@
         const idx = state.outgoing.findIndex(x => x.id === id);
         if (idx !== -1) state.outgoing[idx] = { ...state.outgoing[idx], ...upd };
         saveLocalBackup(); renderAll(); closeModal("editRecordModal");
-        if (!id.startsWith("local_")) await updateDoc(doc(db, "outgoing", id), upd);
+        if (!id.startsWith("local_")) await updateDoc(doc(db, "outgoing", id), upd).catch(() => {});
       } else if (col === "incoming") {
         const phone = document.getElementById("edPhone").value.trim();
         if (!validateTenDigits(phone)) return alert("هاتف السائق يجب أن يتكون من 10 أرقام حصراً.");
@@ -1608,14 +1645,14 @@
         const idx = state.incoming.findIndex(x => x.id === id);
         if (idx !== -1) state.incoming[idx] = { ...state.incoming[idx], ...upd };
         saveLocalBackup(); renderAll(); closeModal("editRecordModal");
-        if (!id.startsWith("local_")) await updateDoc(doc(db, "incoming", id), upd);
+        if (!id.startsWith("local_")) await updateDoc(doc(db, "incoming", id), upd).catch(() => {});
       } else {
         const bags = parseInt(document.getElementById("edBags").value, 10);
         const upd = { bags, tons: Number((bags / 20).toFixed(3)) };
         const idx = state.workshops.findIndex(x => x.id === id);
         if (idx !== -1) state.workshops[idx] = { ...state.workshops[idx], ...upd };
         saveLocalBackup(); renderAll(); closeModal("editRecordModal");
-        if (!id.startsWith("local_")) await updateDoc(doc(db, "workshops", id), upd);
+        if (!id.startsWith("local_")) await updateDoc(doc(db, "workshops", id), upd).catch(() => {});
       }
     };
 
@@ -1624,29 +1661,32 @@
     function fmtInt(n) { return Math.round(n || 0).toLocaleString("en-US"); }
 
     function renderAll() {
-      const shipOptions = state.ships.map(s => `<option value="${s}">${s}</option>`).join("");
+      const shipsList = state.ships.length ? state.ships : ["باخرة 3", "باخرة 4"];
+      const whList = state.warehouses.length ? state.warehouses : ["الجامع", "العمر", "فرزات", "دوار الصخرة"];
+
+      const shipOptions = shipsList.map(s => `<option value="${s}">${s}</option>`).join("");
       document.querySelectorAll(".ship-select").forEach(sel => {
         const cur = sel.value;
         sel.innerHTML = shipOptions;
-        if (state.ships.includes(cur)) sel.value = cur;
+        if (shipsList.includes(cur)) sel.value = cur;
       });
 
-      const whOptions = state.warehouses.map(w => `<option value="${w}">مستودع ${w}</option>`).join("");
+      const whOptions = whList.map(w => `<option value="${w}">مستودع ${w}</option>`).join("");
       document.querySelectorAll(".wh-select").forEach(sel => {
         const cur = normalizeWh(sel.value);
         sel.innerHTML = whOptions;
-        if (state.warehouses.includes(cur)) sel.value = cur;
+        if (whList.includes(cur)) sel.value = cur;
       });
 
       const prevCheckedShips = Array.from(document.querySelectorAll(".f-ship-cb")).map(c => ({ val: c.value, checked: c.checked }));
-      document.getElementById("filterShipsBox").innerHTML = state.ships.map(s => {
+      document.getElementById("filterShipsBox").innerHTML = shipsList.map(s => {
         const prev = prevCheckedShips.find(p => p.val === s);
         const isChecked = prev ? prev.checked : true;
         return `<label class="check-pill"><input type="checkbox" value="${s}" class="f-ship-cb" ${isChecked ? "checked" : ""} /><span>${s}</span></label>`;
       }).join("");
 
       const prevCheckedWh = Array.from(document.querySelectorAll(".f-wh-cb")).map(c => ({ val: c.value, checked: c.checked }));
-      document.getElementById("filterWarehousesBox").innerHTML = state.warehouses.map(w => {
+      document.getElementById("filterWarehousesBox").innerHTML = whList.map(w => {
         const prev = prevCheckedWh.find(p => p.val === w);
         const isChecked = prev ? prev.checked : true;
         return `<label class="check-pill"><input type="checkbox" value="${w}" class="f-wh-cb" ${isChecked ? "checked" : ""} /><span>${w}</span></label>`;
@@ -2100,8 +2140,8 @@
               invoice: String(r["رقم الفاتورة"] || "-"),
               client: r["العميل"] || "-",
               dest: r["الوجهة"] || "-",
-              ship: r["الباخرة"] || state.ships[0],
-              warehouse: normalizeWh(r["المستودع"] || state.warehouses[0]),
+              ship: r["الباخرة"] || state.ships[0] || "باخرة 3",
+              warehouse: normalizeWh(r["المستودع"] || state.warehouses[0] || "الجامع"),
               tons,
               bags: Math.round(tons * 20),
               driver: r["السائق"] || "-",
@@ -2112,7 +2152,7 @@
               ts: Date.now() + Math.floor(Math.random() * 1000)
             };
             state.outgoing.unshift({ id: "local_" + Math.random(), type: "outgoing", ...payload });
-            await addDoc(collection(db, "outgoing"), payload);
+            await addDoc(collection(db, "outgoing"), payload).catch(() => {});
           }
         }
         saveLocalBackup();
