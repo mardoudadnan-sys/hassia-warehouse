@@ -762,7 +762,7 @@
 
     <footer class="footer">
       <div>نظام مستودعات حسياء — غربال الشام © 2026</div>
-      <div>إصدار التطبيق v2.9.4 — نسخة الجوال APK</div>
+      <div>إصدار التطبيق v2.9.5 — نسخة الجوال APK</div>
     </footer>
   </div>
 
@@ -1041,6 +1041,14 @@
         <div style="font-size:14px; font-weight:800; color:var(--green-dark);" id="filterCountText">تم العثور على 0 حركة</div>
         <div style="font-size:12.5px; font-weight:700; color:var(--text-muted); margin-top:3px;" id="filterTotalText">إجمالي الكمية: 0.00 طن (0 كيس)</div>
       </div>
+
+      <div class="section-card" id="filterResultsCard" style="display:none;">
+        <div class="section-header">
+          <h3 class="section-title">النتائج المطابقة للفلترة</h3>
+          <span style="font-size:12px; font-weight:700; color:var(--text-muted);" id="filterResultsHint"></span>
+        </div>
+        <div id="filterResultsList"></div>
+      </div>
     </div>
 
     <!-- ========== تبويب 4: سجل الحركة ========== -->
@@ -1207,6 +1215,7 @@
     let currentUser = null;
     let historyTypeFilter = "all";
     let advFilterType = "all";
+    let showFilterResultsList = false;
     let activeInvoiceFilename = "فاتورة_غربال_الشام";
 
     const localCache = JSON.parse(localStorage.getItem("ghsh_local_data") || "{}");
@@ -1252,7 +1261,7 @@
       if (btnEl) btnEl.classList.add("active");
       if (tabId === "tabHistory") renderHistoryList();
       if (tabId === "tabReports") renderReportsArea();
-      if (tabId === "tabFilters") applyAdvancedFilters();
+      if (tabId === "tabFilters") applyAdvancedFilters(false);
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
@@ -1388,6 +1397,62 @@
       }
     };
 
+    function buildRecordCardHtml(item) {
+      if (item.type === "outgoing") {
+        const safeJson = JSON.stringify(item).replace(/'/g, "&apos;");
+        return `
+          <div class="log-card">
+            <div class="log-top">
+              <span class="badge badge-out">[صادر]</span>
+              <span>${item.date || ""} | ${item.time || ""}</span>
+            </div>
+            <div class="log-title">فاتورة #${item.invoice || "-"} — ${item.client || "-"} (${item.dest || "-"})</div>
+            <div class="log-meta">
+              الكمية: <b>${fmt(item.tons)} طن</b> (${fmtInt(item.tons * 20)} كيس) | مستودع ${normalizeWh(item.warehouse)} — ${item.ship}<br>
+              السائق: ${item.driver || "-"} ${item.driverPhone ? `(${item.driverPhone})` : ""} | السيارة: ${item.plate || "-"}
+            </div>
+            <div class="log-actions">
+              <button type="button" class="btn-sm btn-inv" onclick='openInvoice(${safeJson})'>إصدار فاتورة</button>
+              <button type="button" class="btn-sm btn-edit" onclick="openEditRecord('outgoing','${item.id}')">تعديل</button>
+              <button type="button" class="btn-sm btn-danger-sm" onclick="deleteRecord('outgoing','${item.id}')">حذف</button>
+            </div>
+          </div>
+        `;
+      } else if (item.type === "incoming") {
+        return `
+          <div class="log-card">
+            <div class="log-top">
+              <span class="badge badge-in">[وارد دكمة]</span>
+              <span>${item.date || ""} | ${item.time || ""}</span>
+            </div>
+            <div class="log-title">وارد من ${item.ship} (${item.origin || "من طرطوس"}) — مستودع ${normalizeWh(item.warehouse)}</div>
+            <div class="log-meta">
+              الكمية: <b>${fmt(item.tons)} طن</b> | السائق: ${item.driver || "-"} ${item.driverPhone ? `(${item.driverPhone})` : ""} | السيارة: ${item.plate || "-"}
+            </div>
+            <div class="log-actions">
+              <button type="button" class="btn-sm btn-edit" onclick="openEditRecord('incoming','${item.id}')">تعديل</button>
+              <button type="button" class="btn-sm btn-danger-sm" onclick="deleteRecord('incoming','${item.id}')">حذف</button>
+            </div>
+          </div>
+        `;
+      } else {
+        return `
+          <div class="log-card">
+            <div class="log-top">
+              <span class="badge badge-ws">[تعبئة]</span>
+              <span>${item.date || ""} | ${item.time || ""}</span>
+            </div>
+            <div class="log-title">${item.workshop} — مستودع ${normalizeWh(item.warehouse)} (${item.ship || ""})</div>
+            <div class="log-meta">الكمية المعبأة: <b>${fmtInt(item.bags || item.tons * 20)} كيس</b> (${fmt(item.tons)} طن)</div>
+            <div class="log-actions">
+              <button type="button" class="btn-sm btn-edit" onclick="openEditRecord('workshops','${item.id}')">تعديل</button>
+              <button type="button" class="btn-sm btn-danger-sm" onclick="deleteRecord('workshops','${item.id}')">حذف</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
     window.renderHistoryList = () => {
       try {
         const listEl = document.getElementById("historyCardsList");
@@ -1413,97 +1478,99 @@
           );
         }
 
-        const canEdit = currentUser?.role !== "viewer";
-        listEl.innerHTML = all.map(item => {
-          if (item.type === "outgoing") {
-            const safeJson = JSON.stringify(item).replace(/'/g, "&apos;");
-            return `
-              <div class="log-card">
-                <div class="log-top">
-                  <span class="badge badge-out">[صادر]</span>
-                  <span>${item.date || ""} | ${item.time || ""}</span>
-                </div>
-                <div class="log-title">فاتورة #${item.invoice || "-"} — ${item.client || "-"} (${item.dest || "-"})</div>
-                <div class="log-meta">
-                  الكمية: <b>${fmt(item.tons)} طن</b> (${fmtInt(item.tons * 20)} كيس) | مستودع ${normalizeWh(item.warehouse)} — ${item.ship}<br>
-                  السائق: ${item.driver || "-"} ${item.driverPhone ? `(${item.driverPhone})` : ""} | السيارة: ${item.plate || "-"}
-                </div>
-                <div class="log-actions">
-                  <button type="button" class="btn-sm btn-inv" onclick='openInvoice(${safeJson})'>إصدار فاتورة</button>
-                  ${canEdit ? `<button type="button" class="btn-sm btn-edit" onclick="openEditRecord('outgoing','${item.id}')">تعديل</button>` : ""}
-                  ${canEdit ? `<button type="button" class="btn-sm btn-danger-sm" onclick="deleteRecord('outgoing','${item.id}')">حذف</button>` : ""}
-                </div>
-              </div>
-            `;
-          } else if (item.type === "incoming") {
-            return `
-              <div class="log-card">
-                <div class="log-top">
-                  <span class="badge badge-in">[وارد دكمة]</span>
-                  <span>${item.date || ""} | ${item.time || ""}</span>
-                </div>
-                <div class="log-title">وارد من ${item.ship} (${item.origin || "من طرطوس"}) — مستودع ${normalizeWh(item.warehouse)}</div>
-                <div class="log-meta">
-                  الكمية: <b>${fmt(item.tons)} طن</b> | السائق: ${item.driver || "-"} ${item.driverPhone ? `(${item.driverPhone})` : ""} | السيارة: ${item.plate || "-"}
-                </div>
-                <div class="log-actions">
-                  ${canEdit ? `<button type="button" class="btn-sm btn-edit" onclick="openEditRecord('incoming','${item.id}')">تعديل</button>` : ""}
-                  ${canEdit ? `<button type="button" class="btn-sm btn-danger-sm" onclick="deleteRecord('incoming','${item.id}')">حذف</button>` : ""}
-                </div>
-              </div>
-            `;
-          } else {
-            return `
-              <div class="log-card">
-                <div class="log-top">
-                  <span class="badge badge-ws">[تعبئة]</span>
-                  <span>${item.date || ""} | ${item.time || ""}</span>
-                </div>
-                <div class="log-title">${item.workshop} — مستودع ${normalizeWh(item.warehouse)} (${item.ship || ""})</div>
-                <div class="log-meta">الكمية المعبأة: <b>${fmtInt(item.bags || item.tons * 20)} كيس</b> (${fmt(item.tons)} طن)</div>
-                <div class="log-actions">
-                  ${canEdit ? `<button type="button" class="btn-sm btn-edit" onclick="openEditRecord('workshops','${item.id}')">تعديل</button>` : ""}
-                  ${canEdit ? `<button type="button" class="btn-sm btn-danger-sm" onclick="deleteRecord('workshops','${item.id}')">حذف</button>` : ""}
-                </div>
-              </div>
-            `;
-          }
-        }).join("") || `<div style="text-align:center; color:#6b7280; padding:20px;">لا توجد حركات مسجلة حالياً</div>`;
+        const slice = all.slice(0, 120);
+        const noteHtml = all.length > 120
+          ? `<div style="text-align:center; font-size:12px; color:#525c57; margin-bottom:8px; font-weight:700;">يتم عرض أحدث 120 حركة من أصل ${all.length} حركة (استخدم البحث أو الفلاتر لتضييق النتائج)</div>`
+          : "";
+        listEl.innerHTML = noteHtml + (slice.map(buildRecordCardHtml).join("") || `<div style="text-align:center; color:#6b7280; padding:20px;">لا توجد حركات مسجلة حالياً</div>`);
       } catch (e) {
         console.warn("renderHistoryList error:", e);
       }
     };
 
-    window.applyAdvancedFilters = () => {
+    function getFilteredRecordsList() {
+      const st = window.ghState;
+      const allShips = Array.from(document.querySelectorAll(".f-ship-cb")).map(c => c.value);
+      const checkedShips = Array.from(document.querySelectorAll(".f-ship-cb:checked")).map(c => c.value);
+
+      const allWh = Array.from(document.querySelectorAll(".f-wh-cb")).map(c => normalizeWh(c.value));
+      const checkedWh = Array.from(document.querySelectorAll(".f-wh-cb:checked")).map(c => normalizeWh(c.value));
+
+      const wsSel = document.getElementById("filterWorkshopSelect")?.value || "all";
+      const dFrom = document.getElementById("filterDateFrom")?.value || "";
+      const dTo = document.getElementById("filterDateTo")?.value || "";
+      const sTxt = (document.getElementById("filterSearchText")?.value || "").trim().toLowerCase();
+
+      let list = [...st.outgoing, ...st.incoming, ...st.workshops];
+
+      if (advFilterType !== "all") {
+        list = list.filter(x => x.type === advFilterType);
+      }
+
+      if (allShips.length > 0) {
+        if (checkedShips.length === 0) return [];
+        list = list.filter(x => !x.ship || checkedShips.includes(x.ship));
+      }
+
+      if (allWh.length > 0) {
+        if (checkedWh.length === 0) return [];
+        list = list.filter(x => !x.warehouse || checkedWh.includes(normalizeWh(x.warehouse)));
+      }
+
+      if (wsSel !== "all") {
+        list = list.filter(x => x.type === "workshop" && x.workshop === wsSel);
+      }
+
+      if (dFrom) {
+        list = list.filter(x => (x.date || "") >= dFrom);
+      }
+
+      if (dTo) {
+        list = list.filter(x => (x.date || "") <= dTo);
+      }
+
+      if (sTxt) {
+        list = list.filter(x =>
+          String(x.invoice || "").toLowerCase().includes(sTxt) ||
+          String(x.client || "").toLowerCase().includes(sTxt) ||
+          String(x.driver || "").toLowerCase().includes(sTxt) ||
+          String(x.driverPhone || "").toLowerCase().includes(sTxt) ||
+          String(x.plate || "").toLowerCase().includes(sTxt) ||
+          String(x.dest || "").toLowerCase().includes(sTxt) ||
+          String(x.workshop || "").toLowerCase().includes(sTxt)
+        );
+      }
+
+      list.sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+      return list;
+    }
+
+    window.applyAdvancedFilters = (openList = false) => {
       try {
-        const st = window.ghState;
-        const checkedShips = Array.from(document.querySelectorAll(".f-ship-cb:checked")).map(c => c.value);
-        const checkedWh = Array.from(document.querySelectorAll(".f-wh-cb:checked")).map(c => normalizeWh(c.value));
-        const wsSel = document.getElementById("filterWorkshopSelect")?.value || "all";
-        const dFrom = document.getElementById("filterDateFrom")?.value || "";
-        const dTo = document.getElementById("filterDateTo")?.value || "";
-        const sTxt = (document.getElementById("filterSearchText")?.value || "").trim().toLowerCase();
-
-        let list = [...st.outgoing, ...st.incoming, ...st.workshops];
-        if (advFilterType !== "all") list = list.filter(x => x.type === advFilterType);
-        if (checkedShips.length) list = list.filter(x => !x.ship || checkedShips.includes(x.ship));
-        if (checkedWh.length) list = list.filter(x => !x.warehouse || checkedWh.includes(normalizeWh(x.warehouse)));
-        if (wsSel !== "all") list = list.filter(x => x.workshop === wsSel);
-        if (dFrom) list = list.filter(x => (x.date || "") >= dFrom);
-        if (dTo) list = list.filter(x => (x.date || "") <= dTo);
-        if (sTxt) {
-          list = list.filter(x =>
-            (x.invoice || "").toLowerCase().includes(sTxt) ||
-            (x.client || "").toLowerCase().includes(sTxt) ||
-            (x.driver || "").toLowerCase().includes(sTxt)
-          );
-        }
-
+        if (openList) showFilterResultsList = true;
+        const list = getFilteredRecordsList();
         const sumT = list.reduce((a, b) => a + (Number(b.tons) || 0), 0);
+
         const cntEl = document.getElementById("filterCountText");
         const totEl = document.getElementById("filterTotalText");
         if (cntEl) cntEl.textContent = `تم العثور على ${list.length} حركة تطابق الفلاتر`;
         if (totEl) totEl.textContent = `إجمالي الكمية: ${fmt(sumT)} طن (${fmtInt(sumT * 20)} كيس)`;
+
+        const resCard = document.getElementById("filterResultsCard");
+        const resList = document.getElementById("filterResultsList");
+        const resHint = document.getElementById("filterResultsHint");
+        if (resCard && resList) {
+          if (showFilterResultsList) {
+            resCard.style.display = "block";
+            const shown = list.slice(0, 60);
+            if (resHint) {
+              resHint.textContent = list.length > 60 ? `عرض ${shown.length} من ${list.length}` : `${list.length} حركة`;
+            }
+            resList.innerHTML = shown.map(buildRecordCardHtml).join("") || `<div style="text-align:center; color:#6b7280; padding:16px;">لا توجد حركات مطابقة للفلاتر المختارة</div>`;
+          } else {
+            resCard.style.display = "none";
+          }
+        }
       } catch (e) {
         console.warn("applyAdvancedFilters error:", e);
       }
@@ -1516,8 +1583,9 @@
       if (document.getElementById("filterDateTo")) document.getElementById("filterDateTo").value = "";
       if (document.getElementById("filterSearchText")) document.getElementById("filterSearchText").value = "";
       advFilterType = "all";
+      showFilterResultsList = false;
       document.querySelectorAll("#advFilterTypeChips .chip-btn").forEach((b, i) => b.classList.toggle("active", i === 0));
-      applyAdvancedFilters();
+      applyAdvancedFilters(false);
     };
 
     window.renderAccountLists = () => {
@@ -1597,6 +1665,9 @@
           const isChecked = prev ? prev.checked : true;
           return `<label class="check-pill"><input type="checkbox" value="${s}" class="f-ship-cb" ${isChecked ? "checked" : ""} /><span>${s}</span></label>`;
         }).join("");
+        fShipsBox.querySelectorAll(".f-ship-cb").forEach(cb => {
+          cb.addEventListener("change", () => applyAdvancedFilters(false));
+        });
       }
 
       const prevCheckedWh = Array.from(document.querySelectorAll(".f-wh-cb")).map(c => ({ val: c.value, checked: c.checked }));
@@ -1607,12 +1678,15 @@
           const isChecked = prev ? prev.checked : true;
           return `<label class="check-pill"><input type="checkbox" value="${w}" class="f-wh-cb" ${isChecked ? "checked" : ""} /><span>${w}</span></label>`;
         }).join("");
+        fWhBox.querySelectorAll(".f-wh-cb").forEach(cb => {
+          cb.addEventListener("change", () => applyAdvancedFilters(false));
+        });
       }
 
       renderAccountLists();
       renderReportsArea();
       renderHistoryList();
-      applyAdvancedFilters();
+      applyAdvancedFilters(false);
     };
 
     function persistAndRenderRecord(colName, stateKey, typeName, payload, btnEl, feedbackId, onDone) {
@@ -2289,9 +2363,15 @@
           advFilterType = btn.dataset.ftype;
           document.querySelectorAll("#advFilterTypeChips .chip-btn").forEach(b => b.classList.remove("active"));
           btn.classList.add("active");
+          applyAdvancedFilters(false);
         });
       });
-      document.getElementById("btnApplyFilters").addEventListener("click", applyAdvancedFilters);
+      document.getElementById("filterWorkshopSelect").addEventListener("change", () => applyAdvancedFilters(false));
+      document.getElementById("filterDateFrom").addEventListener("change", () => applyAdvancedFilters(false));
+      document.getElementById("filterDateTo").addEventListener("change", () => applyAdvancedFilters(false));
+      document.getElementById("filterSearchText").addEventListener("input", () => applyAdvancedFilters(false));
+
+      document.getElementById("btnApplyFilters").addEventListener("click", () => applyAdvancedFilters(true));
       document.getElementById("btnResetFilters").addEventListener("click", resetAdvancedFilters);
 
       document.querySelectorAll("#historyFilterChips .chip-btn").forEach(btn => {
@@ -2311,7 +2391,6 @@
       document.getElementById("btnExportExcel").addEventListener("click", exportToExcel);
       document.getElementById("btnLogout").addEventListener("click", handleLogout);
 
-      // حذف جميع الحركات دفعة واحدة (محلياً وسحابياً)
       document.getElementById("btnClearAllMovements").addEventListener("click", async () => {
         if (currentUser?.role !== "admin") return alert("هذا الإجراء متاح لأمين المستودع (Admin) فقط.");
         const st = window.ghState;
@@ -2343,7 +2422,6 @@
         }
       });
 
-      // استيراد شامل للأوراق الثلاث: الصادر + الوارد + ورشات التعبئة
       document.getElementById("excelImportInput").addEventListener("change", async (e) => {
         const file = e.target.files[0];
         if (!file) return;
