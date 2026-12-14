@@ -409,7 +409,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.6);
+      background: rgba(0,0,0,0.65);
       z-index: 999;
       align-items: center;
       justify-content: center;
@@ -425,12 +425,18 @@
       max-height: 92vh;
       overflow-y: auto;
     }
+    .modal-box.invoice-wide {
+      max-width: 920px;
+      padding: 14px;
+    }
 
-    /* ================= تصميم فاتورة المبيع الرسمي ================= */
+    /* ================= تصميم فاتورة المبيع المستطيل المطابق للصورة ================= */
     .gh-invoice-paper {
-      background: #f4f7f5;
-      border: 2px solid #2e7d32;
-      border-radius: 8px;
+      width: 100%;
+      min-width: 720px;
+      background: #f4f7f4;
+      border: 2.5px solid #4c8c4a;
+      border-radius: 6px;
       overflow: hidden;
       position: relative;
       color: #111827;
@@ -440,81 +446,139 @@
       top: 52%;
       left: 50%;
       transform: translate(-50%, -50%);
-      width: 160px;
-      opacity: 0.1;
+      width: 170px;
+      opacity: 0.14;
       pointer-events: none;
       z-index: 0;
     }
     .gh-inv-top {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
-      padding: 12px 14px 8px;
-      border-bottom: 1.5px solid #cbd5e1;
-      background: #ffffff;
+      padding: 12px 18px 8px;
+      background: transparent;
       position: relative;
       z-index: 1;
-      gap: 6px;
+      gap: 12px;
     }
-    .gh-inv-ar { text-align: right; flex: 1.2; }
-    .gh-inv-ar h2 { font-size: 17px; font-weight: 800; color: #4c8c4a; line-height: 1.2; }
-    .gh-inv-ar .sub1 { font-size: 11.5px; font-weight: 800; color: #1f2937; }
+    .gh-inv-ar {
+      text-align: right;
+      flex: 1.35;
+    }
+    .gh-inv-ar h2 {
+      font-size: 22px;
+      font-weight: 800;
+      color: #4c8c4a;
+      line-height: 1.15;
+    }
+    .gh-inv-ar .sub1 {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #1f2937;
+      margin-top: 2px;
+    }
     .gh-inv-ar .pill-green {
       display: inline-block;
       background: #4c8c4a;
       color: #fff;
-      font-size: 9.5px;
+      font-size: 10.5px;
       font-weight: 700;
-      padding: 2px 8px;
+      padding: 2px 12px;
       border-radius: 10px;
-      margin: 2px 0;
+      margin: 4px 0 3px;
     }
-    .gh-inv-ar .sub2 { font-size: 10px; color: #374151; font-weight: 700; }
+    .gh-inv-ar .sub2 {
+      font-size: 11px;
+      color: #374151;
+      font-weight: 700;
+    }
 
-    .gh-inv-logo { text-align: center; flex: 0.7; }
-    .gh-inv-logo img { width: 54px; height: auto; margin: 0 auto; display: block; }
+    .gh-inv-logo {
+      text-align: center;
+      flex: 0.65;
+      padding-top: 2px;
+    }
+    .gh-inv-logo img {
+      width: 62px;
+      height: auto;
+      margin: 0 auto;
+      display: block;
+    }
 
-    .gh-inv-en { text-align: left; direction: ltr; flex: 1.1; }
-    .gh-inv-en .en-title { font-size: 12px; font-weight: 800; color: #374151; border-bottom: 1.5px solid #4c8c4a; padding-bottom: 2px; display: inline-block; }
-    .gh-inv-en .en-sub { font-size: 11px; font-weight: 800; color: #1f2937; margin-top: 2px; }
+    .gh-inv-en {
+      text-align: left;
+      direction: ltr;
+      flex: 1.25;
+      padding-top: 2px;
+    }
+    .gh-inv-en .en-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #374151;
+      border-bottom: 1.5px solid #4c8c4a;
+      padding-bottom: 3px;
+      display: inline-block;
+    }
+    .gh-inv-en .en-sub {
+      font-size: 13px;
+      font-weight: 800;
+      color: #1f2937;
+      margin-top: 4px;
+      padding-left: 38px;
+    }
 
     .gh-inv-meta {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 14px;
-      font-size: 12px;
+      padding: 4px 18px 8px;
+      font-size: 12.5px;
       font-weight: 800;
       position: relative;
       z-index: 1;
     }
-    .gh-inv-title-main { font-size: 16px; font-weight: 800; color: #000; text-align: center; }
+    .gh-inv-place-date {
+      color: #1f2937;
+      white-space: nowrap;
+    }
+    .gh-inv-title-main {
+      font-size: 18px;
+      font-weight: 800;
+      color: #000;
+      text-align: center;
+    }
 
     .gh-inv-client-row {
-      padding: 0 14px 8px;
+      padding: 0 18px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 14px;
       position: relative;
       z-index: 1;
     }
     .gh-client-box {
       flex: 1;
-      border: 1.5px solid #4b5563;
+      max-width: 360px;
+      border: 1.5px solid #374151;
       border-radius: 6px;
-      padding: 5px 10px;
-      background: rgba(255,255,255,0.85);
-      font-size: 12.5px;
+      padding: 5px 12px;
+      background: rgba(255,255,255,0.72);
+      font-size: 13px;
       font-weight: 800;
     }
-    .gh-ref-code { font-size: 12px; font-weight: 800; color: #1f2937; direction: ltr; }
+    .gh-ref-code {
+      font-size: 13px;
+      font-weight: 800;
+      color: #1f2937;
+      direction: ltr;
+    }
 
     .gh-inv-table {
-      width: 95%;
-      margin: 0 auto 10px;
+      width: calc(100% - 36px);
+      margin: 0 auto 12px;
       border-collapse: collapse;
-      background: rgba(255,255,255,0.88);
+      background: rgba(255,255,255,0.75);
       position: relative;
       z-index: 1;
     }
@@ -522,25 +586,26 @@
       background: #e5e7eb;
       color: #111827;
       border: 1.5px solid #4b5563;
-      font-size: 11.5px;
-      padding: 6px 4px;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 7px 6px;
       text-align: center;
     }
     .gh-inv-table td {
       border: 1.5px solid #4b5563;
-      font-size: 12px;
-      padding: 8px 5px;
+      font-size: 12.5px;
+      padding: 9px 6px;
       text-align: center;
       white-space: normal;
       font-weight: 700;
     }
 
     .gh-inv-bottom-info {
-      padding: 4px 14px 10px;
-      font-size: 11px;
+      padding: 4px 18px 12px;
+      font-size: 11.5px;
       font-weight: 700;
       color: #1f2937;
-      line-height: 1.7;
+      line-height: 1.75;
       position: relative;
       z-index: 1;
     }
@@ -548,17 +613,35 @@
       background: #4c8c4a;
       color: #fff;
       text-align: center;
-      padding: 6px 10px;
-      font-size: 11px;
+      padding: 7px 12px;
+      font-size: 11.5px;
       font-weight: 700;
       position: relative;
       z-index: 1;
     }
 
+    @page {
+      size: landscape;
+      margin: 8mm;
+    }
+
     @media print {
       body * { visibility: hidden; }
       #printArea, #printArea * { visibility: visible; }
-      #printArea { position: fixed; left: 0; top: 0; width: 100%; padding: 10px; background: #fff; }
+      #printArea {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        max-width: 100%;
+        padding: 4px;
+        background: #fff;
+        border: none;
+        box-shadow: none;
+      }
+      .gh-invoice-paper {
+        min-width: 100%;
+      }
       .no-print { display: none !important; }
     }
   </style>
@@ -663,7 +746,7 @@
 
     <footer class="footer">
       <div>نظام مستودعات حسياء — غربال الشام © 2026</div>
-      <div>إصدار التطبيق v2.8.3 — نسخة الجوال APK</div>
+      <div>إصدار التطبيق v2.9.0 — نسخة الجوال APK</div>
     </footer>
   </div>
 
@@ -1046,7 +1129,7 @@
   <!-- نافذة معاينة وطباعة الفاتورة / التقرير PDF -->
   <div class="modal-overlay" id="printModal">
     <div class="modal-box" id="printArea">
-      <div id="printModalContent"></div>
+      <div id="printModalContent" style="overflow-x:auto;"></div>
       <div class="no-print" style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" id="btnDoPrint" class="btn-primary">طباعة / حفظ PDF</button>
         <button type="button" class="btn-primary" style="background:#6b7280;" onclick="closeModal('printModal')">إغلاق</button>
@@ -1138,6 +1221,8 @@
     window.closeModal = (id) => {
       const el = document.getElementById(id);
       if (el) el.style.display = "none";
+      const box = el?.querySelector(".modal-box");
+      if (box) box.classList.remove("invoice-wide");
     };
 
     window.switchBottomTab = (tabId, btnEl) => {
@@ -1905,7 +1990,7 @@
     window.openInvoice = (item) => {
       const invNum = item.invoice && item.invoice !== "-" ? item.invoice : "1524";
       const formattedDate = (item.date || todayStr).replace(/-/g, "/");
-      const timeStr = item.time || "12:00";
+      const timeStr = item.time || "13:00";
       const extraDetails = [
         item.warehouse ? `مستودع ${normalizeWh(item.warehouse)}` : "",
         item.ship || "",
@@ -1914,6 +1999,10 @@
         item.plate ? `السيارة: ${item.plate}` : "",
         item.notes || ""
       ].filter(Boolean).join(" — ");
+
+      const modal = document.getElementById("printModal");
+      const box = modal.querySelector(".modal-box");
+      box.classList.add("invoice-wide");
 
       document.getElementById("printModalContent").innerHTML = `
         <div class="gh-invoice-paper">
@@ -1936,9 +2025,9 @@
           </div>
 
           <div class="gh-inv-meta">
-            <div>حسياء &nbsp; ${formattedDate} &nbsp; ${timeStr}</div>
+            <div class="gh-inv-place-date">حسياء &nbsp;&nbsp; ${formattedDate} &nbsp;&nbsp; ${timeStr}</div>
             <div class="gh-inv-title-main">فاتورة مبيع رقم ${invNum}</div>
-            <div style="width:60px;"></div>
+            <div style="width:90px;"></div>
           </div>
 
           <div class="gh-inv-client-row">
@@ -1949,7 +2038,7 @@
           <table class="gh-inv-table">
             <thead>
               <tr>
-                <th style="width:32px;">#</th>
+                <th style="width:36px;">#</th>
                 <th>نوع البضاعة</th>
                 <th>الصنف</th>
                 <th>الكمية</th>
@@ -1966,7 +2055,7 @@
                 <td>${fmt(item.tons)} طن<br><small>(${fmtInt(item.bags || item.tons * 20)} كيس)</small></td>
                 <td></td>
                 <td></td>
-                <td style="font-size:10.5px;">${extraDetails}</td>
+                <td style="font-size:11px;">${extraDetails}</td>
               </tr>
               <tr>
                 <td colspan="3" style="font-weight:800;">المجموع</td>
@@ -1979,7 +2068,7 @@
           </table>
 
           <div class="gh-inv-bottom-info">
-            <div>ر.ض: 107030002674 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; س.ت: 2004172</div>
+            <div>ر.ض: 107030002674 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; س.ت: 2004172</div>
             <div>صفة البيع : من مستورد إلى تاجر الجملة</div>
             <div>أجور النقل وفق الأسعار المعتمدة لدى مكتب الدور</div>
           </div>
@@ -1989,10 +2078,13 @@
           </div>
         </div>
       `;
-      document.getElementById("printModal").style.display = "flex";
+      modal.style.display = "flex";
     };
 
     window.printElementPDF = (elId) => {
+      const modal = document.getElementById("printModal");
+      const box = modal.querySelector(".modal-box");
+      box.classList.remove("invoice-wide");
       const clone = document.getElementById(elId).cloneNode(true);
       clone.querySelectorAll("button").forEach(b => b.remove());
       document.getElementById("printModalContent").innerHTML = `
@@ -2003,7 +2095,7 @@
         </div>
         ${clone.innerHTML}
       `;
-      document.getElementById("printModal").style.display = "flex";
+      modal.style.display = "flex";
     };
 
     window.exportToExcel = () => {
@@ -2052,11 +2144,15 @@
       }
     }
 
+    // يعود لصفحة تسجيل الدخول فقط عند الضغط على تسجيل الخروج مع الإبقاء على خيار "تذكرني" مفعّلاً
     window.handleLogout = () => {
       localStorage.removeItem("ghsh_session");
       sessionStorage.removeItem("ghsh_session");
       currentUser = null;
-      document.getElementById("loginForm").reset();
+      document.getElementById("username").value = "";
+      document.getElementById("password").value = "";
+      document.getElementById("rememberMe").checked = true;
+      document.getElementById("errorBox").style.display = "none";
       document.getElementById("appView").style.display = "none";
       document.getElementById("bottomNav").style.display = "none";
       document.getElementById("loginView").style.display = "flex";
@@ -2067,6 +2163,7 @@
       document.getElementById("outDate").value = todayStr;
       document.getElementById("inDate").value = todayStr;
       document.getElementById("wsDate").value = todayStr;
+      document.getElementById("rememberMe").checked = true;
 
       document.getElementById("togglePass").addEventListener("click", () => {
         const pw = document.getElementById("password");
@@ -2093,9 +2190,9 @@
           return;
         }
 
-        const sessionObj = { name, role: u.role, label: u.label };
-        if (remember) localStorage.setItem("ghsh_session", JSON.stringify(sessionObj));
-        else sessionStorage.setItem("ghsh_session", JSON.stringify(sessionObj));
+        const sessionObj = { name, role: u.role, label: u.label, remember };
+        localStorage.setItem("ghsh_session", JSON.stringify(sessionObj));
+        sessionStorage.setItem("ghsh_session", JSON.stringify(sessionObj));
         enterApp(sessionObj);
       });
 
@@ -2198,6 +2295,7 @@
         reader.readAsBinaryString(file);
       });
 
+      // الدخول التلقائي عند إعادة فتح التطبيق أو تحديث الصفحة (لا يخرج إلا عند الضغط على تسجيل الخروج)
       const savedSession = JSON.parse(localStorage.getItem("ghsh_session") || sessionStorage.getItem("ghsh_session") || "null");
       if (savedSession) {
         enterApp(savedSession);
