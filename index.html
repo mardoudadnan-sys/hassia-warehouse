@@ -64,6 +64,7 @@
 
     .form-group { margin-bottom: 12px; }
     .form-label { display: block; font-size: 12.5px; font-weight: 700; color: #111827; margin-bottom: 5px; }
+    .req-star { color: var(--danger); font-weight: 800; }
     .input-wrap { position: relative; display: flex; align-items: center; }
 
     .input-field, .select-field {
@@ -387,7 +388,7 @@
       overflow-y: auto;
     }
 
-    /* ================= تصميم فاتورة المبيع الرسمي (مطابق للصورة) ================= */
+    /* ================= تصميم فاتورة المبيع الرسمي ================= */
     .gh-invoice-paper {
       background: #f4f7f5;
       border: 2px solid #2e7d32;
@@ -607,7 +608,7 @@
 
     <footer class="footer">
       <div>نظام مستودعات حسياء — غربال الشام © 2026</div>
-      <div>إصدار التطبيق v2.6.0 — نسخة الجوال APK</div>
+      <div>إصدار التطبيق v2.7.0 — نسخة الجوال APK</div>
     </footer>
   </div>
 
@@ -625,7 +626,7 @@
           <span class="status-dot"></span>
           <span id="activeUserBadge">عدنان — أمين مستودع (Admin)</span>
         </span>
-        <span class="live-sync-pill">متصل — نظام المزامنة الفورية ✅</span>
+        <span class="live-sync-pill" id="cloudLiveBadge">متصل — نظام المزامنة الفورية ✅</span>
       </div>
     </div>
 
@@ -668,14 +669,14 @@
           <div class="grid-2">
             <div class="form-group">
               <label class="form-label">الباخرة المصدر</label>
-              <select id="outShip" class="select-field ship-select" required>
+              <select id="outShip" class="select-field ship-select">
                 <option value="باخرة 3">باخرة 3</option>
                 <option value="باخرة 4">باخرة 4</option>
               </select>
             </div>
             <div class="form-group">
               <label class="form-label">المستودع</label>
-              <select id="outWarehouse" class="select-field wh-select" required>
+              <select id="outWarehouse" class="select-field wh-select">
                 <option value="الجامع">مستودع الجامع</option>
                 <option value="العمر">مستودع العمر</option>
                 <option value="فرزات">مستودع فرزات</option>
@@ -683,41 +684,41 @@
               </select>
             </div>
             <div class="form-group">
-              <label class="form-label">الكمية بالطن (0.05 – 50)</label>
+              <label class="form-label">الكمية بالطن (0.05 – 50) <span class="req-star">*</span></label>
               <input type="number" step="0.05" min="0.05" max="50" id="outTons" class="input-field" placeholder="مثال: 25.5" required oninput="updateBagPreview(this.value, 'outBagHint')" />
               <small id="outBagHint" style="color:var(--green-primary); font-weight:700;">0 كيس × 50 كغ</small>
             </div>
             <div class="form-group">
-              <label class="form-label">رقم الفاتورة / إذن التسليم</label>
-              <input type="text" id="outInvoice" class="input-field" placeholder="مثال: 1524" required />
+              <label class="form-label">رقم الفاتورة / إذن التسليم (اختياري)</label>
+              <input type="text" id="outInvoice" class="input-field" placeholder="مثال: 1524" />
             </div>
             <div class="form-group">
-              <label class="form-label">اسم العميل / المستلم</label>
-              <input type="text" id="outClient" class="input-field" placeholder="اسم العميل" required />
+              <label class="form-label">اسم العميل / المستلم (اختياري)</label>
+              <input type="text" id="outClient" class="input-field" placeholder="اسم العميل" />
             </div>
             <div class="form-group">
-              <label class="form-label">الوجهة / المحافظة</label>
+              <label class="form-label">الوجهة / المحافظة <span class="req-star">*</span></label>
               <input type="text" id="outDest" class="input-field" placeholder="مثال: حماة / حلب" required />
             </div>
             <div class="form-group">
-              <label class="form-label">اسم السائق</label>
-              <input type="text" id="outDriver" class="input-field" placeholder="اسم السائق" />
+              <label class="form-label">اسم السائق <span class="req-star">*</span></label>
+              <input type="text" id="outDriver" class="input-field" placeholder="اسم السائق" required />
             </div>
             <div class="form-group">
-              <label class="form-label">هاتف السائق</label>
-              <input type="tel" id="outDriverPhone" class="input-field" placeholder="09xxxxxxxx" />
+              <label class="form-label">هاتف السائق (10 أرقام حصراً) <span class="req-star">*</span></label>
+              <input type="tel" id="outDriverPhone" class="input-field" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" title="يجب إدخال رقم هاتف مؤلف من 10 أرقام حصراً" placeholder="09xxxxxxxx" required oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" />
             </div>
             <div class="form-group">
-              <label class="form-label">رقم السيارة</label>
-              <input type="text" id="outPlate" class="input-field" placeholder="رقم اللوحة" />
+              <label class="form-label">رقم السيارة <span class="req-star">*</span></label>
+              <input type="text" id="outPlate" class="input-field" placeholder="رقم اللوحة" required />
             </div>
             <div class="form-group">
               <label class="form-label">التاريخ</label>
-              <input type="date" id="outDate" class="input-field" required />
+              <input type="date" id="outDate" class="input-field" />
             </div>
           </div>
           <div class="form-group">
-            <label class="form-label">ملاحظات</label>
+            <label class="form-label">ملاحظات (اختياري)</label>
             <input type="text" id="outNotes" class="input-field" placeholder="أي ملاحظات إضافية..." />
           </div>
           <button type="submit" class="btn-primary">حفظ ومزامنة</button>
@@ -728,14 +729,14 @@
           <div class="grid-2">
             <div class="form-group">
               <label class="form-label">الباخرة</label>
-              <select id="inShip" class="select-field ship-select" required>
+              <select id="inShip" class="select-field ship-select">
                 <option value="باخرة 3">باخرة 3</option>
                 <option value="باخرة 4">باخرة 4</option>
               </select>
             </div>
             <div class="form-group">
               <label class="form-label">المستودع المستلم</label>
-              <select id="inWarehouse" class="select-field wh-select" required>
+              <select id="inWarehouse" class="select-field wh-select">
                 <option value="الجامع">مستودع الجامع</option>
                 <option value="العمر">مستودع العمر</option>
                 <option value="فرزات">مستودع فرزات</option>
@@ -743,36 +744,36 @@
               </select>
             </div>
             <div class="form-group">
-              <label class="form-label">الوجهة / مصدر الشحنة</label>
+              <label class="form-label">الوجهة / مصدر الشحنة <span class="req-star">*</span></label>
               <select id="inOrigin" class="select-field" required>
                 <option value="من طرطوس">من طرطوس</option>
                 <option value="من اللاذقية">من اللاذقية</option>
               </select>
             </div>
             <div class="form-group">
-              <label class="form-label">الكمية الواردة دكمة (طن)</label>
+              <label class="form-label">الكمية الواردة دكمة (طن) <span class="req-star">*</span></label>
               <input type="number" step="0.05" min="0.05" id="inTons" class="input-field" placeholder="مثال: 45" required oninput="updateBagPreview(this.value, 'inBagHint')" />
               <small id="inBagHint" style="color:var(--green-primary); font-weight:700;">0 كيس × 50 كغ</small>
             </div>
             <div class="form-group">
-              <label class="form-label">اسم السائق</label>
-              <input type="text" id="inDriver" class="input-field" placeholder="اسم السائق" />
+              <label class="form-label">اسم السائق <span class="req-star">*</span></label>
+              <input type="text" id="inDriver" class="input-field" placeholder="اسم السائق" required />
             </div>
             <div class="form-group">
-              <label class="form-label">هاتف السائق</label>
-              <input type="tel" id="inDriverPhone" class="input-field" placeholder="09xxxxxxxx" />
+              <label class="form-label">هاتف السائق (10 أرقام حصراً) <span class="req-star">*</span></label>
+              <input type="tel" id="inDriverPhone" class="input-field" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" title="يجب إدخال رقم هاتف مؤلف من 10 أرقام حصراً" placeholder="09xxxxxxxx" required oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" />
             </div>
             <div class="form-group">
-              <label class="form-label">رقم السيارة</label>
-              <input type="text" id="inPlate" class="input-field" placeholder="رقم اللوحة" />
+              <label class="form-label">رقم السيارة <span class="req-star">*</span></label>
+              <input type="text" id="inPlate" class="input-field" placeholder="رقم اللوحة" required />
             </div>
             <div class="form-group">
               <label class="form-label">التاريخ</label>
-              <input type="date" id="inDate" class="input-field" required />
+              <input type="date" id="inDate" class="input-field" />
             </div>
           </div>
           <div class="form-group">
-            <label class="form-label">ملاحظات / رقم البيان</label>
+            <label class="form-label">ملاحظات / رقم البيان (اختياري)</label>
             <input type="text" id="inNotes" class="input-field" placeholder="ملاحظة..." />
           </div>
           <button type="submit" class="btn-primary">حفظ ومزامنة</button>
@@ -783,7 +784,7 @@
           <div class="grid-2">
             <div class="form-group">
               <label class="form-label">الورشة</label>
-              <select id="wsName" class="select-field" required>
+              <select id="wsName" class="select-field">
                 <option value="ورشة أبو صلاح">ورشة أبو صلاح</option>
                 <option value="ورشة أبو رية">ورشة أبو رية</option>
                 <option value="ورشة أبو جاسم">ورشة أبو جاسم</option>
@@ -791,7 +792,7 @@
             </div>
             <div class="form-group">
               <label class="form-label">المستودع</label>
-              <select id="wsWarehouse" class="select-field wh-select" required>
+              <select id="wsWarehouse" class="select-field wh-select">
                 <option value="الجامع">مستودع الجامع</option>
                 <option value="العمر">مستودع العمر</option>
                 <option value="فرزات">مستودع فرزات</option>
@@ -800,19 +801,19 @@
             </div>
             <div class="form-group">
               <label class="form-label">الباخرة</label>
-              <select id="wsShip" class="select-field ship-select" required>
+              <select id="wsShip" class="select-field ship-select">
                 <option value="باخرة 3">باخرة 3</option>
                 <option value="باخرة 4">باخرة 4</option>
               </select>
             </div>
             <div class="form-group">
-              <label class="form-label">الكمية المعبأة (بالكيس — 50 كغ)</label>
+              <label class="form-label">الكمية المعبأة (بالكيس — 50 كغ) <span class="req-star">*</span></label>
               <input type="number" step="1" min="1" id="wsBagsInput" class="input-field" placeholder="مثال: 900" required oninput="updateTonPreview(this.value, 'wsTonHint')" />
               <small id="wsTonHint" style="color:var(--green-primary); font-weight:700;">تعادل: 0.00 طن</small>
             </div>
             <div class="form-group">
               <label class="form-label">التاريخ</label>
-              <input type="date" id="wsDate" class="input-field" required />
+              <input type="date" id="wsDate" class="input-field" />
             </div>
           </div>
           <button type="submit" class="btn-primary">حفظ ومزامنة</button>
@@ -914,7 +915,6 @@
           <h3 class="section-title">الإدارة والحساب — لوحة التحكم</h3>
         </div>
 
-        <!-- 1. إدارة المستخدمين والصلاحيات -->
         <div style="margin-bottom:16px;">
           <div class="section-header" style="margin-bottom:6px;">
             <span class="form-label" style="margin:0;">إدارة المستخدمين والصلاحيات</span>
@@ -923,7 +923,6 @@
           <div id="usersManageList" style="border:1px solid #e5e7eb; border-radius:10px; background:#fff;"></div>
         </div>
 
-        <!-- 2. إدارة البواخر -->
         <div style="margin-bottom:16px;">
           <div class="section-header" style="margin-bottom:6px;">
             <span class="form-label" style="margin:0;">إدارة البواخر</span>
@@ -935,7 +934,6 @@
           </form>
         </div>
 
-        <!-- 3. إدارة المستودعات -->
         <div style="margin-bottom:16px;">
           <div class="section-header" style="margin-bottom:6px;">
             <span class="form-label" style="margin:0;">إدارة المستودعات</span>
@@ -947,7 +945,6 @@
           </form>
         </div>
 
-        <!-- 4. النسخ الاحتياطي والبيانات -->
         <div style="margin-bottom:14px; display:flex; flex-direction:column; gap:8px;">
           <div class="form-label">النسخ الاحتياطي والبيانات:</div>
           <button type="button" class="btn-primary" onclick="exportToExcel()">📥 تصدير نسخة احتياطية كاملة (Excel)</button>
@@ -1106,6 +1103,8 @@
       document.querySelectorAll(".bnav-item").forEach(b => b.classList.remove("active"));
       document.getElementById(tabId).classList.add("active");
       if (btnEl) btnEl.classList.add("active");
+      if (tabId === "tabHistory") renderHistoryList();
+      if (tabId === "tabReports") renderReportsArea();
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
@@ -1225,12 +1224,22 @@
       });
     }
 
+    function validateTenDigits(phone) {
+      return /^[0-9]{10}$/.test(phone);
+    }
+
     async function saveDocumentSafely(colName, payload, btnEl, onSuccess) {
       const origText = btnEl.textContent;
       btnEl.disabled = true;
       btnEl.textContent = "جاري الحفظ والمزامنة...";
       try {
-        await addDoc(collection(db, colName), payload);
+        const docRef = await addDoc(collection(db, colName), payload);
+        // إضافة فورية للحالة المحلية لضمان الظهور اللحظي في سجل الحركة والتقارير
+        const listKey = colName === "outgoing" ? "outgoing" : colName === "incoming" ? "incoming" : "workshops";
+        if (!state[listKey].some(x => x.id === docRef.id)) {
+          state[listKey].unshift({ id: docRef.id, type: colName === "workshops" ? "workshop" : colName, ...payload });
+        }
+        renderAll();
         onSuccess();
       } catch (err) {
         alert("تعذر الحفظ! تأكد من اتصالك بالإنترنت: " + err.message);
@@ -1243,19 +1252,31 @@
     // 1. حفظ صادر
     document.getElementById("outgoingForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const driver = document.getElementById("outDriver").value.trim();
+      const driverPhone = document.getElementById("outDriverPhone").value.trim();
+      const dest = document.getElementById("outDest").value.trim();
+      const plate = document.getElementById("outPlate").value.trim();
+
+      if (!driver || !dest || !plate) {
+        return alert("يرجى تعبئة اسم السائق والوجهة ورقم السيارة.");
+      }
+      if (!validateTenDigits(driverPhone)) {
+        return alert("رقم هاتف السائق يجب أن يكون مؤلفاً من 10 أرقام حصراً (مثال: 0912345678).");
+      }
+
       const btn = e.target.querySelector("button[type='submit']");
       const tons = parseFloat(document.getElementById("outTons").value);
       const data = {
-        ship: document.getElementById("outShip").value,
-        warehouse: document.getElementById("outWarehouse").value,
+        ship: document.getElementById("outShip").value || state.ships[0],
+        warehouse: document.getElementById("outWarehouse").value || state.warehouses[0],
         tons,
         bags: Math.round(tons * 20),
-        invoice: document.getElementById("outInvoice").value.trim(),
-        client: document.getElementById("outClient").value.trim(),
-        dest: document.getElementById("outDest").value.trim(),
-        driver: document.getElementById("outDriver").value.trim(),
-        driverPhone: document.getElementById("outDriverPhone").value.trim(),
-        plate: document.getElementById("outPlate").value.trim(),
+        invoice: document.getElementById("outInvoice").value.trim() || "-",
+        client: document.getElementById("outClient").value.trim() || "-",
+        dest,
+        driver,
+        driverPhone,
+        plate,
         notes: document.getElementById("outNotes").value.trim(),
         date: document.getElementById("outDate").value || todayStr,
         time: new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }),
@@ -1266,25 +1287,36 @@
         e.target.reset();
         document.getElementById("outDate").value = todayStr;
         document.getElementById("outBagHint").textContent = "0 كيس × 50 كغ";
-        renderAll();
-        alert("تم حفظ ومزامنة حركة الصادر في السحابة بنجاح ✅");
+        alert("تم حفظ ومزامنة حركة الصادر وظهورها في سجل الحركة بنجاح ✅");
       });
     });
 
     // 2. حفظ وارد دكمة
     document.getElementById("incomingForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const driver = document.getElementById("inDriver").value.trim();
+      const driverPhone = document.getElementById("inDriverPhone").value.trim();
+      const origin = document.getElementById("inOrigin").value;
+      const plate = document.getElementById("inPlate").value.trim();
+
+      if (!driver || !origin || !plate) {
+        return alert("يرجى تعبئة اسم السائق والوجهة ورقم السيارة.");
+      }
+      if (!validateTenDigits(driverPhone)) {
+        return alert("رقم هاتف السائق يجب أن يكون مؤلفاً من 10 أرقام حصراً (مثال: 0912345678).");
+      }
+
       const btn = e.target.querySelector("button[type='submit']");
       const tons = parseFloat(document.getElementById("inTons").value);
       const data = {
-        ship: document.getElementById("inShip").value,
-        warehouse: document.getElementById("inWarehouse").value,
-        origin: document.getElementById("inOrigin").value,
+        ship: document.getElementById("inShip").value || state.ships[0],
+        warehouse: document.getElementById("inWarehouse").value || state.warehouses[0],
+        origin,
         tons,
         bags: Math.round(tons * 20),
-        driver: document.getElementById("inDriver").value.trim(),
-        driverPhone: document.getElementById("inDriverPhone").value.trim(),
-        plate: document.getElementById("inPlate").value.trim(),
+        driver,
+        driverPhone,
+        plate,
         notes: document.getElementById("inNotes").value.trim(),
         date: document.getElementById("inDate").value || todayStr,
         time: new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }),
@@ -1295,8 +1327,7 @@
         e.target.reset();
         document.getElementById("inDate").value = todayStr;
         document.getElementById("inBagHint").textContent = "0 كيس × 50 كغ";
-        renderAll();
-        alert("تم حفظ ومزامنة الوارد دكمة بنجاح ✅");
+        alert("تم حفظ ومزامنة الوارد دكمة وظهورها في سجل الحركة بنجاح ✅");
       });
     });
 
@@ -1308,8 +1339,8 @@
       const tons = Number((bags / 20).toFixed(3));
       const data = {
         workshop: document.getElementById("wsName").value,
-        warehouse: document.getElementById("wsWarehouse").value,
-        ship: document.getElementById("wsShip").value,
+        warehouse: document.getElementById("wsWarehouse").value || state.warehouses[0],
+        ship: document.getElementById("wsShip").value || state.ships[0],
         bags,
         tons,
         date: document.getElementById("wsDate").value || todayStr,
@@ -1320,7 +1351,6 @@
       await saveDocumentSafely("workshops", data, btn, () => {
         document.getElementById("wsBagsInput").value = "";
         document.getElementById("wsTonHint").textContent = "تعادل: 0.00 طن";
-        renderAll();
         alert("تم حفظ ومزامنة حركة التعبئة بنجاح ✅");
       });
     });
@@ -1419,13 +1449,13 @@
       if (col === "outgoing") {
         body.innerHTML = `
           <form onsubmit="submitEditRecord(event, 'outgoing', '${id}')">
-            <div class="form-group"><label class="form-label">رقم الفاتورة</label><input id="edInv" class="input-field" value="${item.invoice || ''}" required></div>
-            <div class="form-group"><label class="form-label">العميل</label><input id="edClient" class="input-field" value="${item.client || ''}" required></div>
-            <div class="form-group"><label class="form-label">الوجهة</label><input id="edDest" class="input-field" value="${item.dest || ''}" required></div>
-            <div class="form-group"><label class="form-label">الكمية (طن)</label><input type="number" step="0.05" id="edTons" class="input-field" value="${item.tons}" required></div>
-            <div class="form-group"><label class="form-label">اسم السائق</label><input id="edDriver" class="input-field" value="${item.driver || ''}"></div>
-            <div class="form-group"><label class="form-label">هاتف السائق</label><input id="edPhone" class="input-field" value="${item.driverPhone || ''}"></div>
-            <div class="form-group"><label class="form-label">رقم السيارة</label><input id="edPlate" class="input-field" value="${item.plate || ''}"></div>
+            <div class="form-group"><label class="form-label">رقم الفاتورة</label><input id="edInv" class="input-field" value="${item.invoice || ''}"></div>
+            <div class="form-group"><label class="form-label">العميل</label><input id="edClient" class="input-field" value="${item.client || ''}"></div>
+            <div class="form-group"><label class="form-label">الوجهة *</label><input id="edDest" class="input-field" value="${item.dest || ''}" required></div>
+            <div class="form-group"><label class="form-label">الكمية (طن) *</label><input type="number" step="0.05" id="edTons" class="input-field" value="${item.tons}" required></div>
+            <div class="form-group"><label class="form-label">اسم السائق *</label><input id="edDriver" class="input-field" value="${item.driver || ''}" required></div>
+            <div class="form-group"><label class="form-label">هاتف السائق (10 أرقام) *</label><input id="edPhone" class="input-field" maxlength="10" value="${item.driverPhone || ''}" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" required></div>
+            <div class="form-group"><label class="form-label">رقم السيارة *</label><input id="edPlate" class="input-field" value="${item.plate || ''}" required></div>
             <div style="display:flex; gap:8px; margin-top:10px;">
               <button type="submit" class="btn-primary">حفظ التعديل</button>
               <button type="button" class="btn-primary" style="background:#6b7280;" onclick="closeModal('editRecordModal')">إلغاء</button>
@@ -1435,16 +1465,16 @@
       } else if (col === "incoming") {
         body.innerHTML = `
           <form onsubmit="submitEditRecord(event, 'incoming', '${id}')">
-            <div class="form-group"><label class="form-label">الوجهة</label>
+            <div class="form-group"><label class="form-label">الوجهة *</label>
               <select id="edOrigin" class="select-field">
                 <option value="من طرطوس" ${item.origin === 'من طرطوس' ? 'selected' : ''}>من طرطوس</option>
                 <option value="من اللاذقية" ${item.origin === 'من اللاذقية' ? 'selected' : ''}>من اللاذقية</option>
               </select>
             </div>
-            <div class="form-group"><label class="form-label">الكمية (طن)</label><input type="number" step="0.05" id="edTons" class="input-field" value="${item.tons}" required></div>
-            <div class="form-group"><label class="form-label">اسم السائق</label><input id="edDriver" class="input-field" value="${item.driver || ''}"></div>
-            <div class="form-group"><label class="form-label">هاتف السائق</label><input id="edPhone" class="input-field" value="${item.driverPhone || ''}"></div>
-            <div class="form-group"><label class="form-label">رقم السيارة</label><input id="edPlate" class="input-field" value="${item.plate || ''}"></div>
+            <div class="form-group"><label class="form-label">الكمية (طن) *</label><input type="number" step="0.05" id="edTons" class="input-field" value="${item.tons}" required></div>
+            <div class="form-group"><label class="form-label">اسم السائق *</label><input id="edDriver" class="input-field" value="${item.driver || ''}" required></div>
+            <div class="form-group"><label class="form-label">هاتف السائق (10 أرقام) *</label><input id="edPhone" class="input-field" maxlength="10" value="${item.driverPhone || ''}" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" required></div>
+            <div class="form-group"><label class="form-label">رقم السيارة *</label><input id="edPlate" class="input-field" value="${item.plate || ''}" required></div>
             <div style="display:flex; gap:8px; margin-top:10px;">
               <button type="submit" class="btn-primary">حفظ التعديل</button>
               <button type="button" class="btn-primary" style="background:#6b7280;" onclick="closeModal('editRecordModal')">إلغاء</button>
@@ -1468,25 +1498,29 @@
     window.submitEditRecord = async (e, col, id) => {
       e.preventDefault();
       if (col === "outgoing") {
+        const phone = document.getElementById("edPhone").value.trim();
+        if (!validateTenDigits(phone)) return alert("هاتف السائق يجب أن يتكون من 10 أرقام حصراً.");
         const tons = parseFloat(document.getElementById("edTons").value);
         await updateDoc(doc(db, "outgoing", id), {
-          invoice: document.getElementById("edInv").value.trim(),
-          client: document.getElementById("edClient").value.trim(),
+          invoice: document.getElementById("edInv").value.trim() || "-",
+          client: document.getElementById("edClient").value.trim() || "-",
           dest: document.getElementById("edDest").value.trim(),
           tons,
           bags: Math.round(tons * 20),
           driver: document.getElementById("edDriver").value.trim(),
-          driverPhone: document.getElementById("edPhone").value.trim(),
+          driverPhone: phone,
           plate: document.getElementById("edPlate").value.trim()
         });
       } else if (col === "incoming") {
+        const phone = document.getElementById("edPhone").value.trim();
+        if (!validateTenDigits(phone)) return alert("هاتف السائق يجب أن يتكون من 10 أرقام حصراً.");
         const tons = parseFloat(document.getElementById("edTons").value);
         await updateDoc(doc(db, "incoming", id), {
           origin: document.getElementById("edOrigin").value,
           tons,
           bags: Math.round(tons * 20),
           driver: document.getElementById("edDriver").value.trim(),
-          driverPhone: document.getElementById("edPhone").value.trim(),
+          driverPhone: phone,
           plate: document.getElementById("edPlate").value.trim()
         });
       } else {
@@ -1716,6 +1750,8 @@
           (x.invoice || "").toLowerCase().includes(q) ||
           (x.client || "").toLowerCase().includes(q) ||
           (x.driver || "").toLowerCase().includes(q) ||
+          (x.driverPhone || "").toLowerCase().includes(q) ||
+          (x.plate || "").toLowerCase().includes(q) ||
           (x.warehouse || "").toLowerCase().includes(q) ||
           (x.ship || "").toLowerCase().includes(q) ||
           (x.workshop || "").toLowerCase().includes(q)
@@ -1725,6 +1761,7 @@
       const canEdit = currentUser?.role !== "viewer";
       document.getElementById("historyCardsList").innerHTML = all.map(item => {
         if (item.type === "outgoing") {
+          const safeJson = JSON.stringify(item).replace(/'/g, "&apos;");
           return `
             <div class="log-card">
               <div class="log-top">
@@ -1737,7 +1774,7 @@
                 السائق: ${item.driver || "-"} ${item.driverPhone ? `(${item.driverPhone})` : ""} | السيارة: ${item.plate || "-"}
               </div>
               <div class="log-actions">
-                <button type="button" class="btn-sm btn-inv" onclick='openInvoice(${JSON.stringify(item)})'>إصدار فاتورة</button>
+                <button type="button" class="btn-sm btn-inv" onclick='openInvoice(${safeJson})'>إصدار فاتورة</button>
                 ${canEdit ? `<button type="button" class="btn-sm btn-edit" onclick="openEditRecord('outgoing','${item.id}')">تعديل</button>` : ""}
                 ${canEdit ? `<button type="button" class="btn-sm btn-danger-sm" onclick="deleteRecord('outgoing','${item.id}')">حذف</button>` : ""}
               </div>
@@ -1776,7 +1813,7 @@
             </div>
           `;
         }
-      }).join("") || `<div style="text-align:center; color:#6b7280; padding:20px;">لا توجد حركات مطابقة</div>`;
+      }).join("") || `<div style="text-align:center; color:#6b7280; padding:20px;">لا توجد حركات مسجلة حالياً</div>`;
     };
 
     // ================= الفلاتر المتقدمة =================
@@ -1824,7 +1861,7 @@
       applyAdvancedFilters();
     };
 
-    // ================= نموذج الفاتورة الرسمي (مطابق للصورة دون الختم وفاتورة آجلة) =================
+    // ================= نموذج الفاتورة الرسمي =================
     window.openInvoice = (item) => {
       const invNum = item.invoice || "1524";
       const formattedDate = (item.date || todayStr).replace(/-/g, "/");
@@ -1973,9 +2010,9 @@
               warehouse: r["المستودع"] || state.warehouses[0],
               tons,
               bags: Math.round(tons * 20),
-              driver: r["السائق"] || "",
-              driverPhone: r["هاتف السائق"] || "",
-              plate: r["السيارة"] || "",
+              driver: r["السائق"] || "-",
+              driverPhone: String(r["هاتف السائق"] || "0000000000"),
+              plate: r["السيارة"] || "-",
               notes: r["ملاحظات"] || "",
               by: currentUser.name,
               ts: Date.now()
