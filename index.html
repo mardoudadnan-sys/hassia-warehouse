@@ -762,7 +762,7 @@
 
     <footer class="footer">
       <div>نظام مستودعات حسياء — غربال الشام © 2026</div>
-      <div>إصدار التطبيق v2.9.3 — نسخة الجوال APK</div>
+      <div>إصدار التطبيق v2.9.4 — نسخة الجوال APK</div>
     </footer>
   </div>
 
@@ -1108,8 +1108,9 @@
           <div class="admin-only">
             <label class="form-label" style="margin-top:6px;">استيراد بيانات (صادر + وارد + تعبئة) من ملف Excel:</label>
             <input type="file" id="excelImportInput" accept=".xlsx, .xls" class="input-field" style="padding-top:8px;" />
-            <div id="importStatusBox" class="save-feedback"></div>
           </div>
+          <button type="button" id="btnClearAllMovements" class="btn-primary admin-only" style="background:#991b1b; margin-top:4px;">🗑️ حذف جميع الحركات دفعة واحدة (محلياً وسحابياً)</button>
+          <div id="importStatusBox" class="save-feedback"></div>
         </div>
 
         <div style="border-top:1px solid #e5e7eb; padding-top:12px;">
@@ -2310,6 +2311,38 @@
       document.getElementById("btnExportExcel").addEventListener("click", exportToExcel);
       document.getElementById("btnLogout").addEventListener("click", handleLogout);
 
+      // حذف جميع الحركات دفعة واحدة (محلياً وسحابياً)
+      document.getElementById("btnClearAllMovements").addEventListener("click", async () => {
+        if (currentUser?.role !== "admin") return alert("هذا الإجراء متاح لأمين المستودع (Admin) فقط.");
+        const st = window.ghState;
+        const totalNow = st.outgoing.length + st.incoming.length + st.workshops.length;
+        if (totalNow === 0) return showFeedback("importStatusBox", "ℹ️ لا توجد حركات مسجلة لحذفها.", false);
+
+        if (!confirm(`تحذير: سيتم حذف جميع الحركات (${totalNow} حركة من الصادر والوارد والتعبئة) نهائياً من الجهاز ومن السحابة. هل أنت متأكد؟`)) return;
+
+        const btn = document.getElementById("btnClearAllMovements");
+        btn.disabled = true;
+        btn.textContent = "جاري حذف جميع الحركات...";
+
+        window.ghState.outgoing = [];
+        window.ghState.incoming = [];
+        window.ghState.workshops = [];
+        saveLocalBackup();
+        renderAllUI();
+
+        try {
+          if (typeof window.clearAllMovementsInCloud === "function") {
+            await window.clearAllMovementsInCloud();
+          }
+          showFeedback("importStatusBox", "✅ تم حذف جميع حركات الاختبار بنجاح من النظام والسحابة.", false);
+        } catch (err) {
+          showFeedback("importStatusBox", "⚠️ تم مسح الحركات محلياً، ويرجى التحقق من اتصال السحابة لحذف البقية.", true);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "🗑️ حذف جميع الحركات دفعة واحدة (محلياً وسحابياً)";
+        }
+      });
+
       // استيراد شامل للأوراق الثلاث: الصادر + الوارد + ورشات التعبئة
       document.getElementById("excelImportInput").addEventListener("change", async (e) => {
         const file = e.target.files[0];
@@ -2334,7 +2367,6 @@
               return null;
             };
 
-            // 1. ورقة الصادر
             const outSheet = findSheet(["الصادر", "صادر"], 0);
             if (outSheet) {
               const rows = XLSX.utils.sheet_to_json(outSheet);
@@ -2372,7 +2404,6 @@
               }
             }
 
-            // 2. ورقة الوارد
             const inSheet = findSheet(["الوارد", "وارد"], null);
             if (inSheet) {
               const rows = XLSX.utils.sheet_to_json(inSheet);
@@ -2408,7 +2439,6 @@
               }
             }
 
-            // 3. ورقة ورشات التعبئة
             const wsSheet = findSheet(["التعبئة", "تعبئة", "ورشات"], null);
             if (wsSheet) {
               const rows = XLSX.utils.sheet_to_json(wsSheet);
@@ -2469,7 +2499,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, setDoc, onSnapshot
+      getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, setDoc, onSnapshot, getDocs
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     try {
@@ -2518,6 +2548,15 @@
         await deleteDoc(doc(db, colName, id));
       };
 
+      window.clearAllMovementsInCloud = async () => {
+        const cols = ["outgoing", "incoming", "workshops"];
+        for (const c of cols) {
+          const snap = await getDocs(collection(db, c));
+          const deletions = snap.docs.map(d => deleteDoc(doc(db, c, d.id)));
+          await Promise.all(deletions);
+        }
+      };
+
       let cloudListenersActive = false;
       window.initCloudSync = () => {
         if (cloudListenersActive) return;
@@ -2548,27 +2587,21 @@
         }, (err) => console.warn("warehouses_list:", err));
 
         onSnapshot(collection(db, "incoming"), (snap) => {
-          if (!snap.empty) {
-            window.ghState.incoming = mergeCloudDocs(window.ghState.incoming, snap.docs, "incoming");
-            localStorage.setItem("ghsh_local_data", JSON.stringify(window.ghState));
-            if (typeof window.renderAllUI === "function") window.renderAllUI();
-          }
+          window.ghState.incoming = mergeCloudDocs(window.ghState.incoming, snap.docs, "incoming");
+          localStorage.setItem("ghsh_local_data", JSON.stringify(window.ghState));
+          if (typeof window.renderAllUI === "function") window.renderAllUI();
         }, (err) => console.warn("incoming:", err));
 
         onSnapshot(collection(db, "outgoing"), (snap) => {
-          if (!snap.empty) {
-            window.ghState.outgoing = mergeCloudDocs(window.ghState.outgoing, snap.docs, "outgoing");
-            localStorage.setItem("ghsh_local_data", JSON.stringify(window.ghState));
-            if (typeof window.renderAllUI === "function") window.renderAllUI();
-          }
+          window.ghState.outgoing = mergeCloudDocs(window.ghState.outgoing, snap.docs, "outgoing");
+          localStorage.setItem("ghsh_local_data", JSON.stringify(window.ghState));
+          if (typeof window.renderAllUI === "function") window.renderAllUI();
         }, (err) => console.warn("outgoing:", err));
 
         onSnapshot(collection(db, "workshops"), (snap) => {
-          if (!snap.empty) {
-            window.ghState.workshops = mergeCloudDocs(window.ghState.workshops, snap.docs, "workshop");
-            localStorage.setItem("ghsh_local_data", JSON.stringify(window.ghState));
-            if (typeof window.renderAllUI === "function") window.renderAllUI();
-          }
+          window.ghState.workshops = mergeCloudDocs(window.ghState.workshops, snap.docs, "workshop");
+          localStorage.setItem("ghsh_local_data", JSON.stringify(window.ghState));
+          if (typeof window.renderAllUI === "function") window.renderAllUI();
         }, (err) => console.warn("workshops:", err));
       };
     } catch (e) {
