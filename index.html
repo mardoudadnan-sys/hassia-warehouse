@@ -6,6 +6,7 @@
   <title>مستودعات حسياء — شركة غربال الشام</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
     :root {
       --bg-top: #ffffff;
@@ -746,7 +747,7 @@
 
     <footer class="footer">
       <div>نظام مستودعات حسياء — غربال الشام © 2026</div>
-      <div>إصدار التطبيق v2.9.0 — نسخة الجوال APK</div>
+      <div>إصدار التطبيق v2.9.1 — نسخة الجوال APK</div>
     </footer>
   </div>
 
@@ -1126,11 +1127,11 @@
     </button>
   </nav>
 
-  <!-- نافذة معاينة وطباعة الفاتورة / التقرير PDF -->
+  <!-- نافذة معاينة الفاتورة / التقرير -->
   <div class="modal-overlay" id="printModal">
     <div class="modal-box" id="printArea">
       <div id="printModalContent" style="overflow-x:auto;"></div>
-      <div class="no-print" style="display:flex; gap:8px; margin-top:14px;">
+      <div id="modalActionBar" class="no-print" style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" id="btnDoPrint" class="btn-primary">طباعة / حفظ PDF</button>
         <button type="button" class="btn-primary" style="background:#6b7280;" onclick="closeModal('printModal')">إغلاق</button>
       </div>
@@ -1189,6 +1190,7 @@
     let currentUser = null;
     let historyTypeFilter = "all";
     let advFilterType = "all";
+    let activeInvoiceFilename = "فاتورة_غربال_الشام";
 
     const localCache = JSON.parse(localStorage.getItem("ghsh_local_data") || "{}");
 
@@ -1987,25 +1989,57 @@
       }
     };
 
+    window.saveInvoiceAsImage = async () => {
+      const paper = document.getElementById("invoicePaperTarget");
+      const btn = document.getElementById("btnDoPrint");
+      if (!paper || typeof html2canvas !== "function") {
+        window.print();
+        return;
+      }
+      const origTxt = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "جاري حفظ الصورة...";
+      try {
+        const canvas = await html2canvas(paper, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: "#f4f7f4"
+        });
+        const link = document.createElement("a");
+        link.download = `${activeInvoiceFilename}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      } catch (e) {
+        alert("تعذر حفظ الصورة تلقائياً، يمكنك التقاط صورة للشاشة.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origTxt;
+      }
+    };
+
     window.openInvoice = (item) => {
       const invNum = item.invoice && item.invoice !== "-" ? item.invoice : "1524";
       const formattedDate = (item.date || todayStr).replace(/-/g, "/");
       const timeStr = item.time || "13:00";
-      const extraDetails = [
-        item.warehouse ? `مستودع ${normalizeWh(item.warehouse)}` : "",
-        item.ship || "",
+      activeInvoiceFilename = `فاتورة_مبيع_${invNum}`;
+
+      // خانة الملاحظات تعرض فقط: الوجهة، اسم السائق، ورقم السيارة
+      const notesLines = [
         item.dest ? `الوجهة: ${item.dest}` : "",
         item.driver ? `السائق: ${item.driver}` : "",
-        item.plate ? `السيارة: ${item.plate}` : "",
-        item.notes || ""
-      ].filter(Boolean).join(" — ");
+        item.plate ? `السيارة: ${item.plate}` : ""
+      ].filter(Boolean).join("<br>");
 
       const modal = document.getElementById("printModal");
       const box = modal.querySelector(".modal-box");
       box.classList.add("invoice-wide");
 
+      const actionBtn = document.getElementById("btnDoPrint");
+      actionBtn.textContent = "حفظ الفاتورة كصورة";
+      actionBtn.onclick = saveInvoiceAsImage;
+
       document.getElementById("printModalContent").innerHTML = `
-        <div class="gh-invoice-paper">
+        <div class="gh-invoice-paper" id="invoicePaperTarget">
           <img src="logo.png" class="gh-inv-watermark" alt="" onerror="this.style.display='none'" />
 
           <div class="gh-inv-top">
@@ -2055,7 +2089,7 @@
                 <td>${fmt(item.tons)} طن<br><small>(${fmtInt(item.bags || item.tons * 20)} كيس)</small></td>
                 <td></td>
                 <td></td>
-                <td style="font-size:11px;">${extraDetails}</td>
+                <td style="font-size:11px; line-height:1.55;">${notesLines}</td>
               </tr>
               <tr>
                 <td colspan="3" style="font-weight:800;">المجموع</td>
@@ -2085,6 +2119,11 @@
       const modal = document.getElementById("printModal");
       const box = modal.querySelector(".modal-box");
       box.classList.remove("invoice-wide");
+
+      const actionBtn = document.getElementById("btnDoPrint");
+      actionBtn.textContent = "طباعة / حفظ PDF";
+      actionBtn.onclick = () => window.print();
+
       const clone = document.getElementById(elId).cloneNode(true);
       clone.querySelectorAll("button").forEach(b => b.remove());
       document.getElementById("printModalContent").innerHTML = `
@@ -2144,7 +2183,6 @@
       }
     }
 
-    // يعود لصفحة تسجيل الدخول فقط عند الضغط على تسجيل الخروج مع الإبقاء على خيار "تذكرني" مفعّلاً
     window.handleLogout = () => {
       localStorage.removeItem("ghsh_session");
       sessionStorage.removeItem("ghsh_session");
@@ -2253,7 +2291,6 @@
       document.getElementById("btnAddWarehouse").addEventListener("click", handleAddWarehouse);
       document.getElementById("btnExportExcel").addEventListener("click", exportToExcel);
       document.getElementById("btnLogout").addEventListener("click", handleLogout);
-      document.getElementById("btnDoPrint").addEventListener("click", () => window.print());
 
       document.getElementById("excelImportInput").addEventListener("change", (e) => {
         const file = e.target.files[0];
@@ -2295,7 +2332,6 @@
         reader.readAsBinaryString(file);
       });
 
-      // الدخول التلقائي عند إعادة فتح التطبيق أو تحديث الصفحة (لا يخرج إلا عند الضغط على تسجيل الخروج)
       const savedSession = JSON.parse(localStorage.getItem("ghsh_session") || sessionStorage.getItem("ghsh_session") || "null");
       if (savedSession) {
         enterApp(savedSession);
