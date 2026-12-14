@@ -451,13 +451,14 @@
       opacity: 0.14;
       pointer-events: none;
       z-index: 0;
+      background: transparent !important;
     }
     .gh-inv-top {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
       padding: 12px 18px 8px;
-      background: transparent;
+      background: transparent !important;
       position: relative;
       z-index: 1;
       gap: 12px;
@@ -465,6 +466,7 @@
     .gh-inv-ar {
       text-align: right;
       flex: 1.35;
+      background: transparent !important;
     }
     .gh-inv-ar h2 {
       font-size: 22px;
@@ -498,12 +500,14 @@
       text-align: center;
       flex: 0.65;
       padding-top: 2px;
+      background: transparent !important;
     }
     .gh-inv-logo img {
       width: 62px;
       height: auto;
       margin: 0 auto;
       display: block;
+      background: transparent !important;
     }
 
     .gh-inv-en {
@@ -511,6 +515,7 @@
       direction: ltr;
       flex: 1.25;
       padding-top: 2px;
+      background: transparent !important;
     }
     .gh-inv-en .en-title {
       font-size: 14.5px;
@@ -619,6 +624,16 @@
       font-weight: 700;
       position: relative;
       z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .ltr-phone {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
     }
 
     @page {
@@ -747,7 +762,7 @@
 
     <footer class="footer">
       <div>نظام مستودعات حسياء — غربال الشام © 2026</div>
-      <div>إصدار التطبيق v2.9.1 — نسخة الجوال APK</div>
+      <div>إصدار التطبيق v2.9.2 — نسخة الجوال APK</div>
     </footer>
   </div>
 
@@ -1993,8 +2008,7 @@
       const paper = document.getElementById("invoicePaperTarget");
       const btn = document.getElementById("btnDoPrint");
       if (!paper || typeof html2canvas !== "function") {
-        window.print();
-        return;
+        return alert("تعذر تحميل أداة حفظ الصور حالياً.");
       }
       const origTxt = btn.textContent;
       btn.disabled = true;
@@ -2108,7 +2122,11 @@
           </div>
 
           <div class="gh-inv-green-footer">
-            أوتستراد إدلب / باب الهوى شمال معرة مصرين بـ 2 كم &nbsp; | &nbsp; +963 933 969 610 &nbsp; - &nbsp; +963 930 126 592
+            <span>أوتستراد إدلب / باب الهوى شمال معرة مصرين بـ 2 كم</span>
+            <span>|</span>
+            <span class="ltr-phone">+963 933 969 610</span>
+            <span>-</span>
+            <span class="ltr-phone">+963 930 126 592</span>
           </div>
         </div>
       `;
