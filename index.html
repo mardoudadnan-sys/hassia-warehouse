@@ -762,7 +762,7 @@
 
     <footer class="footer">
       <div>نظام مستودعات حسياء — غربال الشام © 2026</div>
-      <div>إصدار التطبيق v2.9.2 — نسخة الجوال APK</div>
+      <div>إصدار التطبيق v2.9.3 — نسخة الجوال APK</div>
     </footer>
   </div>
 
@@ -1106,8 +1106,9 @@
           <div class="form-label">النسخ الاحتياطي والبيانات:</div>
           <button type="button" id="btnExportExcel" class="btn-primary">📥 تصدير نسخة احتياطية كاملة (Excel)</button>
           <div class="admin-only">
-            <label class="form-label" style="margin-top:6px;">استيراد بيانات صادر من ملف Excel:</label>
+            <label class="form-label" style="margin-top:6px;">استيراد بيانات (صادر + وارد + تعبئة) من ملف Excel:</label>
             <input type="file" id="excelImportInput" accept=".xlsx, .xls" class="input-field" style="padding-top:8px;" />
+            <div id="importStatusBox" class="save-feedback"></div>
           </div>
         </div>
 
@@ -2037,7 +2038,6 @@
       const timeStr = item.time || "13:00";
       activeInvoiceFilename = `فاتورة_مبيع_${invNum}`;
 
-      // خانة الملاحظات تعرض فقط: الوجهة، اسم السائق، ورقم السيارة
       const notesLines = [
         item.dest ? `الوجهة: ${item.dest}` : "",
         item.driver ? `السائق: ${item.driver}` : "",
@@ -2310,42 +2310,151 @@
       document.getElementById("btnExportExcel").addEventListener("click", exportToExcel);
       document.getElementById("btnLogout").addEventListener("click", handleLogout);
 
-      document.getElementById("excelImportInput").addEventListener("change", (e) => {
+      // استيراد شامل للأوراق الثلاث: الصادر + الوارد + ورشات التعبئة
+      document.getElementById("excelImportInput").addEventListener("change", async (e) => {
         const file = e.target.files[0];
         if (!file) return;
+        showFeedback("importStatusBox", "⏳ جاري قراءة الأوراق الثلاث واستيراد البيانات...", false);
+
         const reader = new FileReader();
-        reader.onload = (evt) => {
-          const wb = XLSX.read(evt.target.result, { type: "binary" });
-          const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
-          for (const r of rows) {
-            const tons = parseFloat(r["الطن"] || r["tons"] || 0);
-            if (tons > 0) {
-              const rawPhone = String(r["هاتف السائق"] || "0000000000").replace(/[^0-9]/g, "");
-              const payload = {
-                date: r["التاريخ"] || todayStr,
-                invoice: String(r["رقم الفاتورة"] || "-"),
-                client: r["العميل"] || "-",
-                dest: r["الوجهة"] || "-",
-                ship: r["الباخرة"] || window.ghState.ships[0] || "باخرة 3",
-                warehouse: normalizeWh(r["المستودع"] || window.ghState.warehouses[0] || "الجامع"),
-                tons,
-                bags: Math.round(tons * 20),
-                driver: r["السائق"] || "-",
-                driverPhone: rawPhone.length === 10 ? rawPhone : "0000000000",
-                plate: r["السيارة"] || "-",
-                notes: r["ملاحظات"] || "",
-                by: currentUser?.name || "عدنان",
-                ts: Date.now() + Math.floor(Math.random() * 1000)
-              };
-              window.ghState.outgoing.unshift({ id: "local_" + Math.random(), type: "outgoing", ...payload });
-              if (typeof window.syncRecordToCloud === "function") {
-                window.syncRecordToCloud("outgoing", payload).catch(() => {});
+        reader.onload = async (evt) => {
+          try {
+            const wb = XLSX.read(evt.target.result, { type: "binary" });
+            const st = window.ghState;
+            let countOut = 0, countIn = 0, countWs = 0;
+
+            const findSheet = (candidates, fallbackIdx = null) => {
+              for (const name of wb.SheetNames) {
+                const clean = name.trim();
+                if (candidates.some(c => clean.includes(c))) return wb.Sheets[name];
+              }
+              if (fallbackIdx !== null && wb.SheetNames[fallbackIdx]) {
+                return wb.Sheets[wb.SheetNames[fallbackIdx]];
+              }
+              return null;
+            };
+
+            // 1. ورقة الصادر
+            const outSheet = findSheet(["الصادر", "صادر"], 0);
+            if (outSheet) {
+              const rows = XLSX.utils.sheet_to_json(outSheet);
+              for (const r of rows) {
+                const tons = parseFloat(r["الطن"] || r["tons"] || 0);
+                if (tons > 0) {
+                  const rawPhone = String(r["هاتف السائق"] || "0000000000").replace(/[^0-9]/g, "");
+                  const payload = {
+                    date: r["التاريخ"] || todayStr,
+                    invoice: String(r["رقم الفاتورة"] || "-"),
+                    client: r["العميل"] || "-",
+                    dest: r["الوجهة"] || "-",
+                    ship: r["الباخرة"] || st.ships[0] || "باخرة 3",
+                    warehouse: normalizeWh(r["المستودع"] || st.warehouses[0] || "الجامع"),
+                    tons,
+                    bags: Math.round(tons * 20),
+                    driver: r["السائق"] || "-",
+                    driverPhone: rawPhone.length === 10 ? rawPhone : "0000000000",
+                    plate: r["السيارة"] || "-",
+                    notes: r["ملاحظات"] || "",
+                    by: r["بواسطة"] || currentUser?.name || "عدنان",
+                    ts: Date.now() + Math.floor(Math.random() * 10000)
+                  };
+                  const tempId = "local_out_" + Math.random().toString(36).slice(2);
+                  st.outgoing.unshift({ id: tempId, type: "outgoing", ...payload });
+                  countOut++;
+                  if (typeof window.syncRecordToCloud === "function") {
+                    window.syncRecordToCloud("outgoing", payload).then(docId => {
+                      const idx = st.outgoing.findIndex(x => x.id === tempId);
+                      if (idx !== -1 && docId) st.outgoing[idx].id = docId;
+                      saveLocalBackup();
+                    }).catch(() => {});
+                  }
+                }
               }
             }
+
+            // 2. ورقة الوارد
+            const inSheet = findSheet(["الوارد", "وارد"], null);
+            if (inSheet) {
+              const rows = XLSX.utils.sheet_to_json(inSheet);
+              for (const r of rows) {
+                const tons = parseFloat(r["الطن"] || r["tons"] || 0);
+                if (tons > 0) {
+                  const rawPhone = String(r["هاتف السائق"] || "0000000000").replace(/[^0-9]/g, "");
+                  const payload = {
+                    date: r["التاريخ"] || todayStr,
+                    ship: r["الباخرة"] || st.ships[0] || "باخرة 3",
+                    warehouse: normalizeWh(r["المستودع"] || st.warehouses[0] || "الجامع"),
+                    origin: r["الوجهة"] || r["المصدر"] || "من طرطوس",
+                    tons,
+                    bags: Math.round(tons * 20),
+                    driver: r["السائق"] || "-",
+                    driverPhone: rawPhone.length === 10 ? rawPhone : "0000000000",
+                    plate: r["السيارة"] || "-",
+                    notes: r["ملاحظات"] || "",
+                    by: r["بواسطة"] || currentUser?.name || "عدنان",
+                    ts: Date.now() + Math.floor(Math.random() * 10000)
+                  };
+                  const tempId = "local_in_" + Math.random().toString(36).slice(2);
+                  st.incoming.unshift({ id: tempId, type: "incoming", ...payload });
+                  countIn++;
+                  if (typeof window.syncRecordToCloud === "function") {
+                    window.syncRecordToCloud("incoming", payload).then(docId => {
+                      const idx = st.incoming.findIndex(x => x.id === tempId);
+                      if (idx !== -1 && docId) st.incoming[idx].id = docId;
+                      saveLocalBackup();
+                    }).catch(() => {});
+                  }
+                }
+              }
+            }
+
+            // 3. ورقة ورشات التعبئة
+            const wsSheet = findSheet(["التعبئة", "تعبئة", "ورشات"], null);
+            if (wsSheet) {
+              const rows = XLSX.utils.sheet_to_json(wsSheet);
+              for (const r of rows) {
+                const rawBags = parseInt(r["الأكياس"] || r["bags"] || 0, 10);
+                const rawTons = parseFloat(r["الطن"] || r["tons"] || 0);
+                const bags = rawBags > 0 ? rawBags : Math.round(rawTons * 20);
+                const tons = rawTons > 0 ? rawTons : Number((bags / 20).toFixed(3));
+                if (bags > 0 || tons > 0) {
+                  const payload = {
+                    date: r["التاريخ"] || todayStr,
+                    workshop: r["الورشة"] || "ورشة أبو صلاح",
+                    warehouse: normalizeWh(r["المستودع"] || st.warehouses[0] || "الجامع"),
+                    ship: r["الباخرة"] || st.ships[0] || "باخرة 3",
+                    bags,
+                    tons,
+                    by: r["بواسطة"] || currentUser?.name || "عدنان",
+                    ts: Date.now() + Math.floor(Math.random() * 10000)
+                  };
+                  const tempId = "local_ws_" + Math.random().toString(36).slice(2);
+                  st.workshops.unshift({ id: tempId, type: "workshop", ...payload });
+                  countWs++;
+                  if (typeof window.syncRecordToCloud === "function") {
+                    window.syncRecordToCloud("workshops", payload).then(docId => {
+                      const idx = st.workshops.findIndex(x => x.id === tempId);
+                      if (idx !== -1 && docId) st.workshops[idx].id = docId;
+                      saveLocalBackup();
+                    }).catch(() => {});
+                  }
+                }
+              }
+            }
+
+            saveLocalBackup();
+            renderAllUI();
+            const totalImported = countOut + countIn + countWs;
+            showFeedback(
+              "importStatusBox",
+              `✅ تم استيراد ${totalImported} حركة بنجاح (${countOut} صادر، ${countIn} وارد، ${countWs} تعبئة) وتحديث السجل والتقارير.`,
+              false
+            );
+            e.target.value = "";
+          } catch (err) {
+            console.warn("Excel import error:", err);
+            showFeedback("importStatusBox", "⚠️ حدث خطأ أثناء قراءة ملف Excel، تأكد من صيغة الملف.", true);
           }
-          saveLocalBackup();
-          renderAllUI();
-          alert(`تم استيراد ${rows.length} سجل بنجاح!`);
         };
         reader.readAsBinaryString(file);
       });
