@@ -34,6 +34,21 @@
       padding: 18px 14px 88px;
     }
 
+    #runtimeErrorBanner {
+      display: none;
+      width: 100%;
+      max-width: 760px;
+      background: #fef2f2;
+      border: 1.5px solid #ef4444;
+      color: #991b1b;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      word-break: break-word;
+    }
+
     /* ================= شاشة تسجيل الدخول المعتمدة ================= */
     .login-container {
       width: 100%;
@@ -547,8 +562,25 @@
       .no-print { display: none !important; }
     }
   </style>
+  <script>
+    window.addEventListener("error", function (e) {
+      const b = document.getElementById("runtimeErrorBanner");
+      if (b) {
+        b.style.display = "block";
+        b.textContent = "تنبيه برمجي: " + (e.message || "خطأ غير متوقع") + (e.lineno ? " (السطر " + e.lineno + ")" : "");
+      }
+    });
+    window.addEventListener("unhandledrejection", function (e) {
+      const b = document.getElementById("runtimeErrorBanner");
+      if (b) {
+        b.style.display = "block";
+        b.textContent = "تنبيه اتصال/مزامنة: " + (e.reason?.message || e.reason || "تعذر إتمام العملية");
+      }
+    });
+  </script>
 </head>
 <body>
+  <div id="runtimeErrorBanner"></div>
 
   <!-- ================= 1. شاشة تسجيل الدخول المعتمدة ================= -->
   <div class="login-container" id="loginView">
@@ -631,7 +663,7 @@
 
     <footer class="footer">
       <div>نظام مستودعات حسياء — غربال الشام © 2026</div>
-      <div>إصدار التطبيق v2.8.1 — نسخة الجوال APK</div>
+      <div>إصدار التطبيق v2.8.2 — نسخة الجوال APK</div>
     </footer>
   </div>
 
@@ -744,7 +776,7 @@
             <label class="form-label">ملاحظات (اختياري)</label>
             <input type="text" id="outNotes" class="input-field" placeholder="أي ملاحظات إضافية..." />
           </div>
-          <button type="button" id="btnSaveOutgoing" class="btn-primary" onclick="handleSaveOutgoing()">حفظ ومزامنة</button>
+          <button type="button" id="btnSaveOutgoing" class="btn-primary">حفظ ومزامنة</button>
           <div id="outSaveFeedback" class="save-feedback"></div>
         </form>
 
@@ -800,7 +832,7 @@
             <label class="form-label">ملاحظات / رقم البيان (اختياري)</label>
             <input type="text" id="inNotes" class="input-field" placeholder="ملاحظة..." />
           </div>
-          <button type="button" id="btnSaveIncoming" class="btn-primary" onclick="handleSaveIncoming()">حفظ ومزامنة</button>
+          <button type="button" id="btnSaveIncoming" class="btn-primary">حفظ ومزامنة</button>
           <div id="inSaveFeedback" class="save-feedback"></div>
         </form>
 
@@ -841,7 +873,7 @@
               <input type="date" id="wsDate" class="input-field" />
             </div>
           </div>
-          <button type="button" id="btnSaveWorkshop" class="btn-primary" onclick="handleSaveWorkshop()">حفظ ومزامنة</button>
+          <button type="button" id="btnSaveWorkshop" class="btn-primary">حفظ ومزامنة</button>
           <div id="wsSaveFeedback" class="save-feedback"></div>
         </form>
       </div>
@@ -1215,6 +1247,8 @@
         setDoc(doc(db, "settings", "users_map"), { users: DEFAULT_USERS }).catch(() => {});
       }
       if (currentUser) renderAccountLists();
+    }, (err) => {
+      console.warn("users_map listener:", err);
     });
 
     const savedSession = JSON.parse(localStorage.getItem("ghsh_session") || sessionStorage.getItem("ghsh_session") || "null");
@@ -1259,7 +1293,7 @@
           setDoc(doc(db, "settings", "ships_list"), { list: ["باخرة 3", "باخرة 4"] }).catch(() => {});
         }
         renderAll();
-      });
+      }, (err) => console.warn("ships listener:", err));
 
       onSnapshot(doc(db, "settings", "warehouses_list"), (snap) => {
         if (snap.exists() && Array.isArray(snap.data().list) && snap.data().list.length) {
@@ -1269,7 +1303,7 @@
           setDoc(doc(db, "settings", "warehouses_list"), { list: ["الجامع", "العمر", "فرزات", "دوار الصخرة"] }).catch(() => {});
         }
         renderAll();
-      });
+      }, (err) => console.warn("warehouses listener:", err));
 
       onSnapshot(collection(db, "incoming"), (snap) => {
         if (!snap.empty || state.incoming.length === 0) {
@@ -1277,7 +1311,7 @@
           saveLocalBackup();
           renderAll();
         }
-      });
+      }, (err) => console.warn("incoming listener:", err));
 
       onSnapshot(collection(db, "outgoing"), (snap) => {
         if (!snap.empty || state.outgoing.length === 0) {
@@ -1285,7 +1319,7 @@
           saveLocalBackup();
           renderAll();
         }
-      });
+      }, (err) => console.warn("outgoing listener:", err));
 
       onSnapshot(collection(db, "workshops"), (snap) => {
         if (!snap.empty || state.workshops.length === 0) {
@@ -1293,7 +1327,7 @@
           saveLocalBackup();
           renderAll();
         }
-      });
+      }, (err) => console.warn("workshops listener:", err));
     }
 
     function validateTenDigits(phone) {
@@ -1303,14 +1337,19 @@
     async function saveRecordReliable(colName, stateKey, typeName, payload, btnEl, feedbackId, onDone) {
       const origText = btnEl.textContent;
       btnEl.disabled = true;
-      btnEl.textContent = "جاري الحفظ والمزامنة...";
+      btnEl.textContent = "جاري الحفظ...";
 
-      const tempId = "local_" + Date.now();
+      const tempId = "local_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
       const recordObj = { id: tempId, type: typeName, ...payload };
 
       state[stateKey].unshift(recordObj);
       saveLocalBackup();
       renderAll();
+      onDone();
+      showFeedback(feedbackId, "✅ تم حفظ الحركة فوراً وتحديث سجل الحركة والتقارير.", false);
+
+      btnEl.disabled = false;
+      btnEl.textContent = origText;
 
       try {
         const docRef = await addDoc(collection(db, colName), payload);
@@ -1318,20 +1357,15 @@
         if (idx !== -1) state[stateKey][idx].id = docRef.id;
         saveLocalBackup();
         renderAll();
-        onDone();
         showFeedback(feedbackId, "✅ تم حفظ الحركة وتحديث السجل والتقارير ومزامنتها سحابياً بنجاح.", false);
       } catch (err) {
         console.warn("Firestore addDoc error:", err);
-        onDone();
-        showFeedback(feedbackId, `⚠️ تم حفظ الحركة محلياً وظهورها في السجل والتقارير، لكن السحابة أعادت: (${err?.code || err?.message || "تعذر الاتصال"})`, true);
-      } finally {
-        btnEl.disabled = false;
-        btnEl.textContent = origText;
+        showFeedback(feedbackId, `⚠️ تم حفظ الحركة محلياً وظهورها في السجل والتقارير، وتعذرت المزامنة السحابية: (${err?.code || err?.message || "خطأ اتصال"})`, true);
       }
     }
 
     // 1. حفظ صادر
-    window.handleSaveOutgoing = async () => {
+    async function handleSaveOutgoing() {
       const tons = parseFloat(document.getElementById("outTons").value);
       const driver = document.getElementById("outDriver").value.trim();
       const driverPhone = document.getElementById("outDriverPhone").value.trim();
@@ -1372,10 +1406,10 @@
         document.getElementById("outDate").value = todayStr;
         document.getElementById("outBagHint").textContent = "0 كيس × 50 كغ";
       });
-    };
+    }
 
     // 2. حفظ وارد دكمة
-    window.handleSaveIncoming = async () => {
+    async function handleSaveIncoming() {
       const tons = parseFloat(document.getElementById("inTons").value);
       const driver = document.getElementById("inDriver").value.trim();
       const driverPhone = document.getElementById("inDriverPhone").value.trim();
@@ -1414,10 +1448,10 @@
         document.getElementById("inDate").value = todayStr;
         document.getElementById("inBagHint").textContent = "0 كيس × 50 كغ";
       });
-    };
+    }
 
     // 3. حفظ تعبئة
-    window.handleSaveWorkshop = async () => {
+    async function handleSaveWorkshop() {
       const bags = parseInt(document.getElementById("wsBagsInput").value, 10);
       if (!bags || bags <= 0) return showFeedback("wsSaveFeedback", "⚠️ يرجى إدخال الكمية المعبأة بالكيس.", true);
 
@@ -1439,7 +1473,15 @@
         document.getElementById("wsBagsInput").value = "";
         document.getElementById("wsTonHint").textContent = "تعادل: 0.00 طن";
       });
-    };
+    }
+
+    window.handleSaveOutgoing = handleSaveOutgoing;
+    window.handleSaveIncoming = handleSaveIncoming;
+    window.handleSaveWorkshop = handleSaveWorkshop;
+
+    document.getElementById("btnSaveOutgoing").addEventListener("click", handleSaveOutgoing);
+    document.getElementById("btnSaveIncoming").addEventListener("click", handleSaveIncoming);
+    document.getElementById("btnSaveWorkshop").addEventListener("click", handleSaveWorkshop);
 
     // ================= إدارة المستخدمين والبواخر والمستودعات =================
     window.openUserModal = (oldName = null) => {
