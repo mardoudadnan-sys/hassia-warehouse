@@ -1060,24 +1060,44 @@
       "محمود": { pass: "1234", role: "viewer", label: "مراقب (Viewer)" }
     };
 
+    const normalizeWh = (w) => (w === "العمري" ? "العمر" : w);
+
     let currentUser = null;
     let historyTypeFilter = "all";
     let advFilterType = "all";
 
-    // تحميل البيانات المخبأة محلياً فوراً حتى قبل اتصال السحابة
     const localCache = JSON.parse(localStorage.getItem("ghsh_local_data") || "{}");
 
     let state = {
       users: localCache.users || { ...DEFAULT_USERS },
-      ships: localCache.ships || ["باخرة 3", "باخرة 4"],
-      warehouses: localCache.warehouses || ["الجامع", "العمر", "فرزات", "دوار الصخرة"],
-      incoming: localCache.incoming || [],
-      outgoing: localCache.outgoing || [],
-      workshops: localCache.workshops || []
+      ships: Array.isArray(localCache.ships) && localCache.ships.length ? localCache.ships : ["باخرة 3", "باخرة 4"],
+      warehouses: Array.isArray(localCache.warehouses) && localCache.warehouses.length
+        ? localCache.warehouses.map(normalizeWh)
+        : ["الجامع", "العمر", "فرزات", "دوار الصخرة"],
+      incoming: (localCache.incoming || []).map(x => ({ ...x, warehouse: normalizeWh(x.warehouse) })),
+      outgoing: (localCache.outgoing || []).map(x => ({ ...x, warehouse: normalizeWh(x.warehouse) })),
+      workshops: (localCache.workshops || []).map(x => ({ ...x, warehouse: normalizeWh(x.warehouse) }))
     };
 
     function saveLocalBackup() {
       localStorage.setItem("ghsh_local_data", JSON.stringify(state));
+    }
+
+    function mergeCloudDocs(localList, cloudDocs, typeName) {
+      const cloudList = cloudDocs.map(d => ({
+        id: d.id,
+        type: typeName,
+        ...d.data(),
+        warehouse: normalizeWh(d.data().warehouse)
+      }));
+      const pendingLocal = localList.filter(item => {
+        if (!item.id || !String(item.id).startsWith("local_")) return false;
+        const matched = cloudList.some(c =>
+          c.ts === item.ts && c.tons === item.tons && c.date === item.date
+        );
+        return !matched;
+      });
+      return [...pendingLocal, ...cloudList];
     }
 
     const loginView = document.getElementById("loginView");
@@ -1210,7 +1230,7 @@
 
       onSnapshot(doc(db, "settings", "warehouses_list"), (snap) => {
         if (snap.exists() && Array.isArray(snap.data().list) && snap.data().list.length) {
-          state.warehouses = snap.data().list.map(w => w === "العمري" ? "العمر" : w);
+          state.warehouses = snap.data().list.map(normalizeWh);
           saveLocalBackup();
         } else {
           setDoc(doc(db, "settings", "warehouses_list"), { list: ["الجامع", "العمر", "فرزات", "دوار الصخرة"] });
@@ -1220,7 +1240,7 @@
 
       onSnapshot(collection(db, "incoming"), (snap) => {
         if (!snap.empty || state.incoming.length === 0) {
-          state.incoming = snap.docs.map(d => ({ id: d.id, type: "incoming", ...d.data() }));
+          state.incoming = mergeCloudDocs(state.incoming, snap.docs, "incoming");
           saveLocalBackup();
           renderAll();
         }
@@ -1228,7 +1248,7 @@
 
       onSnapshot(collection(db, "outgoing"), (snap) => {
         if (!snap.empty || state.outgoing.length === 0) {
-          state.outgoing = snap.docs.map(d => ({ id: d.id, type: "outgoing", ...d.data() }));
+          state.outgoing = mergeCloudDocs(state.outgoing, snap.docs, "outgoing");
           saveLocalBackup();
           renderAll();
         }
@@ -1236,7 +1256,7 @@
 
       onSnapshot(collection(db, "workshops"), (snap) => {
         if (!snap.empty || state.workshops.length === 0) {
-          state.workshops = snap.docs.map(d => ({ id: d.id, type: "workshop", ...d.data() }));
+          state.workshops = mergeCloudDocs(state.workshops, snap.docs, "workshop");
           saveLocalBackup();
           renderAll();
         }
@@ -1255,13 +1275,11 @@
       const tempId = "local_" + Date.now();
       const recordObj = { id: tempId, type: typeName, ...payload };
 
-      // 1. حفظ فوري في الحالة المحلية و localStorage لضمان الظهور المباشر وعدم الضياع
       state[stateKey].unshift(recordObj);
       saveLocalBackup();
       renderAll();
 
       try {
-        // 2. إرسال ومزامنة مع سحابة Firebase Firestore
         const docRef = await addDoc(collection(db, colName), payload);
         const idx = state[stateKey].findIndex(x => x.id === tempId);
         if (idx !== -1) state[stateKey][idx].id = docRef.id;
@@ -1294,7 +1312,7 @@
       const btn = document.getElementById("btnSaveOutgoing");
       const data = {
         ship: document.getElementById("outShip").value || state.ships[0],
-        warehouse: document.getElementById("outWarehouse").value || state.warehouses[0],
+        warehouse: normalizeWh(document.getElementById("outWarehouse").value || state.warehouses[0]),
         tons,
         bags: Math.round(tons * 20),
         invoice: document.getElementById("outInvoice").value.trim() || "-",
@@ -1336,7 +1354,7 @@
       const btn = document.getElementById("btnSaveIncoming");
       const data = {
         ship: document.getElementById("inShip").value || state.ships[0],
-        warehouse: document.getElementById("inWarehouse").value || state.warehouses[0],
+        warehouse: normalizeWh(document.getElementById("inWarehouse").value || state.warehouses[0]),
         origin,
         tons,
         bags: Math.round(tons * 20),
@@ -1368,7 +1386,7 @@
       const tons = Number((bags / 20).toFixed(3));
       const data = {
         workshop: document.getElementById("wsName").value,
-        warehouse: document.getElementById("wsWarehouse").value || state.warehouses[0],
+        warehouse: normalizeWh(document.getElementById("wsWarehouse").value || state.warehouses[0]),
         ship: document.getElementById("wsShip").value || state.ships[0],
         bags,
         tons,
@@ -1459,7 +1477,7 @@
     };
 
     window.handleAddWarehouse = async () => {
-      const name = document.getElementById("newWarehouseName").value.trim();
+      const name = normalizeWh(document.getElementById("newWarehouseName").value.trim());
       if (!name || state.warehouses.includes(name)) return;
       state.warehouses = [...state.warehouses, name];
       document.getElementById("newWarehouseName").value = "";
@@ -1470,8 +1488,10 @@
 
     window.editWarehouseName = async (oldName) => {
       const newName = prompt("أدخل الاسم الجديد للمستودع:", oldName);
-      if (!newName || !newName.trim() || newName.trim() === oldName) return;
-      state.warehouses = state.warehouses.map(w => w === oldName ? newName.trim() : w);
+      if (!newName || !newName.trim()) return;
+      const cleanName = normalizeWh(newName.trim());
+      if (cleanName === oldName) return;
+      state.warehouses = state.warehouses.map(w => w === oldName ? cleanName : w);
       saveLocalBackup();
       renderAll();
       await setDoc(doc(db, "settings", "warehouses_list"), { list: state.warehouses });
@@ -1613,18 +1633,24 @@
 
       const whOptions = state.warehouses.map(w => `<option value="${w}">مستودع ${w}</option>`).join("");
       document.querySelectorAll(".wh-select").forEach(sel => {
-        const cur = sel.value;
+        const cur = normalizeWh(sel.value);
         sel.innerHTML = whOptions;
         if (state.warehouses.includes(cur)) sel.value = cur;
       });
 
-      document.getElementById("filterShipsBox").innerHTML = state.ships.map(s => `
-        <label class="check-pill"><input type="checkbox" value="${s}" class="f-ship-cb" checked /><span>${s}</span></label>
-      `).join("");
+      const prevCheckedShips = Array.from(document.querySelectorAll(".f-ship-cb")).map(c => ({ val: c.value, checked: c.checked }));
+      document.getElementById("filterShipsBox").innerHTML = state.ships.map(s => {
+        const prev = prevCheckedShips.find(p => p.val === s);
+        const isChecked = prev ? prev.checked : true;
+        return `<label class="check-pill"><input type="checkbox" value="${s}" class="f-ship-cb" ${isChecked ? "checked" : ""} /><span>${s}</span></label>`;
+      }).join("");
 
-      document.getElementById("filterWarehousesBox").innerHTML = state.warehouses.map(w => `
-        <label class="check-pill"><input type="checkbox" value="${w}" class="f-wh-cb" checked /><span>${w}</span></label>
-      `).join("");
+      const prevCheckedWh = Array.from(document.querySelectorAll(".f-wh-cb")).map(c => ({ val: c.value, checked: c.checked }));
+      document.getElementById("filterWarehousesBox").innerHTML = state.warehouses.map(w => {
+        const prev = prevCheckedWh.find(p => p.val === w);
+        const isChecked = prev ? prev.checked : true;
+        return `<label class="check-pill"><input type="checkbox" value="${w}" class="f-wh-cb" ${isChecked ? "checked" : ""} /><span>${w}</span></label>`;
+      }).join("");
 
       renderAccountLists();
       renderReportsArea();
@@ -1681,9 +1707,9 @@
           let sumIn = 0, sumWs = 0, sumBulkRem = 0, sumOut = 0, sumReadyBags = 0, sumTotalRem = 0;
 
           const rows = state.warehouses.map(wh => {
-            const wIn = state.incoming.filter(x => x.ship === ship && x.warehouse === wh).reduce((a, b) => a + (b.tons || 0), 0);
-            const wWs = state.workshops.filter(x => x.ship === ship && x.warehouse === wh).reduce((a, b) => a + (b.tons || 0), 0);
-            const wOut = state.outgoing.filter(x => x.ship === ship && x.warehouse === wh).reduce((a, b) => a + (b.tons || 0), 0);
+            const wIn = state.incoming.filter(x => x.ship === ship && normalizeWh(x.warehouse) === wh).reduce((a, b) => a + (b.tons || 0), 0);
+            const wWs = state.workshops.filter(x => x.ship === ship && normalizeWh(x.warehouse) === wh).reduce((a, b) => a + (b.tons || 0), 0);
+            const wOut = state.outgoing.filter(x => x.ship === ship && normalizeWh(x.warehouse) === wh).reduce((a, b) => a + (b.tons || 0), 0);
             const bulkRem = Math.max(0, wIn - wWs);
             const readyBags = Math.max(0, Math.round((wWs - wOut) * 20));
             const totalRem = wIn - wOut;
@@ -1773,8 +1799,8 @@
 
       else if (mode === "warehouses_only") {
         const rows = state.warehouses.map(wh => {
-          const wIn = state.incoming.filter(x => x.warehouse === wh).reduce((a, b) => a + (b.tons || 0), 0);
-          const wOut = state.outgoing.filter(x => x.warehouse === wh).reduce((a, b) => a + (b.tons || 0), 0);
+          const wIn = state.incoming.filter(x => normalizeWh(x.warehouse) === wh).reduce((a, b) => a + (b.tons || 0), 0);
+          const wOut = state.outgoing.filter(x => normalizeWh(x.warehouse) === wh).reduce((a, b) => a + (b.tons || 0), 0);
           const wBal = wIn - wOut;
           return `<tr><td>مستودع ${wh}</td><td>${fmt(wIn)} طن</td><td>${fmt(wOut)} طن</td><td style="color:var(--green-primary);">${fmt(wBal)} طن (${fmtInt(wBal * 20)} كيس)</td></tr>`;
         }).join("");
@@ -1836,7 +1862,7 @@
               </div>
               <div class="log-title">فاتورة #${item.invoice || "-"} — ${item.client || "-"} (${item.dest || "-"})</div>
               <div class="log-meta">
-                الكمية: <b>${fmt(item.tons)} طن</b> (${fmtInt(item.tons * 20)} كيس) | مستودع ${item.warehouse} — ${item.ship}<br>
+                الكمية: <b>${fmt(item.tons)} طن</b> (${fmtInt(item.tons * 20)} كيس) | مستودع ${normalizeWh(item.warehouse)} — ${item.ship}<br>
                 السائق: ${item.driver || "-"} ${item.driverPhone ? `(${item.driverPhone})` : ""} | السيارة: ${item.plate || "-"}
               </div>
               <div class="log-actions">
@@ -1853,7 +1879,7 @@
                 <span class="badge badge-in">[وارد دكمة]</span>
                 <span>${item.date || ""} | ${item.time || ""}</span>
               </div>
-              <div class="log-title">وارد من ${item.ship} (${item.origin || "من طرطوس"}) — مستودع ${item.warehouse}</div>
+              <div class="log-title">وارد من ${item.ship} (${item.origin || "من طرطوس"}) — مستودع ${normalizeWh(item.warehouse)}</div>
               <div class="log-meta">
                 الكمية: <b>${fmt(item.tons)} طن</b> | السائق: ${item.driver || "-"} ${item.driverPhone ? `(${item.driverPhone})` : ""} | السيارة: ${item.plate || "-"}
               </div>
@@ -1870,7 +1896,7 @@
                 <span class="badge badge-ws">[تعبئة]</span>
                 <span>${item.date || ""} | ${item.time || ""}</span>
               </div>
-              <div class="log-title">${item.workshop} — مستودع ${item.warehouse} (${item.ship || ""})</div>
+              <div class="log-title">${item.workshop} — مستودع ${normalizeWh(item.warehouse)} (${item.ship || ""})</div>
               <div class="log-meta">الكمية المعبأة: <b>${fmtInt(item.bags || item.tons * 20)} كيس</b> (${fmt(item.tons)} طن)</div>
               <div class="log-actions">
                 ${canEdit ? `<button type="button" class="btn-sm btn-edit" onclick="openEditRecord('workshops','${item.id}')">تعديل</button>` : ""}
@@ -1891,7 +1917,7 @@
 
     window.applyAdvancedFilters = () => {
       const checkedShips = Array.from(document.querySelectorAll(".f-ship-cb:checked")).map(c => c.value);
-      const checkedWh = Array.from(document.querySelectorAll(".f-wh-cb:checked")).map(c => c.value);
+      const checkedWh = Array.from(document.querySelectorAll(".f-wh-cb:checked")).map(c => normalizeWh(c.value));
       const wsSel = document.getElementById("filterWorkshopSelect").value;
       const dFrom = document.getElementById("filterDateFrom").value;
       const dTo = document.getElementById("filterDateTo").value;
@@ -1900,7 +1926,7 @@
       let list = [...state.outgoing, ...state.incoming, ...state.workshops];
       if (advFilterType !== "all") list = list.filter(x => x.type === advFilterType);
       if (checkedShips.length) list = list.filter(x => !x.ship || checkedShips.includes(x.ship));
-      if (checkedWh.length) list = list.filter(x => !x.warehouse || checkedWh.includes(x.warehouse));
+      if (checkedWh.length) list = list.filter(x => !x.warehouse || checkedWh.includes(normalizeWh(x.warehouse)));
       if (wsSel !== "all") list = list.filter(x => x.workshop === wsSel);
       if (dFrom) list = list.filter(x => (x.date || "") >= dFrom);
       if (dTo) list = list.filter(x => (x.date || "") <= dTo);
@@ -1924,6 +1950,7 @@
       document.getElementById("filterDateTo").value = "";
       document.getElementById("filterSearchText").value = "";
       advFilterType = "all";
+      document.querySelectorAll("#advFilterTypeChips .chip-btn").forEach((b, i) => b.classList.toggle("active", i === 0));
       applyAdvancedFilters();
     };
 
@@ -1933,7 +1960,7 @@
       const formattedDate = (item.date || todayStr).replace(/-/g, "/");
       const timeStr = item.time || "12:00";
       const extraDetails = [
-        item.warehouse ? `مستودع ${item.warehouse}` : "",
+        item.warehouse ? `مستودع ${normalizeWh(item.warehouse)}` : "",
         item.ship || "",
         item.dest ? `الوجهة: ${item.dest}` : "",
         item.driver ? `السائق: ${item.driver}` : "",
@@ -2040,15 +2067,15 @@
       const wb = XLSX.utils.book_new();
       const wsOut = XLSX.utils.json_to_sheet(state.outgoing.map(o => ({
         "التاريخ": o.date, "رقم الفاتورة": o.invoice, "العميل": o.client, "الوجهة": o.dest,
-        "الباخرة": o.ship, "المستودع": o.warehouse, "الطن": o.tons, "الأكياس": o.bags,
+        "الباخرة": o.ship, "المستودع": normalizeWh(o.warehouse), "الطن": o.tons, "الأكياس": o.bags,
         "السائق": o.driver, "هاتف السائق": o.driverPhone, "السيارة": o.plate, "ملاحظات": o.notes, "بواسطة": o.by
       })));
       const wsIn = XLSX.utils.json_to_sheet(state.incoming.map(i => ({
-        "التاريخ": i.date, "الباخرة": i.ship, "المستودع": i.warehouse, "الوجهة": i.origin,
+        "التاريخ": i.date, "الباخرة": i.ship, "المستودع": normalizeWh(i.warehouse), "الوجهة": i.origin,
         "الطن": i.tons, "السائق": i.driver, "هاتف السائق": i.driverPhone, "السيارة": i.plate, "بواسطة": i.by
       })));
       const wsWork = XLSX.utils.json_to_sheet(state.workshops.map(w => ({
-        "التاريخ": w.date, "الورشة": w.workshop, "المستودع": w.warehouse, "الباخرة": w.ship,
+        "التاريخ": w.date, "الورشة": w.workshop, "المستودع": normalizeWh(w.warehouse), "الباخرة": w.ship,
         "الأكياس": w.bags, "الطن": w.tons, "بواسطة": w.by
       })));
       XLSX.utils.book_append_sheet(wb, wsOut, "الصادر");
@@ -2067,21 +2094,22 @@
         for (const r of rows) {
           const tons = parseFloat(r["الطن"] || r["tons"] || 0);
           if (tons > 0) {
+            const rawPhone = String(r["هاتف السائق"] || "0000000000").replace(/[^0-9]/g, "");
             const payload = {
               date: r["التاريخ"] || todayStr,
               invoice: String(r["رقم الفاتورة"] || "-"),
               client: r["العميل"] || "-",
               dest: r["الوجهة"] || "-",
               ship: r["الباخرة"] || state.ships[0],
-              warehouse: r["المستودع"] || state.warehouses[0],
+              warehouse: normalizeWh(r["المستودع"] || state.warehouses[0]),
               tons,
               bags: Math.round(tons * 20),
               driver: r["السائق"] || "-",
-              driverPhone: String(r["هاتف السائق"] || "0000000000"),
+              driverPhone: rawPhone.length === 10 ? rawPhone : "0000000000",
               plate: r["السيارة"] || "-",
               notes: r["ملاحظات"] || "",
               by: currentUser?.name || "عدنان",
-              ts: Date.now()
+              ts: Date.now() + Math.floor(Math.random() * 1000)
             };
             state.outgoing.unshift({ id: "local_" + Math.random(), type: "outgoing", ...payload });
             await addDoc(collection(db, "outgoing"), payload);
