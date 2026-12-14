@@ -1900,7 +1900,7 @@
               <span class="badge badge-in">[وارد دكمة]</span>
               <span>${item.date || ""} | ${item.time || ""}</span>
             </div>
-            <div class="log-title">وارد من ${item.ship} (${item.origin || "من طرطوس"}) — مستودع ${normalizeWh(item.warehouse)}</div>
+            <div class="log-title">وارد من ${item.ship} (${item.origin || "من اللاذقية"}) — مستودع ${normalizeWh(item.warehouse)}</div>
             <div class="log-meta">
               الكمية: <b>${fmt(item.tons)} طن</b> | السائق: ${item.driver || "-"} ${item.driverPhone ? `(${item.driverPhone})` : ""} | السيارة: ${item.plate || "-"}
             </div>
@@ -3038,7 +3038,7 @@
                     date: formatExcelDate(pickField(r, ["تاريخ الاستلام", "التاريخ", "date"])),
                     ship: detectedShip,
                     warehouse: whName,
-                    origin: String(pickField(r, ["الوجهة", "المصدر", "origin"]) || "من طرطوس").trim() || "من طرطوس",
+                    origin: "من اللاذقية",
                     tons: finalTons,
                     bags: Math.round(finalTons * 20),
                     driver: String(pickField(r, ["اسم السائق", "السائق", "driver"]) || "-").trim() || "-",
