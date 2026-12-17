@@ -29,9 +29,10 @@ jobs:
           cache: 'gradle'
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '8.7'
+
       - name: Set app icon from logo.png
         run: |
           curl -fsSL https://raw.githubusercontent.com/mardoudadnan-sys/hassia-warehouse/main/logo.png -o logo_tmp.png
@@ -39,9 +40,18 @@ jobs:
             if [ -d "$dir" ]; then
               cp logo_tmp.png "$dir/ic_launcher.png"
               cp logo_tmp.png "$dir/ic_launcher_round.png"
-              cp logo_tmp.png "$dir/ic_launcher_foreground.png" 2>/dev/null || true
+              cp logo_tmp.png "$dir/ic_launcher_foreground.png"
             fi
           done
+          mkdir -p android-app/app/src/main/res/mipmap-anydpi-v26
+          cat << 'EOF' > android-app/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@android:color/white"/>
+    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+</adaptive-icon>
+EOF
+          cp android-app/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android-app/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
           rm -f logo_tmp.png
 
       - name: Build Debug APK
