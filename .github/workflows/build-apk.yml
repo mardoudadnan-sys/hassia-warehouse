@@ -37,15 +37,19 @@ jobs:
         run: |
           curl -fsSL https://raw.githubusercontent.com/mardoudadnan-sys/hassia-warehouse/main/logo.png -o logo_tmp.png
           for dir in android-app/app/src/main/res/mipmap-*; do
+            case "$dir" in
+              *anydpi*) continue ;;
+            esac
             if [ -d "$dir" ]; then
-              cp logo_tmp.png "$dir/ic_launcher.png"
-              cp logo_tmp.png "$dir/ic_launcher_round.png"
-              cp logo_tmp.png "$dir/ic_launcher_foreground.png"
+              cp -f logo_tmp.png "$dir/ic_launcher.png"
+              cp -f logo_tmp.png "$dir/ic_launcher_round.png"
+              cp -f logo_tmp.png "$dir/ic_launcher_foreground.png"
             fi
           done
-          mkdir -p android-app/app/src/main/res/mipmap-anydpi-v26
-          printf '%s\n' '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">' '    <background android:drawable="@android:color/white"/>' '    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>' '</adaptive-icon>' > android-app/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
-          cp android-app/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android-app/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          mkdir -p android-app/app/src/main/res/mipmap-xxxhdpi
+          cp -f logo_tmp.png android-app/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          cp -f logo_tmp.png android-app/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
+          cp -f logo_tmp.png android-app/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png
           rm -f logo_tmp.png
 
       - name: Build Debug APK
