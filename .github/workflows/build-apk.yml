@@ -35,6 +35,8 @@ jobs:
 
       - name: Set app icon from logo.png
         run: |
+          echo "=== Checking res structure ==="
+          find android-app/app/src/main/res -maxdepth 3
           curl -fsSL https://raw.githubusercontent.com/mardoudadnan-sys/hassia-warehouse/main/logo.png -o logo_tmp.png
           for dir in android-app/app/src/main/res/mipmap-*; do
             case "$dir" in
