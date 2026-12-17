@@ -32,6 +32,17 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+      - name: Set app icon from logo.png
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/mardoudadnan-sys/hassia-warehouse/main/logo.png -o logo_tmp.png
+          for dir in android-app/app/src/main/res/mipmap-*; do
+            if [ -d "$dir" ]; then
+              cp logo_tmp.png "$dir/ic_launcher.png"
+              cp logo_tmp.png "$dir/ic_launcher_round.png"
+              cp logo_tmp.png "$dir/ic_launcher_foreground.png" 2>/dev/null || true
+            fi
+          done
+          rm -f logo_tmp.png
 
       - name: Build Debug APK
         working-directory: android-app
