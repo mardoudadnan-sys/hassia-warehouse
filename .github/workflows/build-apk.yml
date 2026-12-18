@@ -36,14 +36,14 @@ jobs:
       - name: Set app icon from logo.png
         run: |
           curl -fsSL https://raw.githubusercontent.com/mardoudadnan-sys/hassia-warehouse/main/logo.png -o logo_tmp.png
-          python3 -c 'from PIL import Image; im=Image.open("logo_tmp.png").convert("RGBA").resize((512,512)); im.save("logo_tmp.png","PNG")' 2>/dev/null || true
           for d in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
             mkdir -p "android-app/app/src/main/res/$d"
             cp -f logo_tmp.png "android-app/app/src/main/res/$d/ic_launcher.png"
             cp -f logo_tmp.png "android-app/app/src/main/res/$d/ic_launcher_round.png"
+            cp -f logo_tmp.png "android-app/app/src/main/res/$d/ic_launcher_foreground.png"
           done
           mkdir -p android-app/app/src/main/res/mipmap-anydpi-v26
-          printf '%s\n' '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">' '    <background android:drawable="@android:color/white"/>' '    <foreground><bitmap android:src="@mipmap/ic_launcher"/></foreground>' '</adaptive-icon>' > android-app/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          printf '%s\n' '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">' '    <background android:drawable="@android:color/white"/>' '    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>' '</adaptive-icon>' > android-app/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
           cp -f android-app/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android-app/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
           python3 -c 'from pathlib import Path; p=Path("android-app/app/src/main/AndroidManifest.xml"); t=p.read_text(encoding="utf-8"); p.write_text(t.replace("<application", "<application\n        android:icon=\"@mipmap/ic_launcher\"\n        android:roundIcon=\"@mipmap/ic_launcher_round\"", 1) if "android:icon=" not in t else t, encoding="utf-8")'
           rm -f logo_tmp.png
