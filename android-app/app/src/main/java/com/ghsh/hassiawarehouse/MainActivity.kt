@@ -21,6 +21,9 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
+    private val onlineUrl = "https://mardoudadnan-sys.github.io/hassia-warehouse"
+    private val offlineUrl = "file:///android_asset/index.html"
+    private var fallbackLoaded = false
 
     private val fileChooserLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -76,7 +79,29 @@ class MainActivity : AppCompatActivity() {
                 }
                 return false
             }
-        }
+               override fun onPageStarted(
+                view: WebView?,
+                url: String?,
+                favicon: android.graphics.Bitmap?
+            ) {
+                super.onPageStarted(view, url, favicon)
+                if (url == onlineUrl) {
+                    fallbackLoaded = false
+                }
+            }
+
+            override fun onReceivedError(
+                view: WebView?,
+                request: WebResourceRequest?,
+                error: android.webkit.WebResourceError?
+            ) {
+                super.onReceivedError(view, request, error)
+                if (!fallbackLoaded && request?.isForMainFrame == true) {
+                    fallbackLoaded = true
+                    view?.loadUrl(offlineUrl)
+                }
+            }
+     }
 
         webView.webChromeClient = object : WebChromeClient() {
             override fun onShowFileChooser(
