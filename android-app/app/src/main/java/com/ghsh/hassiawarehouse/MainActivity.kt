@@ -14,6 +14,13 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.Context
+import android.os.Build
+import android.webkit.JavascriptInterface
+import androidx.core.app.NotificationCompat
+
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 
@@ -61,7 +68,10 @@ class MainActivity : AppCompatActivity() {
         settings.allowFileAccess = true
         settings.allowContentAccess = true
         settings.mediaPlaybackRequiresUserGesture = false
-        settings.cacheMode = WebSettings.LOAD_DEFAULT
+             settings.cacheMode = WebSettings.LOAD_CACHE_ELSE_NETWORK
+     webView.addJavascriptInterface(NotifyBridge(this), "AndroidNotify")
+
+        
 
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(
@@ -150,4 +160,34 @@ class MainActivity : AppCompatActivity() {
             super.onBackPressed()
         }
     }
+       private class NotifyBridge(private val context: Context) {
+        private val channelId = "hassia_movements_channel"
+        private var notifId = 1001
+
+        @JavascriptInterface
+        fun showNewMovement(title: String, body: String) {
+            val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val channel = NotificationChannel(
+                    channelId,
+                    "إشعارات حركات المستودعات",
+                    NotificationManager.IMPORTANCE_HIGH
+                )
+                manager.createNotificationChannel(channel)
+            }
+
+            val notification = NotificationCompat.Builder(context, channelId)
+                .setSmallIcon(android.R.drawable.ic_dialog_info)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setAutoCancel(true)
+                .build()
+
+            manager.notify(notifId++, notification)
+        }
+    }
+ 
 }
