@@ -47,6 +47,11 @@ jobs:
           cp -f android-app/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android-app/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
           python3 -c 'from pathlib import Path; p=Path("android-app/app/src/main/AndroidManifest.xml"); t=p.read_text(encoding="utf-8"); p.write_text(t.replace("<application", "<application\n        android:icon=\"@mipmap/ic_launcher\"\n        android:roundIcon=\"@mipmap/ic_launcher_round\"", 1) if "android:icon=" not in t else t, encoding="utf-8")'
           rm -f logo_tmp.png
+      - name: Copy web assets for offline mode
+        run: |
+          mkdir -p android-app/app/src/main/assets
+          cp -f index.html logo.png android-app/app/src/main/assets/ 2>/dev/null || true
+          cp -f *.js *.css *.json android-app/app/src/main/assets/ 2>/dev/null || true
 
       - name: Build Debug APK
         working-directory: android-app
