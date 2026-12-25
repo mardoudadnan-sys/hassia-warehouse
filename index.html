@@ -3309,13 +3309,13 @@ window.addEventListener("offline", () => restoreGhshLocalState("offline-event"))
         cloudListenersActive = true;
   restoreGhshLocalState("initCloudSync");
 
-        onSnapshot(doc(db, "settings", "ships_list"), (snap) => {
-          if (snap.exists() && Array.isArray(snap.data().list) && snap.data().list.length) {
-            window.ghState.ships = snap.data().list;
-            localStorage.setItem("ghsh_local_data", JSON.stringify(window.ghState));
-            if (typeof window.renderAllUI === "function") window.renderAllUI();
-        
-        }, (err) => { console.warn("snapshot error:", err); restoreGhshLocalState("snapshot-error"); })
+             onSnapshot(doc(db, "settings", "ships_list"), (snap) => {
+       if (snap.exists() && Array.isArray(snap.data().list) && snap.data().list.length) {
+         window.ghState.ships = snap.data().list;
+         localStorage.setItem("ghsh_local_data", JSON.stringify(window.ghState));
+         if (typeof window.renderAllUI === "function") window.renderAllUI();
+       }
+     }, (err) => { console.warn("snapshot error:", err); restoreGhshLocalState("snapshot-error"); });
 
         onSnapshot(doc(db, "settings", "warehouses_list"), (snap) => {
           if (snap.exists() && Array.isArray(snap.data().list) && snap.data().list.length) {
