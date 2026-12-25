@@ -806,7 +806,6 @@
 <body>
   <div id="runtimeErrorBanner"></div>
 
-  <!-- قوائم الإكمال التلقائي للسائقين واللوحات -->
   <datalist id="driversDatalist"></datalist>
   <datalist id="phonesDatalist"></datalist>
   <datalist id="platesDatalist"></datalist>
@@ -898,7 +897,6 @@
 
   <!-- ================= 2. واجهة التطبيق الرئيسية ================= -->
   <div class="app-container" id="appView">
-    <!-- الترويسة البيضاء الرسمية بالشعار الأصلي -->
     <div class="app-header-official">
       <img src="logo.png" alt="شعار شركة غربال الشام" class="logo-img" onerror="this.style.display='none'" />
       <div class="company-name">شركة غربال الشام</div>
@@ -917,11 +915,10 @@
     <!-- ========== تبويب 1: تقارير ========== -->
     <div class="tab-pane active" id="tabReports">
       <div class="section-card" style="padding:13px 14px;">
-        <!-- ملخص حركة اليوم -->
         <div class="daily-summary-box" id="dailySummaryBox"></div>
 
-        <!-- لوحة التحذيرات والمطابقة الرقمية -->
-        <div id="auditWarningsArea"></div>
+        <!-- لوحة التحذيرات والمطابقة الرقمية (تظهر للآدمن عدنان فقط) -->
+        <div id="auditWarningsArea" style="display:none;"></div>
 
         <label class="form-label">اختر نوع التقرير:</label>
         <select id="reportModeSelect" class="select-field">
@@ -1275,43 +1272,9 @@
         <div class="guide-block">
           <h4>1. الصلاحيات والحسابات المعتمدة</h4>
           <ul class="guide-list">
-            <li><b>عدنان (Admin)</b>: صلاحية كاملة على كامل النظام (تسجيل وتعديل وحذف الحركات، إرسال الصادر إلى واتساب، إدارة المستخدمين والبواخر والمستودعات، استيراد وتصدير Excel، والحذف الجماعي).</li>
+            <li><b>عدنان (Admin)</b>: صلاحية كاملة على كامل النظام، وتظهر له لوحة المطابقة الرقمية والإشعارات الفورية.</li>
             <li><b>عبد الرحمن (Operator)</b>: تسجيل حركة جديدة، تعديلها، حذفها، وإرسال بيانات الصادر إلى واتساب فقط.</li>
-            <li><b>أبو عدنان ومحمود (Viewers)</b>: مراقبة ومتابعة فقط (عرض التقارير والتحذيرات، سجل الحركة، الفلاتر، التعليمات، وإصدار وحفظ الفواتير كصورة دون تسجيل أو تعديل أو حذف أو إرسال واتساب).</li>
-          </ul>
-        </div>
-
-        <div class="guide-block">
-          <h4>2. تسجيل الحركات والإكمال التلقائي</h4>
-          <ul class="guide-list">
-            <li>من تبويب <b>«تسجيل حركة»</b> اختر نوع الحركة: <b>صادر / مبيعات</b>، <b>وارد دكمة</b>، أو <b>ورشات التعبئة</b>.</li>
-            <li>في الصادر والوارد: عند البدء بكتابة اسم السائق أو رقمه أو لوحة السيارة تظهر لك اقتراحات تلقائية من السجلات السابقة؛ رقم هاتف السائق يجب أن يكون <b>10 أرقام حصراً</b>.</li>
-            <li>في ورشات التعبئة: أدخل الكمية المعبأة بالكيس (وزن الكيس <b>50 كغ</b>؛ أي كل 20 كيس = 1 طن) ليحسب النظام المكافئ بالطن تلقائياً.</li>
-            <li>إذا أدخلت رقم فاتورة صادر مستخدماً من قبل، سيظهر تنبيه أسفل الحقل لتفادي التكرار عن طريق الخطأ.</li>
-          </ul>
-        </div>
-
-        <div class="guide-block">
-          <h4>3. التقارير، ملخص اليوم، التحذيرات، وPDF</h4>
-          <ul class="guide-list">
-            <li>في أعلى تبويب <b>«تقارير»</b> يظهر <b>ملخص حركة اليوم</b> (وارد اليوم، تعبئة اليوم، صادر اليوم) متبوعاً بلوحة <b>التحذيرات والمطابقة الرقمية</b> التي تنبّهك لأي تجاوز رصيد أو فرق أرقام أو تكرار فاتورة أو حركة بانتظار المزامنة لتراجعها وتعدلها بنفسك.</li>
-            <li>اختر التقرير المطلوب من القائمة المنسدلة (جرد كل باخرة ومستودعاتها، جرد التعبئة، أو جرد المستودعات) واضغط <b>«تصدير PDF»</b> للطباعة أو الحفظ.</li>
-          </ul>
-        </div>
-
-        <div class="guide-block">
-          <h4>4. سجل الحركة، الفاتورة، وإرسال واتساب</h4>
-          <ul class="guide-list">
-            <li>من بطاقة <b>الصادر</b> في سجل الحركة يمكنك الضغط على <b>«إصدار فاتورة»</b> لعرض الفاتورة وحفظها كصورة PNG، أو الضغط على <b>«واتساب»</b> (لـ <b>عدنان</b> و<b>عبد الرحمن</b>) لنسخ النص وفتح واتساب مباشرةً متضمناً: الكمية بالطن والأكياس (50 كغ)، المستودع والباخرة، الوجهة، السائق وهاتفه، رقم السيارة، والتاريخ والوقت (بدون رقم الفاتورة واسم العميل).</li>
-            <li>تظهر في أسفل كل بطاقة خانة المتابعة (من سجّل الحركة أو عدّلها) لتسهيل المراجعة.</li>
-          </ul>
-        </div>
-
-        <div class="guide-block">
-          <h4>5. الفلاتر، النسخ الاحتياطي، وتثبيت التطبيق على الهاتف</h4>
-          <ul class="guide-list">
-            <li>استخدم تبويب <b>«الفلاتر»</b> لتصفية الحركات حسب النوع، الباخرة، المستودع، الورشة، التاريخ، أو البحث النصي، ثم اضغط <b>«تطبيق الفلترة (عرض النتائج)»</b>.</li>
-            <li>من متصفح الهاتف في Chrome يمكنك اختيار <b>«إضافة إلى الشاشة الرئيسية»</b> ليظهر التطبيق بشعار شركة غربال الشام ووضع شاشة كاملة قريب من تطبيق APK.</li>
+            <li><b>أبو عدنان ومحمود (Viewers)</b>: مراقبة ومتابعة فقط.</li>
           </ul>
         </div>
       </div>
@@ -1434,17 +1397,13 @@
 
     function pickField(row, keys) {
       for (const k of keys) {
-        if (row[k] !== undefined && row[k] !== null && String(row[k]).trim() !== "") {
-          return row[k];
-        }
+        if (row[k] !== undefined && row[k] !== null && String(row[k]).trim() !== "") return row[k];
       }
       const rowKeys = Object.keys(row || {});
       for (const k of keys) {
         const cleanK = canonKey(k);
         const found = rowKeys.find(rk => canonKey(rk) === cleanK);
-        if (found !== undefined && row[found] !== undefined && row[found] !== null && String(row[found]).trim() !== "") {
-          return row[found];
-        }
+        if (found !== undefined && row[found] !== undefined && row[found] !== null && String(row[found]).trim() !== "") return row[found];
       }
       return undefined;
     }
@@ -1454,9 +1413,7 @@
       for (const sub of substrings) {
         const cSub = canonKey(sub);
         const found = rowKeys.find(rk => canonKey(rk).includes(cSub));
-        if (found !== undefined && row[found] !== undefined && row[found] !== null && String(row[found]).trim() !== "") {
-          return row[found];
-        }
+        if (found !== undefined && row[found] !== undefined && row[found] !== null && String(row[found]).trim() !== "") return row[found];
       }
       return undefined;
     }
@@ -1469,6 +1426,8 @@
       return isFinite(n) ? n : 0;
     }
 
+    const todayStr = new Date().toISOString().slice(0, 10);
+
     function formatExcelDate(val) {
       if (!val) return todayStr;
       if (typeof val === "number" && typeof XLSX !== "undefined" && XLSX.SSF) {
@@ -1479,9 +1438,7 @@
       }
       const s = String(val).trim();
       const isoMatch = s.match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
-      if (isoMatch) {
-        return `${isoMatch[1]}-${isoMatch[2].padStart(2, "0")}-${isoMatch[3].padStart(2, "0")}`;
-      }
+      if (isoMatch) return `${isoMatch[1]}-${isoMatch[2].padStart(2, "0")}-${isoMatch[3].padStart(2, "0")}`;
       return s.slice(0, 10) || todayStr;
     }
 
@@ -1492,29 +1449,56 @@
       return (Number(b?.ts) || 0) - (Number(a?.ts) || 0);
     }
 
-    const todayStr = new Date().toISOString().slice(0, 10);
-
     let currentUser = null;
     let historyTypeFilter = "all";
     let advFilterType = "all";
     let showFilterResultsList = false;
     let activeInvoiceFilename = "فاتورة_غربال_الشام";
 
-    const localCache = JSON.parse(localStorage.getItem("ghsh_local_data") || "{}");
+    function loadInitialCache() {
+      const bundle = JSON.parse(localStorage.getItem("ghsh_local_data") || "{}");
+      const pickKey = (k, fallback) => {
+        const raw = localStorage.getItem(`ghsh_local_${k}`);
+        if (raw) {
+          try {
+            const p = JSON.parse(raw);
+            if (p !== null && p !== undefined) return p;
+          } catch (_) {}
+        }
+        return bundle[k] !== undefined ? bundle[k] : fallback;
+      };
 
-    window.ghState = {
-      users: localCache.users || { ...DEFAULT_USERS },
-      ships: Array.isArray(localCache.ships) && localCache.ships.length ? localCache.ships : ["باخرة 3", "باخرة 4"],
-      warehouses: Array.isArray(localCache.warehouses) && localCache.warehouses.length
-        ? localCache.warehouses.map(normalizeWh)
-        : ["الجامع", "العمر", "فرزات", "دوار الصخرة"],
-      incoming: (localCache.incoming || []).map(x => ({ ...x, warehouse: normalizeWh(x.warehouse) })),
-      outgoing: (localCache.outgoing || []).map(x => ({ ...x, warehouse: normalizeWh(x.warehouse) })),
-      workshops: (localCache.workshops || []).map(x => ({ ...x, warehouse: normalizeWh(x.warehouse), workshop: normalizeWorkshop(x.workshop) }))
-    };
+      const ships = pickKey("ships", ["باخرة 3", "باخرة 4"]);
+      const warehouses = pickKey("warehouses", ["الجامع", "العمر", "فرزات", "دوار الصخرة"]);
+      const users = pickKey("users", { ...DEFAULT_USERS });
+      const incoming = pickKey("incoming", []);
+      const outgoing = pickKey("outgoing", []);
+      const workshops = pickKey("workshops", []);
+
+      return {
+        users: users && typeof users === "object" ? users : { ...DEFAULT_USERS },
+        ships: Array.isArray(ships) && ships.length ? ships : ["باخرة 3", "باخرة 4"],
+        warehouses: Array.isArray(warehouses) && warehouses.length ? warehouses.map(normalizeWh) : ["الجامع", "العمر", "فرزات", "دوار الصخرة"],
+        incoming: (Array.isArray(incoming) ? incoming : []).map(x => ({ ...x, warehouse: normalizeWh(x.warehouse) })),
+        outgoing: (Array.isArray(outgoing) ? outgoing : []).map(x => ({ ...x, warehouse: normalizeWh(x.warehouse) })),
+        workshops: (Array.isArray(workshops) ? workshops : []).map(x => ({ ...x, warehouse: normalizeWh(x.warehouse), workshop: normalizeWorkshop(x.workshop) }))
+      };
+    }
+
+    window.ghState = loadInitialCache();
 
     function saveLocalBackup() {
-      localStorage.setItem("ghsh_local_data", JSON.stringify(window.ghState));
+      try {
+        const st = window.ghState || {};
+        localStorage.setItem("ghsh_local_data", JSON.stringify(st));
+        ["ships", "warehouses", "incoming", "outgoing", "workshops", "users"].forEach((k) => {
+          if (st[k] !== undefined) {
+            localStorage.setItem(`ghsh_local_${k}`, JSON.stringify(st[k]));
+          }
+        });
+      } catch (e) {
+        console.warn("saveLocalBackup error:", e);
+      }
     }
 
     function showFeedback(elId, msg, isWarn = false) {
@@ -1527,6 +1511,11 @@
     function fmt(n) { return Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
     function fmtInt(n) { return Math.round(n || 0).toLocaleString("en-US"); }
     function validateTenDigits(phone) { return /^[0-9]{10}$/.test(phone); }
+
+    function isAdminAdnan() {
+      return currentUser?.role === "admin" && String(currentUser?.name || "").trim() === "عدنان";
+    }
+    window.isAdminAdnan = isAdminAdnan;
 
     function canModifyMovements() {
       return currentUser?.role === "admin" || currentUser?.role === "operator";
@@ -1551,6 +1540,10 @@
       const pane = document.getElementById(tabId);
       if (pane) pane.classList.add("active");
       if (btnEl) btnEl.classList.add("active");
+      else {
+        const matchBtn = document.querySelector(`.bnav-item[data-target="${tabId}"]`);
+        if (matchBtn) matchBtn.classList.add("active");
+      }
       if (tabId === "tabHistory") renderHistoryList();
       if (tabId === "tabReports") renderReportsArea();
       if (tabId === "tabFilters") applyAdvancedFilters(false);
@@ -1639,6 +1632,15 @@
     function renderAuditWarnings() {
       const area = document.getElementById("auditWarningsArea");
       if (!area) return;
+
+      // تظهر للآدمن عدنان فقط
+      if (!isAdminAdnan()) {
+        area.style.display = "none";
+        area.innerHTML = "";
+        return;
+      }
+
+      area.style.display = "block";
       const st = window.ghState;
       const warnings = [];
 
@@ -1672,9 +1674,7 @@
       const invMap = {};
       st.outgoing.forEach(o => {
         const inv = String(o.invoice || "").trim();
-        if (inv && inv !== "-") {
-          invMap[inv] = (invMap[inv] || 0) + 1;
-        }
+        if (inv && inv !== "-") invMap[inv] = (invMap[inv] || 0) + 1;
       });
       Object.entries(invMap).forEach(([inv, cnt]) => {
         if (cnt > 1) {
@@ -1861,7 +1861,7 @@
 
     function formatOutgoingWhatsAppText(item) {
       const bagsCount = fmtInt(item.bags || (Number(item.tons || 0) * 20));
-      const lines = [
+      return [
         `📦 *حركة صادر — مستودعات حسياء (GH.SH)*`,
         `• الكمية: *${fmt(item.tons)} طن* (${bagsCount} كيس × 50 كغ)`,
         `• المستودع: مستودع ${normalizeWh(item.warehouse || "-")}`,
@@ -1870,47 +1870,32 @@
         `• السائق: ${item.driver || "-"} (${item.driverPhone || "-"})`,
         `• رقم السيارة: ${item.plate || "-"}`,
         `• التاريخ والوقت: ${item.date || "-"} | ${item.time || "-"}`
-      ];
-      return lines.join("\n");
+      ].join("\n");
     }
 
     window.sendOutgoingToWhatsApp = (item) => {
-      if (!canSendWhatsApp()) {
-        return alert("إرسال بيانات الصادر إلى واتساب متاح لعدنان وعبد الرحمن فقط.");
-      }
+      if (!canSendWhatsApp()) return alert("إرسال بيانات الصادر إلى واتساب متاح لعدنان وعبد الرحمن فقط.");
       const msg = formatOutgoingWhatsAppText(item);
       if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
         navigator.clipboard.writeText(msg).catch(() => {});
       }
-      const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
-      window.open(waUrl, "_blank", "noopener,noreferrer");
+      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
     };
 
     function buildRecordCardHtml(item) {
       const allowEditDelete = canModifyMovements();
       const allowWa = canSendWhatsApp();
       const createdBy = item.by || "عدنان";
-      const editedInfo = item.updatedBy
-        ? `آخر تعديل بواسطة: ${item.updatedBy}${item.updatedAt ? ` (${item.updatedAt})` : ""}`
-        : "";
+      const editedInfo = item.updatedBy ? `آخر تعديل بواسطة: ${item.updatedBy}${item.updatedAt ? ` (${item.updatedAt})` : ""}` : "";
 
       if (item.type === "outgoing") {
         const safeJson = JSON.stringify(item).replace(/'/g, "&apos;");
         return `
           <div class="log-card">
-            <div class="log-top">
-              <span class="badge badge-out">[صادر]</span>
-              <span>${item.date || ""} | ${item.time || ""}</span>
-            </div>
+            <div class="log-top"><span class="badge badge-out">[صادر]</span><span>${item.date || ""} | ${item.time || ""}</span></div>
             <div class="log-title">فاتورة #${item.invoice || "-"} — ${item.client || "-"} (${item.dest || "-"})</div>
-            <div class="log-meta">
-              الكمية: <b>${fmt(item.tons)} طن</b> (${fmtInt(item.tons * 20)} كيس) | مستودع ${normalizeWh(item.warehouse)} — ${item.ship}<br>
-              السائق: ${item.driver || "-"} ${item.driverPhone ? `(${item.driverPhone})` : ""} | السيارة: ${item.plate || "-"}
-            </div>
-            <div class="log-audit">
-              <span>بواسطة: ${createdBy}</span>
-              <span>${editedInfo}</span>
-            </div>
+            <div class="log-meta">الكمية: <b>${fmt(item.tons)} طن</b> (${fmtInt(item.tons * 20)} كيس) | مستودع ${normalizeWh(item.warehouse)} — ${item.ship}<br>السائق: ${item.driver || "-"} ${item.driverPhone ? `(${item.driverPhone})` : ""} | السيارة: ${item.plate || "-"}</div>
+            <div class="log-audit"><span>بواسطة: ${createdBy}</span><span>${editedInfo}</span></div>
             <div class="log-actions">
               <button type="button" class="btn-sm btn-inv" onclick='openInvoice(${safeJson})'>إصدار فاتورة</button>
               ${allowWa ? `<button type="button" class="btn-sm btn-wa" onclick='sendOutgoingToWhatsApp(${safeJson})'>واتساب</button>` : ""}
@@ -1922,18 +1907,10 @@
       } else if (item.type === "incoming") {
         return `
           <div class="log-card">
-            <div class="log-top">
-              <span class="badge badge-in">[وارد دكمة]</span>
-              <span>${item.date || ""} | ${item.time || ""}</span>
-            </div>
+            <div class="log-top"><span class="badge badge-in">[وارد دكمة]</span><span>${item.date || ""} | ${item.time || ""}</span></div>
             <div class="log-title">وارد من ${item.ship} (${item.origin || "من اللاذقية"}) — مستودع ${normalizeWh(item.warehouse)}</div>
-            <div class="log-meta">
-              الكمية: <b>${fmt(item.tons)} طن</b> | السائق: ${item.driver || "-"} ${item.driverPhone ? `(${item.driverPhone})` : ""} | السيارة: ${item.plate || "-"}
-            </div>
-            <div class="log-audit">
-              <span>بواسطة: ${createdBy}</span>
-              <span>${editedInfo}</span>
-            </div>
+            <div class="log-meta">الكمية: <b>${fmt(item.tons)} طن</b> | السائق: ${item.driver || "-"} ${item.driverPhone ? `(${item.driverPhone})` : ""} | السيارة: ${item.plate || "-"}</div>
+            <div class="log-audit"><span>بواسطة: ${createdBy}</span><span>${editedInfo}</span></div>
             <div class="log-actions">
               ${allowEditDelete ? `<button type="button" class="btn-sm btn-edit" onclick="openEditRecord('incoming','${item.id}')">تعديل</button>` : ""}
               ${allowEditDelete ? `<button type="button" class="btn-sm btn-danger-sm" onclick="deleteRecord('incoming','${item.id}')">حذف</button>` : ""}
@@ -1943,16 +1920,10 @@
       } else {
         return `
           <div class="log-card">
-            <div class="log-top">
-              <span class="badge badge-ws">[تعبئة]</span>
-              <span>${item.date || ""} | ${item.time || ""}</span>
-            </div>
+            <div class="log-top"><span class="badge badge-ws">[تعبئة]</span><span>${item.date || ""} | ${item.time || ""}</span></div>
             <div class="log-title">${normalizeWorkshop(item.workshop)} — مستودع ${normalizeWh(item.warehouse)} (${item.ship || ""})</div>
             <div class="log-meta">الكمية المعبأة: <b>${fmtInt(item.bags || item.tons * 20)} كيس</b> (${fmt(item.tons)} طن)</div>
-            <div class="log-audit">
-              <span>بواسطة: ${createdBy}</span>
-              <span>${editedInfo}</span>
-            </div>
+            <div class="log-audit"><span>بواسطة: ${createdBy}</span><span>${editedInfo}</span></div>
             <div class="log-actions">
               ${allowEditDelete ? `<button type="button" class="btn-sm btn-edit" onclick="openEditRecord('workshops','${item.id}')">تعديل</button>` : ""}
               ${allowEditDelete ? `<button type="button" class="btn-sm btn-danger-sm" onclick="deleteRecord('workshops','${item.id}')">حذف</button>` : ""}
@@ -1971,9 +1942,7 @@
         let all = [...st.outgoing, ...st.incoming, ...st.workshops];
         all.sort(compareByNewestDate);
 
-        if (historyTypeFilter !== "all") {
-          all = all.filter(x => x.type === historyTypeFilter);
-        }
+        if (historyTypeFilter !== "all") all = all.filter(x => x.type === historyTypeFilter);
         if (q) {
           all = all.filter(x =>
             (x.invoice || "").toLowerCase().includes(q) ||
@@ -1990,7 +1959,7 @@
 
         const slice = all.slice(0, 120);
         const noteHtml = all.length > 120
-          ? `<div style="text-align:center; font-size:12px; color:#525c57; margin-bottom:8px; font-weight:700;">يتم عرض أحدث 120 حركة من أصل ${all.length} حركة (استخدم البحث أو الفلاتر لتضييق النتائج)</div>`
+          ? `<div style="text-align:center; font-size:12px; color:#525c57; margin-bottom:8px; font-weight:700;">يتم عرض أحدث 120 حركة من أصل ${all.length} حركة</div>`
           : "";
         listEl.innerHTML = noteHtml + (slice.map(buildRecordCardHtml).join("") || `<div style="text-align:center; color:#6b7280; padding:20px;">لا توجد حركات مسجلة حالياً</div>`);
       } catch (e) {
@@ -2002,7 +1971,6 @@
       const st = window.ghState;
       const allShips = Array.from(document.querySelectorAll(".f-ship-cb")).map(c => c.value);
       const checkedShips = Array.from(document.querySelectorAll(".f-ship-cb:checked")).map(c => c.value);
-
       const allWh = Array.from(document.querySelectorAll(".f-wh-cb")).map(c => normalizeWh(c.value));
       const checkedWh = Array.from(document.querySelectorAll(".f-wh-cb:checked")).map(c => normalizeWh(c.value));
 
@@ -2012,33 +1980,18 @@
       const sTxt = (document.getElementById("filterSearchText")?.value || "").trim().toLowerCase();
 
       let list = [...st.outgoing, ...st.incoming, ...st.workshops];
-
-      if (advFilterType !== "all") {
-        list = list.filter(x => x.type === advFilterType);
-      }
-
+      if (advFilterType !== "all") list = list.filter(x => x.type === advFilterType);
       if (allShips.length > 0) {
         if (checkedShips.length === 0) return [];
         list = list.filter(x => !x.ship || checkedShips.includes(x.ship));
       }
-
       if (allWh.length > 0) {
         if (checkedWh.length === 0) return [];
         list = list.filter(x => !x.warehouse || checkedWh.includes(normalizeWh(x.warehouse)));
       }
-
-      if (wsSel !== "all") {
-        list = list.filter(x => x.type === "workshop" && normalizeWorkshop(x.workshop) === wsSel);
-      }
-
-      if (dFrom) {
-        list = list.filter(x => (x.date || "") >= dFrom);
-      }
-
-      if (dTo) {
-        list = list.filter(x => (x.date || "") <= dTo);
-      }
-
+      if (wsSel !== "all") list = list.filter(x => x.type === "workshop" && normalizeWorkshop(x.workshop) === wsSel);
+      if (dFrom) list = list.filter(x => (x.date || "") >= dFrom);
+      if (dTo) list = list.filter(x => (x.date || "") <= dTo);
       if (sTxt) {
         list = list.filter(x =>
           String(x.invoice || "").toLowerCase().includes(sTxt) ||
@@ -2050,7 +2003,6 @@
           String(x.workshop || "").toLowerCase().includes(sTxt)
         );
       }
-
       list.sort(compareByNewestDate);
       return list;
     }
@@ -2060,7 +2012,6 @@
         if (openList) showFilterResultsList = true;
         const list = getFilteredRecordsList();
         const sumT = list.reduce((a, b) => a + (Number(b.tons) || 0), 0);
-
         const cntEl = document.getElementById("filterCountText");
         const totEl = document.getElementById("filterTotalText");
         if (cntEl) cntEl.textContent = `تم العثور على ${list.length} حركة تطابق الفلاتر`;
@@ -2073,9 +2024,7 @@
           if (showFilterResultsList) {
             resCard.style.display = "block";
             const shown = list.slice(0, 60);
-            if (resHint) {
-              resHint.textContent = list.length > 60 ? `عرض ${shown.length} من ${list.length}` : `${list.length} حركة`;
-            }
+            if (resHint) resHint.textContent = list.length > 60 ? `عرض ${shown.length} من ${list.length}` : `${list.length} حركة`;
             resList.innerHTML = shown.map(buildRecordCardHtml).join("") || `<div style="text-align:center; color:#6b7280; padding:16px;">لا توجد حركات مطابقة للفلاتر المختارة</div>`;
           } else {
             resCard.style.display = "none";
@@ -2101,48 +2050,30 @@
     window.renderAccountLists = () => {
       const st = window.ghState;
       const adminOnly = isFullAdmin();
-
       const uEl = document.getElementById("usersManageList");
       if (uEl) {
         uEl.innerHTML = Object.entries(st.users).map(([uname, uobj]) => `
           <div class="manage-row">
             <div><b>${uname}</b> <small style="color:#6b7280;">— ${uobj.label}</small></div>
-            ${adminOnly ? `
-              <div style="display:flex; gap:5px;">
-                <button type="button" class="btn-sm btn-edit" onclick="openUserModal('${uname}')">تعديل</button>
-                <button type="button" class="btn-sm btn-danger-sm" onclick="removeUser('${uname}')">إزالة</button>
-              </div>
-            ` : ""}
+            ${adminOnly ? `<div style="display:flex; gap:5px;"><button type="button" class="btn-sm btn-edit" onclick="openUserModal('${uname}')">تعديل</button><button type="button" class="btn-sm btn-danger-sm" onclick="removeUser('${uname}')">إزالة</button></div>` : ""}
           </div>
         `).join("");
       }
-
       const sEl = document.getElementById("shipsAdminList");
       if (sEl) {
         sEl.innerHTML = st.ships.map(s => `
           <div class="manage-row">
             <div><b>${s}</b></div>
-            ${adminOnly ? `
-              <div style="display:flex; gap:5px;">
-                <button type="button" class="btn-sm btn-edit" onclick="editShipName('${s}')">تعديل</button>
-                <button type="button" class="btn-sm btn-danger-sm" onclick="deleteShip('${s}')">حذف</button>
-              </div>
-            ` : ""}
+            ${adminOnly ? `<div style="display:flex; gap:5px;"><button type="button" class="btn-sm btn-edit" onclick="editShipName('${s}')">تعديل</button><button type="button" class="btn-sm btn-danger-sm" onclick="deleteShip('${s}')">حذف</button></div>` : ""}
           </div>
         `).join("");
       }
-
       const wEl = document.getElementById("warehousesAdminList");
       if (wEl) {
         wEl.innerHTML = st.warehouses.map(w => `
           <div class="manage-row">
             <div><b>مستودع ${w}</b></div>
-            ${adminOnly ? `
-              <div style="display:flex; gap:5px;">
-                <button type="button" class="btn-sm btn-edit" onclick="editWarehouseName('${w}')">تعديل</button>
-                <button type="button" class="btn-sm btn-danger-sm" onclick="deleteWarehouse('${w}')">حذف</button>
-              </div>
-            ` : ""}
+            ${adminOnly ? `<div style="display:flex; gap:5px;"><button type="button" class="btn-sm btn-edit" onclick="editWarehouseName('${w}')">تعديل</button><button type="button" class="btn-sm btn-danger-sm" onclick="deleteWarehouse('${w}')">حذف</button></div>` : ""}
           </div>
         `).join("");
       }
@@ -2172,12 +2103,9 @@
       if (fShipsBox) {
         fShipsBox.innerHTML = shipsList.map(s => {
           const prev = prevCheckedShips.find(p => p.val === s);
-          const isChecked = prev ? prev.checked : true;
-          return `<label class="check-pill"><input type="checkbox" value="${s}" class="f-ship-cb" ${isChecked ? "checked" : ""} /><span>${s}</span></label>`;
+          return `<label class="check-pill"><input type="checkbox" value="${s}" class="f-ship-cb" ${prev ? (prev.checked ? "checked" : "") : "checked"} /><span>${s}</span></label>`;
         }).join("");
-        fShipsBox.querySelectorAll(".f-ship-cb").forEach(cb => {
-          cb.addEventListener("change", () => applyAdvancedFilters(false));
-        });
+        fShipsBox.querySelectorAll(".f-ship-cb").forEach(cb => cb.addEventListener("change", () => applyAdvancedFilters(false)));
       }
 
       const prevCheckedWh = Array.from(document.querySelectorAll(".f-wh-cb")).map(c => ({ val: c.value, checked: c.checked }));
@@ -2185,12 +2113,9 @@
       if (fWhBox) {
         fWhBox.innerHTML = whList.map(w => {
           const prev = prevCheckedWh.find(p => p.val === w);
-          const isChecked = prev ? prev.checked : true;
-          return `<label class="check-pill"><input type="checkbox" value="${w}" class="f-wh-cb" ${isChecked ? "checked" : ""} /><span>${w}</span></label>`;
+          return `<label class="check-pill"><input type="checkbox" value="${w}" class="f-wh-cb" ${prev ? (prev.checked ? "checked" : "") : "checked"} /><span>${w}</span></label>`;
         }).join("");
-        fWhBox.querySelectorAll(".f-wh-cb").forEach(cb => {
-          cb.addEventListener("change", () => applyAdvancedFilters(false));
-        });
+        fWhBox.querySelectorAll(".f-wh-cb").forEach(cb => cb.addEventListener("change", () => applyAdvancedFilters(false)));
       }
 
       updateDriverAutocomplete();
@@ -2202,14 +2127,10 @@
     };
 
     function persistAndRenderRecord(colName, stateKey, typeName, payload, btnEl, feedbackId, onDone) {
-      if (!canModifyMovements()) {
-        return showFeedback(feedbackId, "⚠️ صلاحية المراقب لا تسمح بتسجيل الحركات.", true);
-      }
+      if (!canModifyMovements()) return showFeedback(feedbackId, "⚠️ صلاحية المراقب لا تسمح بتسجيل الحركات.", true);
       const origText = btnEl.textContent;
       const tempId = "local_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
-      const recordObj = { id: tempId, type: typeName, ...payload };
-
-      window.ghState[stateKey].unshift(recordObj);
+      window.ghState[stateKey].unshift({ id: tempId, type: typeName, ...payload });
       saveLocalBackup();
       renderAllUI();
       if (typeof onDone === "function") onDone();
@@ -2245,7 +2166,6 @@
       const driverPhone = document.getElementById("outDriverPhone").value.trim();
       const dest = document.getElementById("outDest").value.trim();
       const plate = document.getElementById("outPlate").value.trim();
-
       if (!tons || tons <= 0) return showFeedback("outSaveFeedback", "⚠️ يرجى إدخال الكمية بالطن.", true);
       if (!dest) return showFeedback("outSaveFeedback", "⚠️ يرجى إدخال الوجهة / المحافظة.", true);
       if (!driver) return showFeedback("outSaveFeedback", "⚠️ يرجى إدخال اسم السائق.", true);
@@ -2253,7 +2173,6 @@
       if (!plate) return showFeedback("outSaveFeedback", "⚠️ يرجى إدخال رقم السيارة.", true);
 
       const st = window.ghState;
-      const btn = document.getElementById("btnSaveOutgoing");
       const data = {
         ship: document.getElementById("outShip").value || st.ships[0] || "باخرة 3",
         warehouse: normalizeWh(document.getElementById("outWarehouse").value || st.warehouses[0] || "الجامع"),
@@ -2272,12 +2191,10 @@
         ts: Date.now()
       };
 
-      persistAndRenderRecord("outgoing", "outgoing", "outgoing", data, btn, "outSaveFeedback", () => {
-        const keepShip = data.ship;
-        const keepWh = data.warehouse;
+      persistAndRenderRecord("outgoing", "outgoing", "outgoing", data, document.getElementById("btnSaveOutgoing"), "outSaveFeedback", () => {
         document.getElementById("outgoingForm").reset();
-        document.getElementById("outShip").value = keepShip;
-        document.getElementById("outWarehouse").value = keepWh;
+        document.getElementById("outShip").value = data.ship;
+        document.getElementById("outWarehouse").value = data.warehouse;
         document.getElementById("outDate").value = todayStr;
         document.getElementById("outBagHint").textContent = "0 كيس × 50 كغ";
         checkDuplicateInvoiceHint();
@@ -2291,7 +2208,6 @@
       const driverPhone = document.getElementById("inDriverPhone").value.trim();
       const origin = document.getElementById("inOrigin").value;
       const plate = document.getElementById("inPlate").value.trim();
-
       if (!tons || tons <= 0) return showFeedback("inSaveFeedback", "⚠️ يرجى إدخال الكمية الواردة بالطن.", true);
       if (!origin) return showFeedback("inSaveFeedback", "⚠️ يرجى اختيار الوجهة.", true);
       if (!driver) return showFeedback("inSaveFeedback", "⚠️ يرجى إدخال اسم السائق.", true);
@@ -2299,7 +2215,6 @@
       if (!plate) return showFeedback("inSaveFeedback", "⚠️ يرجى إدخال رقم السيارة.", true);
 
       const st = window.ghState;
-      const btn = document.getElementById("btnSaveIncoming");
       const data = {
         ship: document.getElementById("inShip").value || st.ships[0] || "باخرة 3",
         warehouse: normalizeWh(document.getElementById("inWarehouse").value || st.warehouses[0] || "الجامع"),
@@ -2316,12 +2231,10 @@
         ts: Date.now()
       };
 
-      persistAndRenderRecord("incoming", "incoming", "incoming", data, btn, "inSaveFeedback", () => {
-        const keepShip = data.ship;
-        const keepWh = data.warehouse;
+      persistAndRenderRecord("incoming", "incoming", "incoming", data, document.getElementById("btnSaveIncoming"), "inSaveFeedback", () => {
         document.getElementById("incomingForm").reset();
-        document.getElementById("inShip").value = keepShip;
-        document.getElementById("inWarehouse").value = keepWh;
+        document.getElementById("inShip").value = data.ship;
+        document.getElementById("inWarehouse").value = data.warehouse;
         document.getElementById("inDate").value = todayStr;
         document.getElementById("inBagHint").textContent = "0 كيس × 50 كغ";
       });
@@ -2333,21 +2246,19 @@
       if (!bags || bags <= 0) return showFeedback("wsSaveFeedback", "⚠️ يرجى إدخال الكمية المعبأة بالكيس.", true);
 
       const st = window.ghState;
-      const btn = document.getElementById("btnSaveWorkshop");
-      const tons = Number((bags / 20).toFixed(3));
       const data = {
         workshop: normalizeWorkshop(document.getElementById("wsName").value),
         warehouse: normalizeWh(document.getElementById("wsWarehouse").value || st.warehouses[0] || "الجامع"),
         ship: document.getElementById("wsShip").value || st.ships[0] || "باخرة 3",
         bags,
-        tons,
+        tons: Number((bags / 20).toFixed(3)),
         date: document.getElementById("wsDate").value || todayStr,
         time: new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }),
         by: currentUser?.name || "عدنان",
         ts: Date.now()
       };
 
-      persistAndRenderRecord("workshops", "workshops", "workshop", data, btn, "wsSaveFeedback", () => {
+      persistAndRenderRecord("workshops", "workshops", "workshop", data, document.getElementById("btnSaveWorkshop"), "wsSaveFeedback", () => {
         document.getElementById("wsBagsInput").value = "";
         document.getElementById("wsTonHint").textContent = "تعادل: 0.00 طن";
       });
@@ -2393,7 +2304,7 @@
           await window.syncSettingToCloud("users_map", { users: updatedUsers });
           showFeedback("usersSyncFeedback", `✅ تم حفظ بيانات (${newName}) ومزامنة كلمة المرور سحابياً بنجاح.`, false);
         } catch (err) {
-          showFeedback("usersSyncFeedback", `⚠️ تم الحفظ على هذا الهاتف فقط، وتعذرت المزامنة السحابية: (${err?.code || err?.message || "خطأ اتصال"})`, true);
+          showFeedback("usersSyncFeedback", `⚠️ تم الحفظ على هذا الهاتف فقط، وتعذرت المزامنة السحابية.`, true);
         }
       }
     };
@@ -2425,11 +2336,8 @@
       if (!name || st.ships.includes(name)) return;
       st.ships = [...st.ships, name];
       document.getElementById("newShipName").value = "";
-      saveLocalBackup();
-      renderAllUI();
-      if (typeof window.syncSettingToCloud === "function") {
-        window.syncSettingToCloud("ships_list", { list: st.ships }).catch(() => {});
-      }
+      saveLocalBackup(); renderAllUI();
+      if (typeof window.syncSettingToCloud === "function") window.syncSettingToCloud("ships_list", { list: st.ships }).catch(() => {});
     };
 
     window.editShipName = (oldName) => {
@@ -2438,11 +2346,8 @@
       const newName = prompt("أدخل الاسم الجديد للباخرة:", oldName);
       if (!newName || !newName.trim() || newName.trim() === oldName) return;
       st.ships = st.ships.map(s => s === oldName ? newName.trim() : s);
-      saveLocalBackup();
-      renderAllUI();
-      if (typeof window.syncSettingToCloud === "function") {
-        window.syncSettingToCloud("ships_list", { list: st.ships }).catch(() => {});
-      }
+      saveLocalBackup(); renderAllUI();
+      if (typeof window.syncSettingToCloud === "function") window.syncSettingToCloud("ships_list", { list: st.ships }).catch(() => {});
     };
 
     window.deleteShip = (name) => {
@@ -2450,11 +2355,8 @@
       const st = window.ghState;
       if (!confirm(`حذف (${name})؟`)) return;
       st.ships = st.ships.filter(s => s !== name);
-      saveLocalBackup();
-      renderAllUI();
-      if (typeof window.syncSettingToCloud === "function") {
-        window.syncSettingToCloud("ships_list", { list: st.ships }).catch(() => {});
-      }
+      saveLocalBackup(); renderAllUI();
+      if (typeof window.syncSettingToCloud === "function") window.syncSettingToCloud("ships_list", { list: st.ships }).catch(() => {});
     };
 
     window.handleAddWarehouse = () => {
@@ -2464,11 +2366,8 @@
       if (!name || st.warehouses.includes(name)) return;
       st.warehouses = [...st.warehouses, name];
       document.getElementById("newWarehouseName").value = "";
-      saveLocalBackup();
-      renderAllUI();
-      if (typeof window.syncSettingToCloud === "function") {
-        window.syncSettingToCloud("warehouses_list", { list: st.warehouses }).catch(() => {});
-      }
+      saveLocalBackup(); renderAllUI();
+      if (typeof window.syncSettingToCloud === "function") window.syncSettingToCloud("warehouses_list", { list: st.warehouses }).catch(() => {});
     };
 
     window.editWarehouseName = (oldName) => {
@@ -2479,11 +2378,8 @@
       const cleanName = normalizeWh(newName.trim());
       if (cleanName === oldName) return;
       st.warehouses = st.warehouses.map(w => w === oldName ? cleanName : w);
-      saveLocalBackup();
-      renderAllUI();
-      if (typeof window.syncSettingToCloud === "function") {
-        window.syncSettingToCloud("warehouses_list", { list: st.warehouses }).catch(() => {});
-      }
+      saveLocalBackup(); renderAllUI();
+      if (typeof window.syncSettingToCloud === "function") window.syncSettingToCloud("warehouses_list", { list: st.warehouses }).catch(() => {});
     };
 
     window.deleteWarehouse = (name) => {
@@ -2491,11 +2387,8 @@
       const st = window.ghState;
       if (!confirm(`حذف مستودع (${name})؟`)) return;
       st.warehouses = st.warehouses.filter(w => w !== name);
-      saveLocalBackup();
-      renderAllUI();
-      if (typeof window.syncSettingToCloud === "function") {
-        window.syncSettingToCloud("warehouses_list", { list: st.warehouses }).catch(() => {});
-      }
+      saveLocalBackup(); renderAllUI();
+      if (typeof window.syncSettingToCloud === "function") window.syncSettingToCloud("warehouses_list", { list: st.warehouses }).catch(() => {});
     };
 
     window.deleteRecord = (col, id) => {
@@ -2503,9 +2396,8 @@
       if (!confirm("تأكيد حذف هذه الحركة نهائياً؟")) return;
       const key = col === "outgoing" ? "outgoing" : col === "incoming" ? "incoming" : "workshops";
       window.ghState[key] = window.ghState[key].filter(x => x.id !== id);
-      saveLocalBackup();
-      renderAllUI();
-      if (!id.startsWith("local_") && typeof window.deleteRecordFromCloud === "function") {
+      saveLocalBackup(); renderAllUI();
+      if (!String(id).startsWith("local_") && typeof window.deleteRecordFromCloud === "function") {
         window.deleteRecordFromCloud(col, id).catch(() => {});
       }
     };
@@ -2581,72 +2473,47 @@
           invoice: document.getElementById("edInv").value.trim() || "-",
           client: document.getElementById("edClient").value.trim() || "-",
           dest: document.getElementById("edDest").value.trim(),
-          tons,
-          bags: Math.round(tons * 20),
-          driver: document.getElementById("edDriver").value.trim(),
-          driverPhone: phone,
+          tons, bags: Math.round(tons * 20),
+          driver: document.getElementById("edDriver").value.trim(), driverPhone: phone,
           plate: document.getElementById("edPlate").value.trim(),
-          updatedBy: editorName,
-          updatedAt: `${todayStr} ${nowTime}`
+          updatedBy: editorName, updatedAt: `${todayStr} ${nowTime}`
         };
         const idx = st.outgoing.findIndex(x => x.id === id);
         if (idx !== -1) st.outgoing[idx] = { ...st.outgoing[idx], ...upd };
         saveLocalBackup(); renderAllUI(); closeModal("editRecordModal");
-        if (!id.startsWith("local_") && typeof window.updateRecordInCloud === "function") {
-          window.updateRecordInCloud("outgoing", id, upd).catch(() => {});
-        }
+        if (!String(id).startsWith("local_") && typeof window.updateRecordInCloud === "function") window.updateRecordInCloud("outgoing", id, upd).catch(() => {});
       } else if (col === "incoming") {
         const phone = document.getElementById("edPhone").value.trim();
         if (!validateTenDigits(phone)) return alert("هاتف السائق يجب أن يتكون من 10 أرقام حصراً.");
         const tons = parseFloat(document.getElementById("edTons").value);
         const upd = {
-          origin: document.getElementById("edOrigin").value,
-          tons,
-          bags: Math.round(tons * 20),
-          driver: document.getElementById("edDriver").value.trim(),
-          driverPhone: phone,
+          origin: document.getElementById("edOrigin").value, tons, bags: Math.round(tons * 20),
+          driver: document.getElementById("edDriver").value.trim(), driverPhone: phone,
           plate: document.getElementById("edPlate").value.trim(),
-          updatedBy: editorName,
-          updatedAt: `${todayStr} ${nowTime}`
+          updatedBy: editorName, updatedAt: `${todayStr} ${nowTime}`
         };
         const idx = st.incoming.findIndex(x => x.id === id);
         if (idx !== -1) st.incoming[idx] = { ...st.incoming[idx], ...upd };
         saveLocalBackup(); renderAllUI(); closeModal("editRecordModal");
-        if (!id.startsWith("local_") && typeof window.updateRecordInCloud === "function") {
-          window.updateRecordInCloud("incoming", id, upd).catch(() => {});
-        }
+        if (!String(id).startsWith("local_") && typeof window.updateRecordInCloud === "function") window.updateRecordInCloud("incoming", id, upd).catch(() => {});
       } else {
         const bags = parseInt(document.getElementById("edBags").value, 10);
-        const upd = {
-          bags,
-          tons: Number((bags / 20).toFixed(3)),
-          updatedBy: editorName,
-          updatedAt: `${todayStr} ${nowTime}`
-        };
+        const upd = { bags, tons: Number((bags / 20).toFixed(3)), updatedBy: editorName, updatedAt: `${todayStr} ${nowTime}` };
         const idx = st.workshops.findIndex(x => x.id === id);
         if (idx !== -1) st.workshops[idx] = { ...st.workshops[idx], ...upd };
         saveLocalBackup(); renderAllUI(); closeModal("editRecordModal");
-        if (!id.startsWith("local_") && typeof window.updateRecordInCloud === "function") {
-          window.updateRecordInCloud("workshops", id, upd).catch(() => {});
-        }
+        if (!String(id).startsWith("local_") && typeof window.updateRecordInCloud === "function") window.updateRecordInCloud("workshops", id, upd).catch(() => {});
       }
     };
 
     window.saveInvoiceAsImage = async () => {
       const paper = document.getElementById("invoicePaperTarget");
       const btn = document.getElementById("btnDoPrint");
-      if (!paper || typeof html2canvas !== "function") {
-        return alert("تعذر تحميل أداة حفظ الصور حالياً.");
-      }
+      if (!paper || typeof html2canvas !== "function") return alert("تعذر تحميل أداة حفظ الصور حالياً.");
       const origTxt = btn.textContent;
-      btn.disabled = true;
-      btn.textContent = "جاري حفظ الصورة...";
+      btn.disabled = true; btn.textContent = "جاري حفظ الصورة...";
       try {
-        const canvas = await html2canvas(paper, {
-          scale: 2,
-          useCORS: true,
-          backgroundColor: "#f4f7f4"
-        });
+        const canvas = await html2canvas(paper, { scale: 2, useCORS: true, backgroundColor: "#f4f7f4" });
         const link = document.createElement("a");
         link.download = `${activeInvoiceFilename}.png`;
         link.href = canvas.toDataURL("image/png");
@@ -2654,8 +2521,7 @@
       } catch (e) {
         alert("تعذر حفظ الصورة تلقائياً، يمكنك التقاط صورة للشاشة.");
       } finally {
-        btn.disabled = false;
-        btn.textContent = origTxt;
+        btn.disabled = false; btn.textContent = origTxt;
       }
     };
 
@@ -2664,7 +2530,6 @@
       const formattedDate = (item.date || todayStr).replace(/-/g, "/");
       const timeStr = item.time || "13:00";
       activeInvoiceFilename = `فاتورة_مبيع_${invNum}`;
-
       const notesLines = [
         item.dest ? `الوجهة: ${item.dest}` : "",
         item.driver ? `السائق: ${item.driver}` : "",
@@ -2672,9 +2537,7 @@
       ].filter(Boolean).join("<br>");
 
       const modal = document.getElementById("printModal");
-      const box = modal.querySelector(".modal-box");
-      box.classList.add("invoice-wide");
-
+      modal.querySelector(".modal-box").classList.add("invoice-wide");
       const actionBtn = document.getElementById("btnDoPrint");
       actionBtn.textContent = "حفظ الفاتورة كصورة";
       actionBtn.onclick = saveInvoiceAsImage;
@@ -2682,7 +2545,6 @@
       document.getElementById("printModalContent").innerHTML = `
         <div class="gh-invoice-paper" id="invoicePaperTarget">
           <img src="logo.png" class="gh-inv-watermark" alt="" onerror="this.style.display='none'" />
-
           <div class="gh-inv-top">
             <div class="gh-inv-ar">
               <h2>شركة غربال الشام</h2>
@@ -2690,70 +2552,37 @@
               <div class="pill-green">لتجارة المحاصيل الزراعية و الأسمدة</div>
               <div class="sub2">قبان أرضي / خدمة 24 ساعة</div>
             </div>
-            <div class="gh-inv-logo">
-              <img src="logo.png" alt="GH.SH" onerror="this.style.display='none'" />
-            </div>
-            <div class="gh-inv-en">
-              <div class="en-title">Ghrbal Alsham Company</div>
-              <div class="en-sub">GH.SH</div>
-            </div>
+            <div class="gh-inv-logo"><img src="logo.png" alt="GH.SH" onerror="this.style.display='none'" /></div>
+            <div class="gh-inv-en"><div class="en-title">Ghrbal Alsham Company</div><div class="en-sub">GH.SH</div></div>
           </div>
-
           <div class="gh-inv-meta">
             <div class="gh-inv-place-date">حسياء &nbsp;&nbsp; ${formattedDate} &nbsp;&nbsp; ${timeStr}</div>
             <div class="gh-inv-title-main">فاتورة مبيع رقم ${invNum}</div>
             <div style="width:90px;"></div>
           </div>
-
           <div class="gh-inv-client-row">
             <div class="gh-client-box">المطلوب من السيد ${item.client && item.client !== "-" ? item.client : "................"} المحترم</div>
             <div class="gh-ref-code">ف/م 1/${invNum}</div>
           </div>
-
           <table class="gh-inv-table">
-            <thead>
-              <tr>
-                <th style="width:36px;">#</th>
-                <th>نوع البضاعة</th>
-                <th>الصنف</th>
-                <th>الكمية</th>
-                <th>السعر الإفرادي</th>
-                <th>الإجمالي</th>
-                <th>ملاحظات</th>
-              </tr>
-            </thead>
+            <thead><tr><th style="width:36px;">#</th><th>نوع البضاعة</th><th>الصنف</th><th>الكمية</th><th>السعر الإفرادي</th><th>الإجمالي</th><th>ملاحظات</th></tr></thead>
             <tbody>
               <tr>
-                <td>01</td>
-                <td>سماد يوريا 46%</td>
-                <td>معبأ 50 كغ</td>
+                <td>01</td><td>سماد يوريا 46%</td><td>معبأ 50 كغ</td>
                 <td>${fmt(item.tons)} طن<br><small>(${fmtInt(item.bags || item.tons * 20)} كيس)</small></td>
-                <td></td>
-                <td></td>
-                <td style="font-size:11px; line-height:1.55;">${notesLines}</td>
+                <td></td><td></td><td style="font-size:11px; line-height:1.55;">${notesLines}</td>
               </tr>
-              <tr>
-                <td colspan="3" style="font-weight:800;">المجموع</td>
-                <td><b>${fmt(item.tons)} طن</b></td>
-                <td></td>
-                <td></td>
-                <td>دولار</td>
-              </tr>
+              <tr><td colspan="3" style="font-weight:800;">المجموع</td><td><b>${fmt(item.tons)} طن</b></td><td></td><td></td><td>دولار</td></tr>
             </tbody>
           </table>
-
           <div class="gh-inv-bottom-info">
             <div>ر.ض: 107030002674 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; س.ت: 2004172</div>
             <div>صفة البيع : من مستورد إلى تاجر الجملة</div>
             <div>أجور النقل وفق الأسعار المعتمدة لدى مكتب الدور</div>
           </div>
-
           <div class="gh-inv-green-footer">
-            <span>أوتستراد إدلب / باب الهوى شمال معرة مصرين بـ 2 كم</span>
-            <span>|</span>
-            <span class="ltr-phone">+963 933 969 610</span>
-            <span>-</span>
-            <span class="ltr-phone">+963 930 126 592</span>
+            <span>أوتستراد إدلب / باب الهوى شمال معرة مصرين بـ 2 كم</span><span>|</span>
+            <span class="ltr-phone">+963 933 969 610</span><span>-</span><span class="ltr-phone">+963 930 126 592</span>
           </div>
         </div>
       `;
@@ -2762,13 +2591,10 @@
 
     window.printElementPDF = (elId) => {
       const modal = document.getElementById("printModal");
-      const box = modal.querySelector(".modal-box");
-      box.classList.remove("invoice-wide");
-
+      modal.querySelector(".modal-box").classList.remove("invoice-wide");
       const actionBtn = document.getElementById("btnDoPrint");
       actionBtn.textContent = "طباعة / حفظ PDF";
       actionBtn.onclick = () => window.print();
-
       const clone = document.getElementById(elId).cloneNode(true);
       clone.querySelectorAll("button").forEach(b => b.remove());
       document.getElementById("printModalContent").innerHTML = `
@@ -2811,9 +2637,9 @@
       });
       const canEdit = role === "admin" || role === "operator";
       document.getElementById("viewerNotice").style.display = canEdit ? "none" : "block";
-      document.querySelectorAll(".record-form button").forEach(btn => {
-        btn.disabled = !canEdit;
-      });
+      document.querySelectorAll(".record-form button").forEach(btn => { btn.disabled = !canEdit; });
+      const auditArea = document.getElementById("auditWarningsArea");
+      if (auditArea && !isAdminAdnan()) auditArea.style.display = "none";
     }
 
     function enterApp(userObj) {
@@ -2824,9 +2650,7 @@
       document.getElementById("activeUserBadge").textContent = `${userObj.name} — ${userObj.label}`;
       applyPermissions(userObj.role);
       renderAllUI();
-      if (typeof window.initCloudSync === "function") {
-        window.initCloudSync();
-      }
+      if (typeof window.initCloudSync === "function") window.initCloudSync();
     }
 
     window.handleLogout = () => {
@@ -2868,13 +2692,11 @@
         const pass = document.getElementById("password").value;
         const remember = document.getElementById("rememberMe").checked;
 
-        if (typeof window.refreshUsersFromCloud === "function") {
+        if (navigator.onLine && typeof window.refreshUsersFromCloud === "function") {
           const origLabel = loginBtn.querySelector("span").textContent;
           loginBtn.disabled = true;
           loginBtn.querySelector("span").textContent = "جاري التحقق من الحساب...";
-          try {
-            await window.refreshUsersFromCloud();
-          } catch (_) {}
+          try { await window.refreshUsersFromCloud(); } catch (_) {}
           loginBtn.disabled = false;
           loginBtn.querySelector("span").textContent = origLabel;
         }
@@ -2913,13 +2735,8 @@
       });
 
       document.getElementById("outInvoice").addEventListener("input", checkDuplicateInvoiceHint);
-
-      document.getElementById("outDriverPhone").addEventListener("input", (e) => {
-        e.target.value = e.target.value.replace(/[^0-9]/g, "").slice(0, 10);
-      });
-      document.getElementById("inDriverPhone").addEventListener("input", (e) => {
-        e.target.value = e.target.value.replace(/[^0-9]/g, "").slice(0, 10);
-      });
+      document.getElementById("outDriverPhone").addEventListener("input", (e) => { e.target.value = e.target.value.replace(/[^0-9]/g, "").slice(0, 10); });
+      document.getElementById("inDriverPhone").addEventListener("input", (e) => { e.target.value = e.target.value.replace(/[^0-9]/g, "").slice(0, 10); });
 
       document.getElementById("btnSaveOutgoing").addEventListener("click", handleSaveOutgoing);
       document.getElementById("btnSaveIncoming").addEventListener("click", handleSaveIncoming);
@@ -2937,7 +2754,6 @@
       document.getElementById("filterDateFrom").addEventListener("change", () => applyAdvancedFilters(false));
       document.getElementById("filterDateTo").addEventListener("change", () => applyAdvancedFilters(false));
       document.getElementById("filterSearchText").addEventListener("input", () => applyAdvancedFilters(false));
-
       document.getElementById("btnApplyFilters").addEventListener("click", () => applyAdvancedFilters(true));
       document.getElementById("btnResetFilters").addEventListener("click", resetAdvancedFilters);
 
@@ -2963,29 +2779,19 @@
         const st = window.ghState;
         const totalNow = st.outgoing.length + st.incoming.length + st.workshops.length;
         if (totalNow === 0) return showFeedback("importStatusBox", "ℹ️ لا توجد حركات مسجلة لحذفها.", false);
-
-        if (!confirm(`تحذير: سيتم حذف جميع الحركات (${totalNow} حركة من الصادر والوارد والتعبئة) نهائياً من الجهاز ومن السحابة. هل أنت متأكد؟`)) return;
+        if (!confirm(`تحذير: سيتم حذف جميع الحركات (${totalNow} حركة) نهائياً. هل أنت متأكد؟`)) return;
 
         const btn = document.getElementById("btnClearAllMovements");
-        btn.disabled = true;
-        btn.textContent = "جاري حذف جميع الحركات...";
-
-        window.ghState.outgoing = [];
-        window.ghState.incoming = [];
-        window.ghState.workshops = [];
-        saveLocalBackup();
-        renderAllUI();
-
+        btn.disabled = true; btn.textContent = "جاري حذف جميع الحركات...";
+        window.ghState.outgoing = []; window.ghState.incoming = []; window.ghState.workshops = [];
+        saveLocalBackup(); renderAllUI();
         try {
-          if (typeof window.clearAllMovementsInCloud === "function") {
-            await window.clearAllMovementsInCloud();
-          }
+          if (typeof window.clearAllMovementsInCloud === "function") await window.clearAllMovementsInCloud();
           showFeedback("importStatusBox", "✅ تم حذف جميع الحركات بنجاح من النظام والسحابة.", false);
         } catch (err) {
-          showFeedback("importStatusBox", "⚠️ تم مسح الحركات محلياً، ويرجى التحقق من اتصال السحابة لحذف البقية.", true);
+          showFeedback("importStatusBox", "⚠️ تم مسح الحركات محلياً، ويرجى التحقق من اتصال السحابة.", true);
         } finally {
-          btn.disabled = false;
-          btn.textContent = "🗑️ حذف جميع الحركات دفعة واحدة (محلياً وسحابياً)";
+          btn.disabled = false; btn.textContent = "🗑️ حذف جميع الحركات دفعة واحدة (محلياً وسحابياً)";
         }
       });
 
@@ -3001,72 +2807,52 @@
             const dataBuf = new Uint8Array(evt.target.result);
             const wb = XLSX.read(dataBuf, { type: "array" });
             const st = window.ghState;
-            const defaultShip = st.ships[0] || "باخرة 3";
-            const detectedShip = detectShipFromFilename(file.name, defaultShip);
-            if (!st.ships.includes(detectedShip)) {
-              st.ships = [...st.ships, detectedShip];
-            }
+            const detectedShip = detectShipFromFilename(file.name, st.ships[0] || "باخرة 3");
+            if (!st.ships.includes(detectedShip)) st.ships = [...st.ships, detectedShip];
 
             let countOut = 0, countIn = 0, countWs = 0;
             const discoveredWh = new Set(st.warehouses);
 
             const findSheet = (candidates) => {
               for (const name of wb.SheetNames) {
-                const clean = name.trim();
-                if (candidates.some(c => clean.includes(c))) return wb.Sheets[name];
+                if (candidates.some(c => name.trim().includes(c))) return wb.Sheets[name];
               }
               return null;
             };
 
             const resolveWh = (row) => {
-              const directWh = pickField(row, ["اسم المستودع", "المستودع", "warehouse"])
-                || pickFieldContains(row, ["مستودع", "warehouse"]);
+              const directWh = pickField(row, ["اسم المستودع", "المستودع", "warehouse"]) || pickFieldContains(row, ["مستودع", "warehouse"]);
               if (directWh !== undefined) return normalizeWh(directWh);
-              const notesVal = pickField(row, ["ملاحظات", "ملاحظات.1", "notes"])
-                || pickFieldContains(row, ["ملاحظات", "notes"]);
-              if (notesVal !== undefined) {
-                const nStr = String(notesVal).trim();
-                if (nStr) return normalizeWh(nStr);
-              }
+              const notesVal = pickField(row, ["ملاحظات", "notes"]) || pickFieldContains(row, ["ملاحظات", "notes"]);
+              if (notesVal !== undefined && String(notesVal).trim()) return normalizeWh(notesVal);
               return normalizeWh(st.warehouses[0] || "الجامع");
             };
 
             const outSheet = findSheet(["الصادر", "صادر"]);
             if (outSheet) {
-              const rows = XLSX.utils.sheet_to_json(outSheet, { defval: "" });
-              for (const r of rows) {
-                const tons = parseNum(
-                  pickField(r, ["الوزن\n/ طن /", "الوزن / طن /", "الوزن بالطن", "الطن", "tons"])
-                  || pickFieldContains(r, ["طن", "ton"])
-                );
-                const bagsRaw = parseNum(
-                  pickField(r, ["الكمية\n/ كيس /", "الكمية / كيس /", "الأكياس", "bags"])
-                  || pickFieldContains(r, ["كيس", "bag"])
-                );
+              for (const r of XLSX.utils.sheet_to_json(outSheet, { defval: "" })) {
+                const tons = parseNum(pickField(r, ["الوزن\n/ طن /", "الوزن / طن /", "الوزن بالطن", "الطن", "tons"]) || pickFieldContains(r, ["طن", "ton"]));
+                const bagsRaw = parseNum(pickField(r, ["الكمية\n/ كيس /", "الكمية / كيس /", "الأكياس", "bags"]) || pickFieldContains(r, ["كيس", "bag"]));
                 const finalTons = tons > 0 ? tons : (bagsRaw > 0 ? Number((bagsRaw / 20).toFixed(3)) : 0);
                 if (finalTons > 0) {
-                  const rawPhone = String(pickField(r, ["هاتف السائق", "هاتف", "phone"]) || pickFieldContains(r, ["هاتف", "phone"]) || "0000000000").replace(/[^0-9]/g, "");
-                  const whName = resolveWh(r);
-                  discoveredWh.add(whName);
+                  const rawPhone = String(pickField(r, ["هاتف السائق", "هاتف", "phone"]) || "0000000000").replace(/[^0-9]/g, "");
+                  const whName = resolveWh(r); discoveredWh.add(whName);
                   const payload = {
-                    date: formatExcelDate(pickField(r, ["تاريخ التسليم", "التاريخ", "date"]) || pickFieldContains(r, ["تاريخ", "date"])),
-                    invoice: String(pickField(r, ["رقم\nالفاتورة", "رقم الفاتورة", "الفاتورة", "invoice"]) || pickFieldContains(r, ["فاتورة", "invoice"]) || "-").trim() || "-",
-                    client: String(pickField(r, ["اسم العميل", "العميل", "client"]) || pickFieldContains(r, ["عميل", "client"]) || "-").trim() || "-",
-                    dest: String(pickField(r, ["الوجهة", "dest"]) || pickFieldContains(r, ["وجهة", "dest"]) || "-").trim() || "-",
-                    ship: detectedShip,
-                    warehouse: whName,
-                    tons: finalTons,
+                    date: formatExcelDate(pickField(r, ["تاريخ التسليم", "التاريخ", "date"])),
+                    invoice: String(pickField(r, ["رقم\nالفاتورة", "رقم الفاتورة", "الفاتورة", "invoice"]) || "-").trim() || "-",
+                    client: String(pickField(r, ["اسم العميل", "العميل", "client"]) || "-").trim() || "-",
+                    dest: String(pickField(r, ["الوجهة", "dest"]) || "-").trim() || "-",
+                    ship: detectedShip, warehouse: whName, tons: finalTons,
                     bags: bagsRaw > 0 ? Math.round(bagsRaw) : Math.round(finalTons * 20),
-                    driver: String(pickField(r, ["اسم السائق", "السائق", "driver"]) || pickFieldContains(r, ["سائق", "driver"]) || "-").trim() || "-",
+                    driver: String(pickField(r, ["اسم السائق", "السائق", "driver"]) || "-").trim() || "-",
                     driverPhone: rawPhone.length === 10 ? rawPhone : "0000000000",
-                    plate: String(pickField(r, ["رقم المركبة", "السيارة", "رقم السيارة", "plate"]) || pickFieldContains(r, ["مركبة", "سيارة", "لوحة", "plate"]) || "-").trim() || "-",
+                    plate: String(pickField(r, ["رقم المركبة", "السيارة", "رقم السيارة", "plate"]) || "-").trim() || "-",
                     notes: String(pickField(r, ["ملاحظات", "notes"]) || "").trim(),
                     by: String(pickField(r, ["بواسطة", "by"]) || currentUser?.name || "عدنان").trim(),
                     ts: Date.now() + Math.floor(Math.random() * 10000)
                   };
                   const tempId = "local_out_" + Math.random().toString(36).slice(2);
-                  st.outgoing.unshift({ id: tempId, type: "outgoing", ...payload });
-                  countOut++;
+                  st.outgoing.unshift({ id: tempId, type: "outgoing", ...payload }); countOut++;
                   if (typeof window.syncRecordToCloud === "function") {
                     window.syncRecordToCloud("outgoing", payload).then(docId => {
                       const idx = st.outgoing.findIndex(x => x.id === tempId);
@@ -3080,38 +2866,25 @@
 
             const inSheet = findSheet(["الوارد", "وارد"]);
             if (inSheet) {
-              const rows = XLSX.utils.sheet_to_json(inSheet, { defval: "" });
-              for (const r of rows) {
-                const kgVal = parseNum(
-                  pickField(r, ["الوزن\n/ كغ /", "الوزن / كغ /", "الوزن بالكيلوغرام", "الوزن"])
-                  || pickFieldContains(r, ["كغ", "كيلو", "kg"])
-                );
-                const tonVal = parseNum(
-                  pickField(r, ["الوزن\n/ طن /", "الوزن / طن /", "الطن", "tons"])
-                  || pickFieldContains(r, ["طن", "ton"])
-                );
+              for (const r of XLSX.utils.sheet_to_json(inSheet, { defval: "" })) {
+                const kgVal = parseNum(pickField(r, ["الوزن\n/ كغ /", "الوزن / كغ /", "الوزن بالكيلوغرام", "الوزن"]) || pickFieldContains(r, ["كغ", "كيلو", "kg"]));
+                const tonVal = parseNum(pickField(r, ["الوزن\n/ طن /", "الوزن / طن /", "الطن", "tons"]) || pickFieldContains(r, ["طن", "ton"]));
                 const finalTons = kgVal > 0 ? Number((kgVal / 1000).toFixed(3)) : tonVal;
                 if (finalTons > 0) {
-                  const rawPhone = String(pickField(r, ["هاتف السائق", "هاتف", "phone"]) || pickFieldContains(r, ["هاتف", "phone"]) || "0000000000").replace(/[^0-9]/g, "");
-                  const whName = resolveWh(r);
-                  discoveredWh.add(whName);
+                  const rawPhone = String(pickField(r, ["هاتف السائق", "هاتف", "phone"]) || "0000000000").replace(/[^0-9]/g, "");
+                  const whName = resolveWh(r); discoveredWh.add(whName);
                   const payload = {
-                    date: formatExcelDate(pickField(r, ["تاريخ الاستلام", "التاريخ", "date"]) || pickFieldContains(r, ["تاريخ", "date"])),
-                    ship: detectedShip,
-                    warehouse: whName,
-                    origin: "من اللاذقية",
-                    tons: finalTons,
-                    bags: Math.round(finalTons * 20),
-                    driver: String(pickField(r, ["اسم السائق", "السائق", "driver"]) || pickFieldContains(r, ["سائق", "driver"]) || "-").trim() || "-",
+                    date: formatExcelDate(pickField(r, ["تاريخ الاستلام", "التاريخ", "date"])),
+                    ship: detectedShip, warehouse: whName, origin: "من اللاذقية", tons: finalTons, bags: Math.round(finalTons * 20),
+                    driver: String(pickField(r, ["اسم السائق", "السائق", "driver"]) || "-").trim() || "-",
                     driverPhone: rawPhone.length === 10 ? rawPhone : "0000000000",
-                    plate: String(pickField(r, ["رقم المركبة", "السيارة", "رقم السيارة", "plate"]) || pickFieldContains(r, ["مركبة", "سيارة", "لوحة", "plate"]) || "-").trim() || "-",
+                    plate: String(pickField(r, ["رقم المركبة", "السيارة", "رقم السيارة", "plate"]) || "-").trim() || "-",
                     notes: String(pickField(r, ["ملاحظات", "notes"]) || "").trim(),
                     by: String(pickField(r, ["بواسطة", "by"]) || currentUser?.name || "عدنان").trim(),
                     ts: Date.now() + Math.floor(Math.random() * 10000)
                   };
                   const tempId = "local_in_" + Math.random().toString(36).slice(2);
-                  st.incoming.unshift({ id: tempId, type: "incoming", ...payload });
-                  countIn++;
+                  st.incoming.unshift({ id: tempId, type: "incoming", ...payload }); countIn++;
                   if (typeof window.syncRecordToCloud === "function") {
                     window.syncRecordToCloud("incoming", payload).then(docId => {
                       const idx = st.incoming.findIndex(x => x.id === tempId);
@@ -3125,34 +2898,22 @@
 
             const wsSheet = findSheet(["التعبئة", "تعبئة", "ورشات", "ورشة"]);
             if (wsSheet) {
-              const rows = XLSX.utils.sheet_to_json(wsSheet, { defval: "" });
-              for (const r of rows) {
-                const rawBags = parseNum(
-                  pickField(r, ["الكمية\n/ كيس /", "الكمية / كيس /", "الأكياس", "bags"])
-                  || pickFieldContains(r, ["كيس", "bag"])
-                );
-                const rawTons = parseNum(
-                  pickField(r, ["الوزن\n/ طن /", "الوزن / طن /", "الطن", "tons"])
-                  || pickFieldContains(r, ["طن", "ton"])
-                );
+              for (const r of XLSX.utils.sheet_to_json(wsSheet, { defval: "" })) {
+                const rawBags = parseNum(pickField(r, ["الكمية\n/ كيس /", "الكمية / كيس /", "الأكياس", "bags"]) || pickFieldContains(r, ["كيس", "bag"]));
+                const rawTons = parseNum(pickField(r, ["الوزن\n/ طن /", "الوزن / طن /", "الطن", "tons"]) || pickFieldContains(r, ["طن", "ton"]));
                 const bags = rawBags > 0 ? Math.round(rawBags) : Math.round(rawTons * 20);
                 const tons = rawTons > 0 ? rawTons : Number((bags / 20).toFixed(3));
                 if (bags > 0 || tons > 0) {
-                  const whName = resolveWh(r);
-                  discoveredWh.add(whName);
+                  const whName = resolveWh(r); discoveredWh.add(whName);
                   const payload = {
-                    date: formatExcelDate(pickField(r, ["تاريخ التعبئة", "التاريخ", "date"]) || pickFieldContains(r, ["تاريخ", "date"])),
-                    workshop: normalizeWorkshop(pickField(r, ["الورشة", "workshop"]) || pickFieldContains(r, ["ورشة", "workshop"])),
-                    warehouse: whName,
-                    ship: detectedShip,
-                    bags,
-                    tons,
+                    date: formatExcelDate(pickField(r, ["تاريخ التعبئة", "التاريخ", "date"])),
+                    workshop: normalizeWorkshop(pickField(r, ["الورشة", "workshop"])),
+                    warehouse: whName, ship: detectedShip, bags, tons,
                     by: String(pickField(r, ["بواسطة", "by"]) || currentUser?.name || "عدنان").trim(),
                     ts: Date.now() + Math.floor(Math.random() * 10000)
                   };
                   const tempId = "local_ws_" + Math.random().toString(36).slice(2);
-                  st.workshops.unshift({ id: tempId, type: "workshop", ...payload });
-                  countWs++;
+                  st.workshops.unshift({ id: tempId, type: "workshop", ...payload }); countWs++;
                   if (typeof window.syncRecordToCloud === "function") {
                     window.syncRecordToCloud("workshops", payload).then(docId => {
                       const idx = st.workshops.findIndex(x => x.id === tempId);
@@ -3165,14 +2926,8 @@
             }
 
             st.warehouses = Array.from(discoveredWh);
-            saveLocalBackup();
-            renderAllUI();
-            const totalImported = countOut + countIn + countWs;
-            showFeedback(
-              "importStatusBox",
-              `✅ تم استيراد ${totalImported} حركة للـ (${detectedShip}) بنجاح (${countOut} صادر، ${countIn} وارد، ${countWs} تعبئة) ووجهة الوارد: من اللاذقية.`,
-              false
-            );
+            saveLocalBackup(); renderAllUI();
+            showFeedback("importStatusBox", `✅ تم استيراد ${countOut + countIn + countWs} حركة للـ (${detectedShip}) بنجاح (${countOut} صادر، ${countIn} وارد، ${countWs} تعبئة).`, false);
             e.target.value = "";
           } catch (err) {
             console.warn("Excel import error:", err);
@@ -3183,9 +2938,7 @@
       });
 
       const savedSession = JSON.parse(localStorage.getItem("ghsh_session") || sessionStorage.getItem("ghsh_session") || "null");
-      if (savedSession) {
-        enterApp(savedSession);
-      }
+      if (savedSession) enterApp(savedSession);
     });
   </script>
 
@@ -3213,6 +2966,27 @@
         return s === "العمري" ? "العمر" : (s || "الجامع");
       };
 
+      function syncAllLocalKeys() {
+        try {
+          const st = window.ghState || {};
+          localStorage.setItem("ghsh_local_data", JSON.stringify(st));
+          ["ships", "warehouses", "incoming", "outgoing", "workshops", "users"].forEach((k) => {
+            if (st[k] !== undefined) localStorage.setItem(`ghsh_local_${k}`, JSON.stringify(st[k]));
+          });
+        } catch (_) {}
+      }
+
+      function notifyAdnan(title, body) {
+        if (typeof window.isAdminAdnan === "function" && !window.isAdminAdnan()) return;
+        try {
+          if (window.AndroidNotify && typeof window.AndroidNotify.showNewMovement === "function") {
+            window.AndroidNotify.showNewMovement(String(title || ""), String(body || ""));
+          }
+        } catch (e) {
+          console.warn("AndroidNotify error:", e);
+        }
+      }
+
       function mergeCloudDocs(localList, cloudDocs, typeName) {
         const cloudList = cloudDocs.map(d => ({
           id: d.id,
@@ -3220,7 +2994,7 @@
           ...d.data(),
           warehouse: normWh(d.data().warehouse)
         }));
-        const pendingLocal = localList.filter(item => {
+        const pendingLocal = (localList || []).filter(item => {
           if (!item.id || !String(item.id).startsWith("local_")) return false;
           return !cloudList.some(c => c.ts === item.ts && c.tons === item.tons && c.date === item.date);
         });
@@ -3231,130 +3005,158 @@
         const ref = await addDoc(collection(db, colName), payload);
         return ref.id;
       };
-
       window.syncSettingToCloud = async (docName, obj) => {
         await setDoc(doc(db, "settings", docName), obj);
       };
-
       window.updateRecordInCloud = async (colName, id, upd) => {
         await updateDoc(doc(db, colName, id), upd);
       };
-
       window.deleteRecordFromCloud = async (colName, id) => {
         await deleteDoc(doc(db, colName, id));
       };
-
       window.clearAllMovementsInCloud = async () => {
-        const cols = ["outgoing", "incoming", "workshops"];
-        for (const c of cols) {
+        for (const c of ["outgoing", "incoming", "workshops"]) {
           const snap = await getDocs(collection(db, c));
-          const deletions = snap.docs.map(d => deleteDoc(doc(db, c, d.id)));
-          await Promise.all(deletions);
+          await Promise.all(snap.docs.map(d => deleteDoc(doc(db, c, d.id))));
         }
       };
 
-      // تحديث فوري لقائمة المستخدمين وكلمات المرور من السحابة قبل تسجيل الدخول
       window.refreshUsersFromCloud = async () => {
         const snap = await getDoc(doc(db, "settings", "users_map"));
         if (snap.exists() && snap.data().users) {
           window.ghState.users = snap.data().users;
-          localStorage.setItem("ghsh_local_data", JSON.stringify(window.ghState));
+          syncAllLocalKeys();
           if (typeof window.renderAccountLists === "function") window.renderAccountLists();
         }
       };
 
-      // الاستماع الفوري لتحديثات المستخدمين حتى على شاشة تسجيل الدخول
       onSnapshot(doc(db, "settings", "users_map"), (snap) => {
         if (snap.exists() && snap.data().users) {
           window.ghState.users = snap.data().users;
-          localStorage.setItem("ghsh_local_data", JSON.stringify(window.ghState));
+          syncAllLocalKeys();
           if (typeof window.renderAccountLists === "function") window.renderAccountLists();
         }
       }, (err) => console.warn("users_map:", err));
-function restoreGhshLocalState(reason = "offline") {
-  try {
-    window.ghState = window.ghState || {};
-    const keys = ["ships", "warehouses", "incoming", "outgoing", "workshops", "users"];
-    let restoredAny = false;
 
-    const bundleRaw = localStorage.getItem("ghsh_local_data");
-    if (bundleRaw) {
-      const bundle = JSON.parse(bundleRaw);
-      if (bundle && typeof bundle === "object") {
-        for (const k of keys) {
-          if (bundle[k] !== undefined && bundle[k] !== null) {
-            window.ghState[k] = bundle[k];
-            restoredAny = true;
+      function restoreGhshLocalState(reason = "offline") {
+        try {
+          window.ghState = window.ghState || {};
+          const keys = ["ships", "warehouses", "incoming", "outgoing", "workshops", "users"];
+          let restoredAny = false;
+
+          const bundleRaw = localStorage.getItem("ghsh_local_data");
+          if (bundleRaw) {
+            const bundle = JSON.parse(bundleRaw);
+            if (bundle && typeof bundle === "object") {
+              for (const k of keys) {
+                if (bundle[k] !== undefined && bundle[k] !== null) {
+                  window.ghState[k] = bundle[k];
+                  restoredAny = true;
+                }
+              }
+            }
           }
+
+          for (const k of keys) {
+            const raw = localStorage.getItem(`ghsh_local_${k}`);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (parsed !== null && parsed !== undefined) {
+                window.ghState[k] = parsed;
+                restoredAny = true;
+              }
+            }
+          }
+
+          if (restoredAny) {
+            if (typeof window.renderAllUI === "function") window.renderAllUI();
+            if (typeof window.renderReportsArea === "function") window.renderReportsArea();
+            if (typeof window.renderHistoryList === "function") window.renderHistoryList();
+          }
+          console.warn(`ghsh_local restore (${reason}):`, restoredAny);
+        } catch (e) {
+          console.warn("ghsh_local restore failed:", e);
         }
       }
-    }
 
-    for (const k of keys) {
-      const raw = localStorage.getItem(`ghsh_local_${k}`);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed !== null && parsed !== undefined) {
-          window.ghState[k] = parsed;
-          restoredAny = true;
-        }
+      if (location.protocol === "file:" || !navigator.onLine) {
+        restoreGhshLocalState("init");
       }
-    }
 
-    if (restoredAny && typeof window.renderAllUI === "function") {
-      window.renderAllUI();
-    }
-    console.warn(`ghsh_local restore (${reason}):`, restoredAny);
-  } catch (e) {
-    console.warn("ghsh_local restore failed:", e);
-  }
-}
-
-
-if (location.protocol === "file:" || !navigator.onLine) {
-  restoreGhshLocalState("init");
-}
-
-window.addEventListener("offline", () => restoreGhshLocalState("offline-event"));
+      window.addEventListener("offline", () => restoreGhshLocalState("offline-event"));
 
       let cloudListenersActive = false;
+      let initialIncomingLoaded = false;
+      let initialOutgoingLoaded = false;
+      let initialWorkshopsLoaded = false;
+
       window.initCloudSync = () => {
         if (cloudListenersActive) return;
         cloudListenersActive = true;
-  restoreGhshLocalState("initCloudSync");
+        restoreGhshLocalState("initCloudSync");
 
-             onSnapshot(doc(db, "settings", "ships_list"), (snap) => {
-       if (snap.exists() && Array.isArray(snap.data().list) && snap.data().list.length) {
-         window.ghState.ships = snap.data().list;
-         localStorage.setItem("ghsh_local_data", JSON.stringify(window.ghState));
-         if (typeof window.renderAllUI === "function") window.renderAllUI();
-       }
-     }, (err) => { console.warn("snapshot error:", err); restoreGhshLocalState("snapshot-error"); });
+        onSnapshot(doc(db, "settings", "ships_list"), (snap) => {
+          if (snap.exists() && Array.isArray(snap.data().list) && snap.data().list.length) {
+            window.ghState.ships = snap.data().list;
+            syncAllLocalKeys();
+            if (typeof window.renderAllUI === "function") window.renderAllUI();
+          }
+        }, (err) => { console.warn("snapshot error:", err); restoreGhshLocalState("snapshot-error"); });
 
         onSnapshot(doc(db, "settings", "warehouses_list"), (snap) => {
           if (snap.exists() && Array.isArray(snap.data().list) && snap.data().list.length) {
             window.ghState.warehouses = snap.data().list.map(normWh);
-            localStorage.setItem("ghsh_local_data", JSON.stringify(window.ghState));
+            syncAllLocalKeys();
             if (typeof window.renderAllUI === "function") window.renderAllUI();
           }
         }, (err) => { console.warn("snapshot error:", err); restoreGhshLocalState("snapshot-error"); });
 
         onSnapshot(collection(db, "incoming"), (snap) => {
           window.ghState.incoming = mergeCloudDocs(window.ghState.incoming, snap.docs, "incoming");
-          localStorage.setItem("ghsh_local_data", JSON.stringify(window.ghState));
+          syncAllLocalKeys();
           if (typeof window.renderAllUI === "function") window.renderAllUI();
+
+          if (initialIncomingLoaded && !snap.metadata.fromCache) {
+            snap.docChanges().forEach((chg) => {
+              if (chg.type === "added") {
+                const d = chg.doc.data() || {};
+                notifyAdnan("وارد دكمة جديد — مستودعات حسياء", `${d.ship || ""} | مستودع ${normWh(d.warehouse)} | ${d.tons || 0} طن`);
+              }
+            });
+          }
+          initialIncomingLoaded = true;
         }, (err) => { console.warn("snapshot error:", err); restoreGhshLocalState("snapshot-error"); });
 
         onSnapshot(collection(db, "outgoing"), (snap) => {
           window.ghState.outgoing = mergeCloudDocs(window.ghState.outgoing, snap.docs, "outgoing");
-          localStorage.setItem("ghsh_local_data", JSON.stringify(window.ghState));
+          syncAllLocalKeys();
           if (typeof window.renderAllUI === "function") window.renderAllUI();
+
+          if (initialOutgoingLoaded && !snap.metadata.fromCache) {
+            snap.docChanges().forEach((chg) => {
+              if (chg.type === "added") {
+                const d = chg.doc.data() || {};
+                notifyAdnan("حركة صادر جديدة — مستودعات حسياء", `فاتورة #${d.invoice || "-"} | ${d.ship || ""} | ${d.tons || 0} طن`);
+              }
+            });
+          }
+          initialOutgoingLoaded = true;
         }, (err) => { console.warn("snapshot error:", err); restoreGhshLocalState("snapshot-error"); });
 
         onSnapshot(collection(db, "workshops"), (snap) => {
           window.ghState.workshops = mergeCloudDocs(window.ghState.workshops, snap.docs, "workshop");
-          localStorage.setItem("ghsh_local_data", JSON.stringify(window.ghState));
+          syncAllLocalKeys();
           if (typeof window.renderAllUI === "function") window.renderAllUI();
+
+          if (initialWorkshopsLoaded && !snap.metadata.fromCache) {
+            snap.docChanges().forEach((chg) => {
+              if (chg.type === "added") {
+                const d = chg.doc.data() || {};
+                notifyAdnan("تعبئة جديدة — مستودعات حسياء", `${d.workshop || ""} | ${d.bags || 0} كيس`);
+              }
+            });
+          }
+          initialWorkshopsLoaded = true;
         }, (err) => { console.warn("snapshot error:", err); restoreGhshLocalState("snapshot-error"); });
       };
     } catch (e) {
