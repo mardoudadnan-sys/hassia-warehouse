@@ -3274,8 +3274,21 @@
 function restoreGhshLocalState(reason = "offline") {
   try {
     window.ghState = window.ghState || {};
-    const keys = ["ships", "warehouses", "incoming", "outgoing", "workshops"];
+    const keys = ["ships", "warehouses", "incoming", "outgoing", "workshops", "users"];
     let restoredAny = false;
+
+    const bundleRaw = localStorage.getItem("ghsh_local_data");
+    if (bundleRaw) {
+      const bundle = JSON.parse(bundleRaw);
+      if (bundle && typeof bundle === "object") {
+        for (const k of keys) {
+          if (bundle[k] !== undefined && bundle[k] !== null) {
+            window.ghState[k] = bundle[k];
+            restoredAny = true;
+          }
+        }
+      }
+    }
 
     for (const k of keys) {
       const raw = localStorage.getItem(`ghsh_local_${k}`);
@@ -3296,6 +3309,7 @@ function restoreGhshLocalState(reason = "offline") {
     console.warn("ghsh_local restore failed:", e);
   }
 }
+
 
 if (location.protocol === "file:" || !navigator.onLine) {
   restoreGhshLocalState("init");
