@@ -3271,19 +3271,51 @@
           if (typeof window.renderAccountLists === "function") window.renderAccountLists();
         }
       }, (err) => console.warn("users_map:", err));
+function restoreGhshLocalState(reason = "offline") {
+  try {
+    window.ghState = window.ghState || {};
+    const keys = ["ships", "warehouses", "incoming", "outgoing", "workshops"];
+    let restoredAny = false;
+
+    for (const k of keys) {
+      const raw = localStorage.getItem(`ghsh_local_${k}`);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed !== null && parsed !== undefined) {
+          window.ghState[k] = parsed;
+          restoredAny = true;
+        }
+      }
+    }
+
+    if (restoredAny && typeof window.renderAllUI === "function") {
+      window.renderAllUI();
+    }
+    console.warn(`ghsh_local restore (${reason}):`, restoredAny);
+  } catch (e) {
+    console.warn("ghsh_local restore failed:", e);
+  }
+}
+
+if (location.protocol === "file:" || !navigator.onLine) {
+  restoreGhshLocalState("init");
+}
+
+window.addEventListener("offline", () => restoreGhshLocalState("offline-event"));
 
       let cloudListenersActive = false;
       window.initCloudSync = () => {
         if (cloudListenersActive) return;
         cloudListenersActive = true;
+  restoreGhshLocalState("initCloudSync");
 
         onSnapshot(doc(db, "settings", "ships_list"), (snap) => {
           if (snap.exists() && Array.isArray(snap.data().list) && snap.data().list.length) {
             window.ghState.ships = snap.data().list;
             localStorage.setItem("ghsh_local_data", JSON.stringify(window.ghState));
             if (typeof window.renderAllUI === "function") window.renderAllUI();
-          }
-        }, (err) => console.warn("ships_list:", err));
+        
+        }, (err) => { console.warn("snapshot error:", err); restoreGhshLocalState("snapshot-error"); });
 
         onSnapshot(doc(db, "settings", "warehouses_list"), (snap) => {
           if (snap.exists() && Array.isArray(snap.data().list) && snap.data().list.length) {
@@ -3291,25 +3323,25 @@
             localStorage.setItem("ghsh_local_data", JSON.stringify(window.ghState));
             if (typeof window.renderAllUI === "function") window.renderAllUI();
           }
-        }, (err) => console.warn("warehouses_list:", err));
+        }, (err) => { console.warn("snapshot error:", err); restoreGhshLocalState("snapshot-error"); });
 
         onSnapshot(collection(db, "incoming"), (snap) => {
           window.ghState.incoming = mergeCloudDocs(window.ghState.incoming, snap.docs, "incoming");
           localStorage.setItem("ghsh_local_data", JSON.stringify(window.ghState));
           if (typeof window.renderAllUI === "function") window.renderAllUI();
-        }, (err) => console.warn("incoming:", err));
+        }, (err) => { console.warn("snapshot error:", err); restoreGhshLocalState("snapshot-error"); });
 
         onSnapshot(collection(db, "outgoing"), (snap) => {
           window.ghState.outgoing = mergeCloudDocs(window.ghState.outgoing, snap.docs, "outgoing");
           localStorage.setItem("ghsh_local_data", JSON.stringify(window.ghState));
           if (typeof window.renderAllUI === "function") window.renderAllUI();
-        }, (err) => console.warn("outgoing:", err));
+        }, (err) => { console.warn("snapshot error:", err); restoreGhshLocalState("snapshot-error"); });
 
         onSnapshot(collection(db, "workshops"), (snap) => {
           window.ghState.workshops = mergeCloudDocs(window.ghState.workshops, snap.docs, "workshop");
           localStorage.setItem("ghsh_local_data", JSON.stringify(window.ghState));
           if (typeof window.renderAllUI === "function") window.renderAllUI();
-        }, (err) => console.warn("workshops:", err));
+        }, (err) => { console.warn("snapshot error:", err); restoreGhshLocalState("snapshot-error"); });
       };
     } catch (e) {
       console.warn("Firebase module init issue:", e);
